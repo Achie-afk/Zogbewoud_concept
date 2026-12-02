@@ -1,0 +1,191 @@
+import React, { useRef, useState } from 'react';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+
+interface RevealProps {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+  y?: number;
+}
+
+export const Reveal: React.FC<RevealProps> = ({
+  children,
+  delay = 0,
+  className = '',
+  y = 20,
+}) => {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{
+        duration: 0.52,
+        delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface MagneticProps {
+  children: React.ReactNode;
+  href?: string;
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void;
+  className?: string;
+  style?: React.CSSProperties;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+  type?: 'button' | 'submit' | 'reset';
+}
+
+export const MagneticButton: React.FC<MagneticProps> = ({
+  children,
+  href,
+  onClick,
+  className = '',
+  style,
+  target,
+  rel,
+  ariaLabel,
+  type = 'button',
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 320, damping: 24, mass: 0.4 });
+  const springY = useSpring(y, { stiffness: 320, damping: 24, mass: 0.4 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReduced || !ref.current) return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+    const rect = ref.current.getBoundingClientRect();
+    const offsetX = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+    const offsetY = (e.clientY - (rect.top + rect.height / 2)) * 0.16;
+    x.set(Math.max(-7, Math.min(7, offsetX)));
+    y.set(Math.max(-5, Math.min(5, offsetY)));
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={prefersReduced ? undefined : { x: springX, y: springY }}
+      className="inline-block"
+    >
+      {href ? (
+        <a
+          href={href}
+          onClick={onClick}
+          target={target}
+          rel={rel}
+          aria-label={ariaLabel}
+          className={className}
+          style={style}
+        >
+          {children}
+        </a>
+      ) : (
+        <button
+          type={type}
+          onClick={onClick}
+          aria-label={ariaLabel}
+          className={className}
+          style={style}
+        >
+          {children}
+        </button>
+      )}
+    </motion.div>
+  );
+};
+
+interface SpotlightCardProps {
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  tilt?: boolean;
+}
+
+export const SpotlightCard: React.FC<SpotlightCardProps> = ({
+  children,
+  className = '',
+  style,
+  tilt = true,
+}) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
+  const [rotation, setRotation] = useState({ rx: 0, ry: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReduced || !cardRef.current) return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * 100;
+    const py = ((e.clientY - rect.top) / rect.height) * 100;
+    setSpotlight({ x: px, y: py, active: true });
+
+    if (tilt) {
+      const ry = ((px - 50) / 50) * 2.2;
+      const rx = -((py - 50) / 50) * 2.2;
+      setRotation({ rx, ry });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setSpotlight((prev) => ({ ...prev, active: false }));
+    setRotation({ rx: 0, ry: 0 });
+  };
+
+  const transformStyle =
+    !prefersReduced && tilt && spotlight.active
+      ? `perspective(900px) rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg) translate3d(0, -4px, 0)`
+      : 'perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+
+  return (
+    <div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`relative overflow-hidden transition-transform duration-200 ease-out ${className}`}
+      style={{
+        ...style,
+        transform: prefersReduced ? undefined : transformStyle,
+      }}
+    >
+      {!prefersReduced && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+          style={{
+            opacity: spotlight.active ? 1 : 0,
+            background: `radial-gradient(360px circle at ${spotlight.x}% ${spotlight.y}%, var(--spotlight-color), transparent 72%)`,
+          }}
+        />
+      )}
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
+  );
+};

@@ -1,0 +1,133 @@
+import React from 'react';
+import { siteContent } from '../data/siteContent';
+import { ThemeId } from '../utils/zogebouwd';
+import { Logo } from './Logo';
+
+interface FooterProps {
+  theme: ThemeId;
+}
+
+export const Footer: React.FC<FooterProps> = ({ theme }) => {
+  const { brand, navigation, contact, footer } = siteContent;
+
+  return (
+    <footer
+      className="pt-14 pb-24 sm:pt-16 sm:pb-24"
+      style={{
+        backgroundColor: 'var(--bg-dark)',
+        color: 'var(--ink-on-dark)',
+      }}
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-12">
+          {/* Merk en slogan */}
+          <div className="md:col-span-5 space-y-4">
+            <a
+              href="#top"
+              className="inline-flex items-center rounded-lg py-1"
+              aria-label="ZoGebouwd, terug naar boven"
+            >
+              <Logo variant="full" surface="dark" theme={theme} />
+            </a>
+            <p
+              className="max-w-sm text-sm sm:text-base leading-relaxed"
+              style={{ color: 'var(--ink-on-dark-muted)' }}
+            >
+              {brand.slogan}
+            </p>
+            <p
+              className="text-sm font-medium"
+              style={{ color: 'var(--ink-on-dark-muted)' }}
+            >
+              {brand.region}
+            </p>
+          </div>
+
+          {/* Navigatie ankers */}
+          <div className="md:col-span-3">
+            <p className="text-sm font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
+              Pagina
+            </p>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {navigation.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    className="underline-offset-4 hover:underline transition-opacity hover:opacity-80"
+                    style={{ color: 'var(--ink-on-dark-muted)' }}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="#contact"
+                  className="underline-offset-4 hover:underline transition-opacity hover:opacity-80"
+                  style={{ color: 'var(--ink-on-dark-muted)' }}
+                >
+                  Contact
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contactgegevens (plaatshouders) */}
+          <div className="md:col-span-4">
+            <p className="text-sm font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
+              Contact
+            </p>
+            <ul
+              className="mt-4 space-y-2.5 text-sm"
+              style={{ color: 'var(--ink-on-dark-muted)' }}
+            >
+              <li>
+                <a
+                  href={contact.email.href}
+                  className="underline underline-offset-4 hover:opacity-80"
+                  style={{ color: 'var(--ink-on-dark)' }}
+                >
+                  {contact.email.address}
+                </a>
+              </li>
+              {/* TODO: Vul telefoonnummer in */}
+              <li>Telefoon: {footer.phonePlaceholder}</li>
+              {/* TODO: Vul vestigingsadres in */}
+              <li>Adres: {footer.addressPlaceholder}</li>
+              <li>Werkgebied: {brand.region}</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Onderste juridische balk */}
+        <div
+          className="mt-12 flex flex-col gap-3 border-t pt-7 text-xs sm:flex-row sm:items-center sm:justify-between"
+          style={{
+            borderColor: 'var(--border-on-dark)',
+            color: 'var(--ink-on-dark-muted)',
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span>{footer.copyright}</span>
+            <span aria-hidden="true">·</span>
+            {/* TODO: Vul KVK-nummer en Btw-id in */}
+            <span>{footer.legalLine}</span>
+          </div>
+
+          <div>
+            {/* TODO: Vervang href="#" door de echte privacyverklaring en verwijder "[nog maken]" */}
+            <a
+              href={footer.privacyHref}
+              onClick={(e) => e.preventDefault()}
+              aria-label="Privacyverklaring, moet nog gemaakt worden"
+              className="underline underline-offset-4 hover:opacity-80"
+              style={{ color: 'var(--ink-on-dark-muted)' }}
+            >
+              {footer.privacyLabel} {footer.privacyStatus}
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
