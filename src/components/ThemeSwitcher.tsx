@@ -1,7 +1,7 @@
 import React from 'react';
 import { Palette } from 'lucide-react';
 import { THEME_OPTIONS, ThemeId } from '../utils/zogebouwd';
-import { Label } from './ui';
+import { Button, Label } from './ui';
 
 interface ThemeSwitcherProps {
   theme: ThemeId;
@@ -35,20 +35,16 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange })
         {THEME_OPTIONS.map((option) => {
           const active = theme === option.id;
           return (
-            <button
+            <Button
               key={option.id}
-              type="button"
+              variant="segment"
+              size="xs"
+              active={active}
+              ariaPressed={active}
               onClick={() => onChange(option.id)}
-              aria-pressed={active}
-              className="px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150"
-              style={{
-                borderRadius: 'var(--radius-sm)',
-                backgroundColor: active ? 'var(--accent)' : 'transparent',
-                color: active ? 'var(--accent-contrast)' : 'var(--ink)',
-              }}
             >
               {option.shortLabel}
-            </button>
+            </Button>
           );
         })}
       </div>

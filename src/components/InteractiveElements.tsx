@@ -39,6 +39,7 @@ export const Reveal: React.FC<RevealProps> = ({
 
 interface MagneticProps {
   children: React.ReactNode;
+  id?: string;
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   className?: string;
@@ -46,12 +47,18 @@ interface MagneticProps {
   target?: string;
   rel?: string;
   ariaLabel?: string;
+  ariaExpanded?: boolean;
+  ariaControls?: string;
+  ariaPressed?: boolean;
+  ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | boolean;
+  disabled?: boolean;
   type?: 'button' | 'submit' | 'reset';
   wrapperClassName?: string;
 }
 
 export const MagneticButton: React.FC<MagneticProps> = ({
   children,
+  id,
   href,
   onClick,
   className = '',
@@ -59,6 +66,11 @@ export const MagneticButton: React.FC<MagneticProps> = ({
   target,
   rel,
   ariaLabel,
+  ariaExpanded,
+  ariaControls,
+  ariaPressed,
+  ariaCurrent,
+  disabled,
   type = 'button',
   wrapperClassName = 'inline-block',
 }) => {
@@ -70,7 +82,7 @@ export const MagneticButton: React.FC<MagneticProps> = ({
   const springY = useSpring(y, { stiffness: 320, damping: 24, mass: 0.4 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReduced || !ref.current) return;
+    if (prefersReduced || disabled || !ref.current) return;
     if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       return;
     }
@@ -96,11 +108,13 @@ export const MagneticButton: React.FC<MagneticProps> = ({
     >
       {href ? (
         <a
+          id={id}
           href={href}
           onClick={onClick}
           target={target}
           rel={rel}
           aria-label={ariaLabel}
+          aria-current={ariaCurrent}
           className={className}
           style={style}
         >
@@ -108,9 +122,15 @@ export const MagneticButton: React.FC<MagneticProps> = ({
         </a>
       ) : (
         <button
+          id={id}
           type={type}
+          disabled={disabled}
           onClick={onClick}
           aria-label={ariaLabel}
+          aria-expanded={ariaExpanded}
+          aria-controls={ariaControls}
+          aria-pressed={ariaPressed}
+          aria-current={ariaCurrent}
           className={className}
           style={style}
         >

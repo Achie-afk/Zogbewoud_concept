@@ -8,6 +8,7 @@ import {
   getActiveSectionId,
   extractPlaceholders,
   getWrappedFocusIndex,
+  resolveNavigationTargetId,
 } from './zogebouwd';
 import { siteContent } from '../data/siteContent';
 import {
@@ -81,7 +82,9 @@ test('reusable UI component variants produce consistent token-backed styles and 
       const pres = getButtonPresentation({ variant, size });
       assert.ok(pres.className.includes('inline-flex'));
       assert.equal(pres.style.fontFamily, 'var(--font-sans)');
-      if (variant !== 'link') {
+      if (variant === 'segment') {
+        assert.equal(pres.style.borderRadius, 'var(--radius-sm)');
+      } else if (variant !== 'link') {
         assert.equal(pres.style.borderRadius, 'var(--radius-md)');
       }
     }
@@ -95,6 +98,12 @@ test('reusable UI component variants produce consistent token-backed styles and 
   );
   assert.equal(getButtonPresentation({ variant: 'featured' }).style.backgroundColor, 'var(--featured-cta-bg)');
   assert.equal(getButtonPresentation({ variant: 'primary' }).style.backgroundColor, 'var(--accent)');
+  assert.equal(getButtonPresentation({ variant: 'secondary' }).style.borderColor, 'var(--ink)');
+  assert.equal(getButtonPresentation({ variant: 'ghost' }).style.backgroundColor, 'var(--bg-card)');
+  assert.equal(getButtonPresentation({ variant: 'segment', active: true }).style.backgroundColor, 'var(--accent)');
+  assert.equal(getButtonPresentation({ variant: 'segment', active: false }).style.backgroundColor, 'transparent');
+  assert.equal(getButtonPresentation({ variant: 'segment' }).style.borderRadius, 'var(--radius-sm)');
+  assert.ok(getButtonPresentation({ variant: 'segment', size: 'xs' }).className.includes('min-h-[32px]'));
 
   for (const variant of CARD_VARIANTS) {
     for (const padding of CARD_PADDINGS) {
@@ -183,6 +192,7 @@ test('central design tokens cover spacing, radius, shadows, typography, and comp
     'WhySection.tsx',
     'FaqSection.tsx',
     'ContactSection.tsx',
+    'ThemeSwitcher.tsx',
   ]) {
     const content = fs.readFileSync(path.join(componentsDir, sectionFile), 'utf8');
     assert.ok(
@@ -202,16 +212,40 @@ test('header navigation links, contact CTA, and anchor scroll offset are properl
   assert.ok(siteContent.headerCta.label.length > 0);
 
   const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
-  assert.ok(css.includes('scroll-margin-top:'));
+  assert.ok(css.includes('scroll-margin-top: var(--scroll-margin-header)'));
+  assert.equal(css.includes('.zg-btn-primary'), false);
+  assert.equal(css.includes('.zg-btn-secondary'), false);
+  assert.equal(css.includes('.zg-card'), false);
 
   const headerSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Header.tsx'), 'utf8');
   assert.ok(headerSource.includes('fixed top-0'));
   assert.ok(headerSource.includes('data-scrolled'));
   assert.ok(headerSource.includes('mobile-nav-drawer'));
   assert.ok(headerSource.includes('getWrappedFocusIndex'));
+  assert.ok(headerSource.includes('resolveNavigationTargetId'));
 });
 
-test('getWrappedFocusIndex wraps keyboard focus cleanly forward and backward inside mobile drawer', () => {
+test('MagneticButton forwards id, disabled, and ARIA props cleanly', () => {
+  const interactiveSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/InteractiveElements.tsx'),
+    'utf8'
+  );
+  for (const prop of [
+    'id={id}',
+    'disabled={disabled}',
+    'aria-expanded={ariaExpanded}',
+    'aria-controls={ariaControls}',
+    'aria-pressed={ariaPressed}',
+    'aria-current={ariaCurrent}',
+  ]) {
+    assert.ok(
+      interactiveSource.includes(prop),
+      `MagneticButton missing forwarded attribute ${prop}`
+    );
+  }
+});
+
+test('getWrappedFocusIndex and resolveNavigationTargetId handle drawer focus and destinations cleanly', () => {
   assert.equal(getWrappedFocusIndex(0, 0, false), -1);
   assert.equal(getWrappedFocusIndex(-1, 5, false), 0);
   assert.equal(getWrappedFocusIndex(0, 5, false), 1);
@@ -219,4 +253,19 @@ test('getWrappedFocusIndex wraps keyboard focus cleanly forward and backward ins
   assert.equal(getWrappedFocusIndex(0, 5, true), 4);
   assert.equal(getWrappedFocusIndex(-1, 5, true), 4);
   assert.equal(getWrappedFocusIndex(3, 5, true), 2);
+
+  assert.equal(resolveNavigationTargetId('#aanbod'), 'aanbod');
+  assert.equal(resolveNavigationTargetId('#top'), 'top');
+  assert.equal(resolveNavigationTargetId('#'), null);
+  assert.equal(resolveNavigationTargetId('/privacy'), null);
+});
+
+test('project build config avoids __dirname and declares test script', () => {
+  const viteConfig = fs.readFileSync(path.resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+  assert.equal(viteConfig.includes('__dirname'), false);
+  assert.ok(viteConfig.includes('import.meta.dirname'));
+
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'));
+  assert.ok(pkg.scripts?.test);
+  assert.ok(fs.existsSync(path.resolve(process.cwd(), 'package-lock.json')));
 });

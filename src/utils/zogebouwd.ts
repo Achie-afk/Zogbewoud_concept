@@ -100,3 +100,12 @@ export function getWrappedFocusIndex(
   }
   return currentIndex + 1;
 }
+
+/**
+ * Normaliseert een interne anker-href naar het doel-ID op de pagina.
+ */
+export function resolveNavigationTargetId(href: string): string | null {
+  if (!href || !href.startsWith('#')) return null;
+  const id = href.slice(1).trim();
+  return id.length > 0 ? id : null;
+}

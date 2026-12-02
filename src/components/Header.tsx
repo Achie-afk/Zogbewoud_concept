@@ -2,7 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
-import { getWrappedFocusIndex, ThemeId } from '../utils/zogebouwd';
+import {
+  getWrappedFocusIndex,
+  resolveNavigationTargetId,
+  ThemeId,
+} from '../utils/zogebouwd';
 import { Logo } from './Logo';
 import { Button } from './ui';
 
@@ -99,12 +103,26 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
       window.history.replaceState(null, '', href);
       requestAnimationFrame(() => {
         const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth';
-        if (href === '#top') {
+        const targetId = resolveNavigationTargetId(href);
+
+        if (!targetId || targetId === 'top') {
           window.scrollTo({ top: 0, behavior });
+          document.getElementById('header-brand-link')?.focus({ preventScroll: true });
           return;
         }
-        const target = document.getElementById(href.replace(/^#/, ''));
-        target?.scrollIntoView({ behavior, block: 'start' });
+
+        const sectionEl = document.getElementById(targetId);
+        if (!sectionEl) {
+          document.getElementById('mobile-menu-trigger')?.focus();
+          return;
+        }
+
+        sectionEl.scrollIntoView({ behavior, block: 'start' });
+        const headingEl = sectionEl.querySelector<HTMLElement>('h1, h2') ?? sectionEl;
+        if (!headingEl.hasAttribute('tabindex')) {
+          headingEl.setAttribute('tabindex', '-1');
+        }
+        headingEl.focus({ preventScroll: true });
       });
     }
   };
@@ -122,9 +140,10 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
           boxShadow: scrolled ? 'var(--shadow-card)' : 'none',
         }}
       >
-        <div className="zg-container flex items-center justify-between gap-8">
+        <div className="zg-container flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand mark */}
           <a
+            id="header-brand-link"
             href="#top"
             className="inline-flex items-center whitespace-nowrap shrink-0 py-1 focus-visible:outline-2"
             style={{ borderRadius: 'var(--radius-sm)' }}
@@ -136,7 +155,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
           {/* Zone 2: 4 single-line nav links */}
           <nav
             aria-label="Hoofdnavigatie"
-            className="hidden md:flex items-center gap-7"
+            className="hidden md:flex items-center gap-5 lg:gap-7"
           >
             {siteContent.navigation.map((item) => {
               const isActive = activeSection === item.id;

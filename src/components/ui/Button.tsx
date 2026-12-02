@@ -7,10 +7,12 @@ export interface ButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  active?: boolean;
   magnetic?: boolean;
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
   target?: string;
   rel?: string;
   ariaLabel?: string;
@@ -28,10 +30,12 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
   size = 'md',
   fullWidth = false,
+  active = false,
   magnetic = false,
   href,
   onClick,
   type = 'button',
+  disabled,
   target,
   rel,
   ariaLabel,
@@ -47,6 +51,7 @@ export const Button: React.FC<ButtonProps> = ({
     variant,
     size,
     fullWidth,
+    active,
     className: ['group', className].filter(Boolean).join(' '),
   });
 
@@ -58,11 +63,17 @@ export const Button: React.FC<ButtonProps> = ({
   if (magnetic) {
     return (
       <MagneticButton
+        id={id}
         href={href}
         onClick={onClick}
         target={target}
         rel={rel}
         ariaLabel={ariaLabel}
+        ariaExpanded={ariaExpanded}
+        ariaControls={ariaControls}
+        ariaPressed={ariaPressed}
+        ariaCurrent={ariaCurrent}
+        disabled={disabled}
         type={type}
         className={presentation.className}
         style={mergedStyle}
@@ -95,6 +106,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       id={id}
       type={type}
+      disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}

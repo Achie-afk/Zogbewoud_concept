@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'featured' | 'ghost' | 'link';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'featured' | 'ghost' | 'link' | 'segment';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface ButtonConfigOptions {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  active?: boolean;
   className?: string;
 }
 
@@ -16,9 +17,10 @@ export const BUTTON_VARIANTS: readonly ButtonVariant[] = [
   'featured',
   'ghost',
   'link',
+  'segment',
 ] as const;
 
-export const BUTTON_SIZES: readonly ButtonSize[] = ['sm', 'md', 'lg'] as const;
+export const BUTTON_SIZES: readonly ButtonSize[] = ['xs', 'sm', 'md', 'lg'] as const;
 
 export function getButtonPresentation(options: ButtonConfigOptions = {}): {
   className: string;
@@ -28,6 +30,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
     variant = 'primary',
     size = 'md',
     fullWidth = false,
+    active = false,
     className = '',
   } = options;
 
@@ -35,7 +38,13 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
 
   if (variant === 'link') {
     const linkSize =
-      size === 'sm' ? 'min-h-[40px] text-xs' : size === 'lg' ? 'min-h-[48px] text-base' : 'min-h-[44px] text-sm';
+      size === 'xs'
+        ? 'min-h-[36px] text-xs'
+        : size === 'sm'
+          ? 'min-h-[40px] text-xs'
+          : size === 'lg'
+            ? 'min-h-[48px] text-base'
+            : 'min-h-[44px] text-sm';
     return {
       className: [
         'inline-flex items-center justify-center gap-1.5 font-semibold underline underline-offset-4 whitespace-nowrap transition-opacity duration-150 hover:opacity-75',
@@ -53,6 +62,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
   }
 
   const sizeClassMap: Record<ButtonSize, string> = {
+    xs: 'min-h-[32px] px-2.5 py-1.5 text-xs',
     sm: 'min-h-[40px] px-4 py-2 text-xs sm:text-sm',
     md: 'min-h-[44px] sm:min-h-[48px] px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base',
     lg: 'min-h-[48px] sm:min-h-[52px] px-6 py-3 sm:px-7 sm:py-3.5 text-sm sm:text-base',
@@ -69,7 +79,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
   ].filter(Boolean);
 
   let style: CSSProperties = {
-    borderRadius: 'var(--radius-md)',
+    borderRadius: variant === 'segment' ? 'var(--radius-sm)' : 'var(--radius-md)',
     fontFamily: 'var(--font-sans)',
   };
 
@@ -106,6 +116,13 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
         backgroundColor: 'var(--bg-card)',
         borderColor: 'var(--border-hairline)',
         color: 'var(--ink)',
+      };
+      break;
+    case 'segment':
+      style = {
+        ...style,
+        backgroundColor: active ? 'var(--accent)' : 'transparent',
+        color: active ? 'var(--accent-contrast)' : 'var(--ink)',
       };
       break;
   }
