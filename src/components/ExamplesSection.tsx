@@ -1,35 +1,32 @@
 import React from 'react';
 import { Coffee, Flower2, Croissant, Bike, MapPin, Calendar, ShoppingBag, Clock, Image as ImageIcon } from 'lucide-react';
 import { siteContent, DemoProject } from '../data/siteContent';
-import { Reveal, SpotlightCard } from './InteractiveElements';
+import { Reveal } from './InteractiveElements';
+import { Card, Label, SectionHeader } from './ui';
 
-const ACCENT_PALETTES: Record<
+const ACCENT_TOKENS: Record<
   DemoProject['accentHue'],
-  { surface: string; bar: string; ink: string; chip: string }
+  { surface: string; bar: string; ink: string }
 > = {
   coffee: {
-    surface: 'linear-gradient(145deg, rgba(120, 82, 52, 0.09) 0%, rgba(120, 82, 52, 0.02) 100%)',
-    bar: '#6F4E37',
-    ink: '#4A3423',
-    chip: 'rgba(111, 78, 55, 0.11)',
+    surface: 'var(--demo-coffee-surface)',
+    bar: 'var(--demo-coffee-bar)',
+    ink: 'var(--demo-coffee-ink)',
   },
   floral: {
-    surface: 'linear-gradient(145deg, rgba(47, 111, 78, 0.09) 0%, rgba(47, 111, 78, 0.02) 100%)',
-    bar: '#2F6F4E',
-    ink: '#1E4A33',
-    chip: 'rgba(47, 111, 78, 0.11)',
+    surface: 'var(--demo-floral-surface)',
+    bar: 'var(--demo-floral-bar)',
+    ink: 'var(--demo-floral-ink)',
   },
   bakery: {
-    surface: 'linear-gradient(145deg, rgba(180, 108, 42, 0.09) 0%, rgba(180, 108, 42, 0.02) 100%)',
-    bar: '#A65E22',
-    ink: '#6E3C12',
-    chip: 'rgba(166, 94, 34, 0.11)',
+    surface: 'var(--demo-bakery-surface)',
+    bar: 'var(--demo-bakery-bar)',
+    ink: 'var(--demo-bakery-ink)',
   },
   bike: {
-    surface: 'linear-gradient(145deg, rgba(37, 99, 235, 0.08) 0%, rgba(15, 23, 42, 0.03) 100%)',
-    bar: '#1E40AF',
-    ink: '#1E3A8A',
-    chip: 'rgba(30, 64, 175, 0.10)',
+    surface: 'var(--demo-bike-surface)',
+    bar: 'var(--demo-bike-bar)',
+    ink: 'var(--demo-bike-ink)',
   },
 };
 
@@ -52,67 +49,45 @@ export const ExamplesSection: React.FC = () => {
     <section
       id={siteContent.examples.id}
       aria-labelledby="examples-heading"
-      className="py-20 sm:py-28 border-t"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-hairline)',
-      }}
+      className="zg-section"
+      style={{ backgroundColor: 'var(--bg-surface)' }}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="max-w-2xl">
-            <h2 id="examples-heading" style={{ color: 'var(--ink)' }}>
-              {siteContent.examples.title}
-            </h2>
-            <p
-              className="mt-4 text-base sm:text-lg leading-relaxed"
-              style={{ color: 'var(--ink-muted)' }}
-            >
-              {siteContent.examples.subtitle}
-            </p>
-          </div>
-        </Reveal>
+      <div className="zg-container">
+        <SectionHeader
+          id="examples-heading"
+          title={siteContent.examples.title}
+          subtitle={siteContent.examples.subtitle}
+        />
 
         <div className="mt-12 grid gap-7 md:grid-cols-2">
           {siteContent.examples.projects.map((project, index) => {
-            const palette = ACCENT_PALETTES[project.accentHue];
+            const palette = ACCENT_TOKENS[project.accentHue];
 
             return (
               <Reveal key={project.id} delay={index * 0.07}>
-                <SpotlightCard
-                  className="h-full rounded-2xl border p-5 sm:p-6"
-                  style={{
-                    backgroundColor: 'var(--bg-card)',
-                    borderColor: 'var(--border-hairline)',
-                    boxShadow: 'var(--shadow-card)',
-                  }}
+                <Card
+                  interactive
+                  variant="default"
+                  padding="md"
+                  className="h-full"
                 >
                   <article className="flex h-full flex-col justify-between gap-5">
                     <div>
                       {/* Duidelijk Voorbeeld-label + pakket */}
                       <div className="flex items-center justify-between gap-3">
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold tracking-wide"
-                          style={{
-                            borderColor: 'var(--border-strong)',
-                            color: 'var(--ink)',
-                            backgroundColor: 'var(--bg-surface)',
-                          }}
-                        >
+                        <Label variant="badge">
                           {project.badge}
-                        </span>
-                        <span
-                          className="text-xs font-medium"
-                          style={{ color: 'var(--ink-muted)' }}
-                        >
+                        </Label>
+                        <Label variant="muted" size="sm">
                           {project.tier}
-                        </span>
+                        </Label>
                       </div>
 
                       {/* Miniatuur-website volledig in CSS/SVG */}
                       <div
-                        className="mt-4 overflow-hidden rounded-xl border"
+                        className="mt-4 overflow-hidden border"
                         style={{
+                          borderRadius: 'var(--radius-md)',
                           borderColor: 'var(--border-hairline)',
                           background: palette.surface,
                         }}
@@ -131,7 +106,7 @@ export const ExamplesSection: React.FC = () => {
                             <span className="h-2 w-2 rounded-full opacity-20" style={{ backgroundColor: 'var(--ink)' }} />
                             <span className="h-2 w-2 rounded-full opacity-15" style={{ backgroundColor: 'var(--ink)' }} />
                           </div>
-                          <span className="text-[11px] font-medium truncate" style={{ color: 'var(--ink-muted)' }}>
+                          <span className="text-xs font-medium truncate" style={{ color: 'var(--ink-muted)' }}>
                             {project.domain}
                           </span>
                           <ProjectIcon hue={project.accentHue} color={palette.bar} />
@@ -144,7 +119,7 @@ export const ExamplesSection: React.FC = () => {
                               <div>
                                 <p
                                   className="text-xs font-semibold tracking-tight"
-                                  style={{ color: palette.ink }}
+                                  style={{ color: palette.ink, fontFamily: 'var(--font-display)' }}
                                 >
                                   {project.name}
                                 </p>
@@ -157,8 +132,9 @@ export const ExamplesSection: React.FC = () => {
                               </div>
 
                               <div
-                                className="mt-3.5 inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-medium w-fit"
+                                className="mt-3.5 inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium w-fit"
                                 style={{
+                                  borderRadius: 'var(--radius-sm)',
                                   backgroundColor: 'var(--bg-card)',
                                   color: 'var(--ink)',
                                 }}
@@ -175,14 +151,15 @@ export const ExamplesSection: React.FC = () => {
 
                             {/* Herkenbaar fotovlak voor echte beelden later */}
                             <div
-                              className="col-span-5 flex flex-col items-center justify-center rounded-lg border border-dashed p-2.5 text-center"
+                              className="col-span-5 flex flex-col items-center justify-center border border-dashed p-2.5 text-center"
                               style={{
+                                borderRadius: 'var(--radius-sm)',
                                 borderColor: 'var(--border-strong)',
                                 backgroundColor: 'var(--bg-card)',
                               }}
                             >
                               <ImageIcon className="h-4 w-4 opacity-50" style={{ color: 'var(--ink-muted)' }} />
-                              <span className="mt-1 text-[10px] leading-tight font-medium" style={{ color: 'var(--ink-muted)' }}>
+                              <span className="mt-1 text-xs leading-snug font-medium" style={{ color: 'var(--ink-muted)' }}>
                                 {project.photoPlaceholder}
                               </span>
                             </div>
@@ -193,13 +170,13 @@ export const ExamplesSection: React.FC = () => {
                             {project.features.map((feat, featIndex) => (
                               <React.Fragment key={feat}>
                                 <span
-                                  className="text-[11px] font-medium"
+                                  className="text-xs font-medium"
                                   style={{ color: 'var(--ink-secondary)' }}
                                 >
                                   {feat}
                                 </span>
                                 {featIndex < project.features.length - 1 && (
-                                  <span className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                                  <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
                                     ·
                                   </span>
                                 )}
@@ -214,14 +191,14 @@ export const ExamplesSection: React.FC = () => {
                     <div>
                       <h3 style={{ color: 'var(--ink)' }}>{project.name}</h3>
                       <p
-                        className="mt-1.5 text-sm sm:text-[0.95rem] leading-relaxed"
+                        className="zg-body mt-1.5"
                         style={{ color: 'var(--ink-muted)' }}
                       >
                         {project.summary}
                       </p>
                     </div>
                   </article>
-                </SpotlightCard>
+                </Card>
               </Reveal>
             );
           })}

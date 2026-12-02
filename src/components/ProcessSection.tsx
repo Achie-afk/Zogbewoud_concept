@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { siteContent } from '../data/siteContent';
 import { Reveal } from './InteractiveElements';
+import { Card, Label } from './ui';
 
 export const ProcessSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -18,10 +19,12 @@ export const ProcessSection: React.FC = () => {
     <section
       id={siteContent.process.id}
       aria-labelledby="process-heading"
-      className="py-20 sm:py-28"
-      style={{ backgroundColor: 'var(--bg-base)' }}
+      style={{
+        backgroundColor: 'var(--bg-base)',
+        paddingBlock: 'var(--space-section-y)',
+      }}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="zg-container">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Linkerkolom: vaste intro */}
           <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
@@ -29,10 +32,7 @@ export const ProcessSection: React.FC = () => {
               <h2 id="process-heading" style={{ color: 'var(--ink)' }}>
                 {siteContent.process.title}
               </h2>
-              <p
-                className="mt-5 text-base sm:text-lg leading-relaxed"
-                style={{ color: 'var(--ink-muted)' }}
-              >
+              <p className="zg-lead mt-5">
                 {siteContent.process.intro}
               </p>
             </Reveal>
@@ -63,32 +63,19 @@ export const ProcessSection: React.FC = () => {
               {siteContent.process.steps.map((step, index) => (
                 <Reveal key={step.number} delay={index * 0.06}>
                   <li className="relative flex gap-6 sm:gap-8">
-                    <div
-                      className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-sm font-semibold tabular-nums"
-                      style={{
-                        backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--border-strong)',
-                        color: 'var(--accent)',
-                      }}
-                    >
+                    <Label variant="step">
                       {step.number}
-                    </div>
+                    </Label>
 
-                    <div
-                      className="flex-1 rounded-2xl border p-6"
-                      style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        borderColor: 'var(--border-hairline)',
-                      }}
-                    >
+                    <Card variant="surface" padding="md" className="flex-1">
                       <h3 style={{ color: 'var(--ink)' }}>{step.title}</h3>
                       <p
-                        className="mt-2.5 text-[0.95rem] leading-relaxed"
+                        className="zg-body mt-2.5"
                         style={{ color: 'var(--ink-secondary)' }}
                       >
                         {step.description}
                       </p>
-                    </div>
+                    </Card>
                   </li>
                 </Reveal>
               ))}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Palette } from 'lucide-react';
 import { THEME_OPTIONS, ThemeId } from '../utils/zogebouwd';
+import { Label } from './ui';
 
 interface ThemeSwitcherProps {
   theme: ThemeId;
@@ -15,16 +16,20 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange })
   return (
     <aside
       aria-label="Huisstijl vergelijken (intern)"
-      className="fixed bottom-3 right-3 z-30 rounded-xl border p-1.5 shadow-lg backdrop-blur-md"
+      className="fixed bottom-3 right-3 z-30 border p-1.5 backdrop-blur-md"
       style={{
+        borderRadius: 'var(--radius-md)',
         backgroundColor: 'var(--header-glass)',
         borderColor: 'var(--border-strong)',
+        boxShadow: 'var(--shadow-floating)',
         color: 'var(--ink)',
       }}
     >
-      <div className="flex items-center gap-2 px-1.5 pb-1 text-[11px] font-medium" style={{ color: 'var(--ink-muted)' }}>
-        <Palette className="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span className="whitespace-nowrap">Huisstijl vergelijken (intern)</span>
+      <div className="flex items-center gap-2 px-1.5 pb-1">
+        <Palette className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--ink-muted)' }} aria-hidden="true" />
+        <Label variant="muted" size="sm" className="whitespace-nowrap">
+          Huisstijl vergelijken (intern)
+        </Label>
       </div>
       <div className="flex items-center gap-1" role="group" aria-label="Kies kleurthema">
         {THEME_OPTIONS.map((option) => {
@@ -35,8 +40,9 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange })
               type="button"
               onClick={() => onChange(option.id)}
               aria-pressed={active}
-              className="rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150"
+              className="px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150"
               style={{
+                borderRadius: 'var(--radius-sm)',
                 backgroundColor: active ? 'var(--accent)' : 'transparent',
                 color: active ? 'var(--accent-contrast)' : 'var(--ink)',
               }}

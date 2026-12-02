@@ -47,6 +47,7 @@ interface MagneticProps {
   rel?: string;
   ariaLabel?: string;
   type?: 'button' | 'submit' | 'reset';
+  wrapperClassName?: string;
 }
 
 export const MagneticButton: React.FC<MagneticProps> = ({
@@ -59,6 +60,7 @@ export const MagneticButton: React.FC<MagneticProps> = ({
   rel,
   ariaLabel,
   type = 'button',
+  wrapperClassName = 'inline-block',
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
@@ -90,7 +92,7 @@ export const MagneticButton: React.FC<MagneticProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={prefersReduced ? undefined : { x: springX, y: springY }}
-      className="inline-block"
+      className={wrapperClassName}
     >
       {href ? (
         <a

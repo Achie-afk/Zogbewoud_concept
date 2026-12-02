@@ -77,3 +77,26 @@ export function extractPlaceholders(input: unknown): string[] {
   walk(input);
   return Array.from(found);
 }
+
+/**
+ * Bepaalt de volgende focusindex bij Tab of Shift+Tab binnen een modale dialoog.
+ */
+export function getWrappedFocusIndex(
+  currentIndex: number,
+  total: number,
+  shiftKey: boolean
+): number {
+  if (total <= 0) return -1;
+
+  if (shiftKey) {
+    if (currentIndex <= 0 || currentIndex >= total) {
+      return total - 1;
+    }
+    return currentIndex - 1;
+  }
+
+  if (currentIndex < 0 || currentIndex >= total - 1) {
+    return 0;
+  }
+  return currentIndex + 1;
+}

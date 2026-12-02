@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
-import { Reveal } from './InteractiveElements';
+import { Card, SectionHeader } from './ui';
 
 export const FaqSection: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(siteContent.faq.items[0].id);
@@ -16,34 +16,17 @@ export const FaqSection: React.FC = () => {
     <section
       id={siteContent.faq.id}
       aria-labelledby="faq-heading"
-      className="py-20 sm:py-28 border-t"
-      style={{
-        backgroundColor: 'var(--bg-base)',
-        borderColor: 'var(--border-hairline)',
-      }}
+      className="zg-section"
+      style={{ backgroundColor: 'var(--bg-base)' }}
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="max-w-2xl">
-            <h2 id="faq-heading" style={{ color: 'var(--ink)' }}>
-              {siteContent.faq.title}
-            </h2>
-            <p
-              className="mt-4 text-base sm:text-lg leading-relaxed"
-              style={{ color: 'var(--ink-muted)' }}
-            >
-              {siteContent.faq.subtitle}
-            </p>
-          </div>
-        </Reveal>
+      <div className="zg-container-narrow">
+        <SectionHeader
+          id="faq-heading"
+          title={siteContent.faq.title}
+          subtitle={siteContent.faq.subtitle}
+        />
 
-        <div
-          className="mt-12 divide-y rounded-2xl border"
-          style={{
-            backgroundColor: 'var(--bg-card)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
+        <Card padding="none" className="mt-12 divide-y">
           {siteContent.faq.items.map((item) => {
             const isOpen = openId === item.id;
             const buttonId = `faq-btn-${item.id}`;
@@ -54,7 +37,7 @@ export const FaqSection: React.FC = () => {
                 key={item.id}
                 style={{ borderColor: 'var(--border-hairline)' }}
               >
-                <h3 className="text-base sm:text-lg font-semibold">
+                <h3 className="zg-faq-title">
                   <button
                     id={buttonId}
                     type="button"
@@ -87,7 +70,7 @@ export const FaqSection: React.FC = () => {
                       initial={prefersReduced ? false : { opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="text-sm sm:text-base leading-relaxed"
+                      className="zg-body max-w-[var(--measure-prose)]"
                       style={{ color: 'var(--ink-secondary)' }}
                     >
                       {item.answer}
@@ -97,7 +80,7 @@ export const FaqSection: React.FC = () => {
               </div>
             );
           })}
-        </div>
+        </Card>
       </div>
     </section>
   );

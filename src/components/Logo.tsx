@@ -90,8 +90,7 @@ export const Logo: React.FC<LogoProps> = ({
       <span
         className="text-[1.28rem] font-bold tracking-[-0.03em] leading-none whitespace-nowrap"
         style={{
-          fontFamily:
-            '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+          fontFamily: 'var(--font-display)',
         }}
       >
         <span style={{ color: wordmarkStartColor }}>Zo</span>

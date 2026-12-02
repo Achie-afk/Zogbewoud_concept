@@ -1,17 +1,79 @@
 @import "tailwindcss";
 
 /*
- * ZoGebouwd Design Tokens
- * Wisselbaar via data-theme op <html>: "modern-blue" (standaard) of "warm-minimalism".
+ * ZoGebouwd Centrale Design Tokens
+ * Alle schaal-, spacing-, radius-, schaduw- en kleurwaarden staan op één centrale plek.
+ * Thema wisselbaar via data-theme op <html>: "modern-blue" (standaard) of "warm-minimalism".
  */
+:root {
+  /* Typografie */
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --text-h1: clamp(2.25rem, 4.4vw, 3.75rem);
+  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --text-h3: clamp(1.125rem, 1.4vw, 1.375rem);
+  --text-lead: clamp(1rem, 1.15vw, 1.125rem);
+  --text-body: clamp(0.9375rem, 0.98vw, 1rem);
+  --text-label: 0.875rem;
+  --text-caption: 0.8125rem;
+  --measure-prose: 62ch;
+
+  /* Lay-out & Containers */
+  --container-max: 72rem;
+  --container-narrow: 56rem;
+
+  /* Spacing-schaal */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-section-y: clamp(5rem, 7vw, 7rem);
+  --space-container-x: clamp(1rem, 2.5vw, 2rem);
+  --space-card: clamp(1.25rem, 2vw, 1.75rem);
+  --space-card-lg: clamp(2rem, 3.5vw, 3.5rem);
+
+  /* Border-radius-schaal */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-device: 1.375rem;
+  --radius-full: 9999px;
+
+  /* Voorbeeldkaart-accenten (CSS/SVG demo's binnen het merkpalet) */
+  --demo-coffee-surface: linear-gradient(145deg, rgba(120, 82, 52, 0.09) 0%, rgba(120, 82, 52, 0.02) 100%);
+  --demo-coffee-bar: #6f4e37;
+  --demo-coffee-ink: #4a3423;
+
+  --demo-floral-surface: linear-gradient(145deg, rgba(47, 111, 78, 0.09) 0%, rgba(47, 111, 78, 0.02) 100%);
+  --demo-floral-bar: #2f6f4e;
+  --demo-floral-ink: #1e4a33;
+
+  --demo-bakery-surface: linear-gradient(145deg, rgba(180, 108, 42, 0.09) 0%, rgba(180, 108, 42, 0.02) 100%);
+  --demo-bakery-bar: #a65e22;
+  --demo-bakery-ink: #6e3c12;
+
+  --demo-bike-surface: linear-gradient(145deg, rgba(37, 99, 235, 0.08) 0%, rgba(15, 23, 42, 0.03) 100%);
+  --demo-bike-bar: #1e40af;
+  --demo-bike-ink: #1e3a8a;
+}
+
 :root,
 html[data-theme="modern-blue"] {
+  /* Basispalet */
   --white: #ffffff;
   --light-gray: #f1f5f9;
   --dark: #0b0d12;
   --blue: #2563eb;
   --slate: #64748b;
 
+  /* Semantische kleuren (verwijzen naar basispalet) */
   --bg-base: var(--white);
   --bg-surface: var(--light-gray);
   --bg-card: var(--white);
@@ -19,12 +81,12 @@ html[data-theme="modern-blue"] {
   --ink: var(--dark);
   --ink-secondary: #334155;
   --ink-muted: var(--slate);
-  --ink-on-dark: #ffffff;
+  --ink-on-dark: var(--white);
   --ink-on-dark-muted: #cbd5e1;
 
   --accent: var(--blue);
   --accent-hover: #1d4ed8;
-  --accent-contrast: #ffffff;
+  --accent-contrast: var(--white);
   --accent-soft: rgba(37, 99, 235, 0.08);
   --accent-border: rgba(37, 99, 235, 0.28);
 
@@ -32,39 +94,46 @@ html[data-theme="modern-blue"] {
   --border-strong: rgba(11, 13, 18, 0.18);
   --border-on-dark: rgba(255, 255, 255, 0.14);
 
-  --header-glass: rgba(255, 255, 255, 0.84);
+  --header-glass: rgba(255, 255, 255, 0.9);
+  --backdrop-scrim: rgba(11, 13, 18, 0.42);
   --spotlight-color: rgba(37, 99, 235, 0.07);
   --hero-mesh-1: rgba(37, 99, 235, 0.12);
   --hero-mesh-2: rgba(148, 163, 184, 0.16);
+
+  /* Schaduwen */
   --shadow-card: 0 10px 30px -14px rgba(11, 13, 18, 0.08);
   --shadow-elevated: 0 22px 48px -20px rgba(11, 13, 18, 0.14);
+  --shadow-floating: 0 14px 32px -10px rgba(11, 13, 18, 0.16);
 
-  --logo-primary: #0b0d12;
-  --logo-accent: #2563eb;
-  --logo-wordmark-start: #0b0d12;
-  --logo-wordmark-end: #2563eb;
-  --logo-on-dark-primary: #ffffff;
+  /* Logo & uitgelichte knop */
+  --logo-primary: var(--dark);
+  --logo-accent: var(--blue);
+  --logo-wordmark-start: var(--dark);
+  --logo-wordmark-end: var(--blue);
+  --logo-on-dark-primary: var(--white);
   --logo-on-dark-accent: #60a5fa;
-  --featured-cta-bg: #2563eb;
-  --featured-cta-ink: #ffffff;
+  --featured-cta-bg: var(--blue);
+  --featured-cta-ink: var(--white);
 }
 
 html[data-theme="warm-minimalism"] {
+  /* Basispalet */
   --cream: #f3f0e9;
   --beige: #ddd7cc;
   --charcoal: #252525;
   --taupe: #b5a99a;
 
+  /* Semantische kleuren (verwijzen naar basispalet) */
   --bg-base: var(--cream);
   --bg-surface: var(--beige);
   --bg-card: #faf8f4;
   --bg-dark: var(--charcoal);
   --ink: var(--charcoal);
   --ink-secondary: #3f3d39;
-  /* Contrast >= 6.5:1 on cream/beige; taupe wordt nooit als tekst gebruikt */
+  /* Contrast >= 6.5:1 op cream/beige; taupe wordt nooit voor tekst gebruikt */
   --ink-muted: #55514b;
-  --ink-on-dark: #f3f0e9;
-  --ink-on-dark-muted: #ddd7cc;
+  --ink-on-dark: var(--cream);
+  --ink-on-dark-muted: var(--beige);
 
   --accent: var(--charcoal);
   --accent-hover: #141414;
@@ -76,27 +145,33 @@ html[data-theme="warm-minimalism"] {
   --border-strong: rgba(37, 37, 37, 0.25);
   --border-on-dark: rgba(243, 240, 233, 0.16);
 
-  --header-glass: rgba(243, 240, 233, 0.86);
+  --header-glass: rgba(243, 240, 233, 0.9);
+  --backdrop-scrim: rgba(37, 37, 37, 0.42);
   --spotlight-color: rgba(181, 169, 154, 0.18);
   --hero-mesh-1: rgba(181, 169, 154, 0.34);
   --hero-mesh-2: rgba(221, 215, 204, 0.55);
+
+  /* Schaduwen */
   --shadow-card: 0 10px 30px -14px rgba(37, 37, 37, 0.08);
   --shadow-elevated: 0 22px 48px -20px rgba(37, 37, 37, 0.14);
+  --shadow-floating: 0 14px 32px -10px rgba(37, 37, 37, 0.18);
 
-  --logo-primary: #252525;
-  --logo-accent: #b5a99a;
-  --logo-wordmark-start: #252525;
-  --logo-wordmark-end: #252525;
-  --logo-on-dark-primary: #f3f0e9;
-  --logo-on-dark-accent: #b5a99a;
-  --featured-cta-bg: #f3f0e9;
-  --featured-cta-ink: #252525;
+  /* Logo & uitgelichte knop */
+  --logo-primary: var(--charcoal);
+  --logo-accent: var(--taupe);
+  --logo-wordmark-start: var(--charcoal);
+  --logo-wordmark-end: var(--charcoal);
+  --logo-on-dark-primary: var(--cream);
+  --logo-on-dark-accent: var(--taupe);
+  --featured-cta-bg: var(--cream);
+  --featured-cta-ink: var(--charcoal);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
+    font-size: 16px;
     background-color: var(--bg-base);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -108,6 +183,8 @@ html[data-theme="warm-minimalism"] {
     background-color: var(--bg-base);
     color: var(--ink);
     overflow-x: clip;
+    font-size: var(--text-body);
+    font-weight: 400;
     line-height: 1.65;
   }
 
@@ -115,7 +192,7 @@ html[data-theme="warm-minimalism"] {
   h2,
   h3,
   h4 {
-    font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-display);
     text-wrap: balance;
   }
 
@@ -123,27 +200,134 @@ html[data-theme="warm-minimalism"] {
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.08;
-    font-size: clamp(2.25rem, 4.4vw, 3.85rem);
+    font-size: var(--text-h1);
   }
 
   h2 {
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.15;
-    font-size: clamp(1.75rem, 3.1vw, 2.65rem);
+    font-size: var(--text-h2);
   }
 
   h3 {
     font-weight: 600;
     letter-spacing: -0.015em;
     line-height: 1.25;
-    font-size: clamp(1.15rem, 1.5vw, 1.375rem);
+    font-size: var(--text-h3);
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
+}
+
+/* Semantische typografie-klassen */
+.zg-lead {
+  font-family: var(--font-sans);
+  font-size: var(--text-lead);
+  font-weight: 400;
+  line-height: 1.65;
+  max-width: var(--measure-prose);
+  color: var(--ink-muted);
+}
+
+.zg-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.zg-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.zg-caption {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.zg-faq-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.zg-on-dark {
+  letter-spacing: 0.005em;
+}
+
+/* Herbruikbare token-gedreven lay-out- en oppervlakklassen */
+.zg-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-container-x);
+}
+
+.zg-container-narrow {
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin-inline: auto;
+  padding-inline: var(--space-container-x);
+}
+
+.zg-section {
+  padding-block: var(--space-section-y);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.zg-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.zg-btn-primary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  padding: 0.875rem var(--space-6);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.zg-btn-secondary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+  padding: 0.875rem var(--space-6);
+  background-color: transparent;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
 }
 
 .tabular-nums {
@@ -206,10 +390,10 @@ html[data-theme="warm-minimalism"] {
 .skip-link {
   position: fixed;
   top: -100px;
-  left: 16px;
+  left: var(--space-4);
   z-index: 100;
-  padding: 12px 18px;
-  border-radius: 10px;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
   background-color: var(--bg-dark);
   color: var(--ink-on-dark);
   font-weight: 600;
@@ -219,7 +403,7 @@ html[data-theme="warm-minimalism"] {
 }
 
 .skip-link:focus {
-  top: 16px;
+  top: var(--space-4);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, MapPin, Clock, Phone, Image as ImageIcon } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
-import { MagneticButton } from './InteractiveElements';
+import { Button, Label } from './ui';
 
 export const Hero: React.FC = () => {
   const prefersReduced = useReducedMotion();
@@ -34,7 +34,7 @@ export const Hero: React.FC = () => {
         />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="zg-container relative">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Linkerkolom: typografie & CTA's */}
           <div className="lg:col-span-7">
@@ -42,7 +42,7 @@ export const Hero: React.FC = () => {
               initial={prefersReduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-4 text-sm font-medium tracking-wide"
+              className="zg-label mb-4 tracking-wide"
               style={{ color: 'var(--accent)' }}
             >
               {siteContent.hero.label}
@@ -78,8 +78,7 @@ export const Hero: React.FC = () => {
               initial={prefersReduced ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed"
-              style={{ color: 'var(--ink-muted)' }}
+              className="zg-lead mt-6"
             >
               {siteContent.hero.subtitle}
             </motion.p>
@@ -90,32 +89,27 @@ export const Hero: React.FC = () => {
               transition={{ duration: 0.55, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
               className="mt-8 flex flex-wrap items-center gap-4"
             >
-              <MagneticButton
+              <Button
                 href={siteContent.hero.primaryCta.href}
-                className="group inline-flex min-h-[48px] items-center gap-2.5 rounded-xl px-6 py-3.5 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors duration-150"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--accent-contrast)',
-                }}
+                variant="primary"
+                size="md"
+                magnetic
               >
                 <span>{siteContent.hero.primaryCta.label}</span>
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                   aria-hidden="true"
                 />
-              </MagneticButton>
+              </Button>
 
-              <MagneticButton
+              <Button
                 href={siteContent.hero.secondaryCta.href}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-xl border px-6 py-3.5 text-sm sm:text-base font-semibold whitespace-nowrap transition-colors duration-150"
-                style={{
-                  backgroundColor: 'transparent',
-                  borderColor: 'var(--ink)',
-                  color: 'var(--ink)',
-                }}
+                variant="secondary"
+                size="md"
+                magnetic
               >
                 <span>{siteContent.hero.secondaryCta.label}</span>
-              </MagneticButton>
+              </Button>
             </motion.div>
           </div>
 
@@ -129,8 +123,9 @@ export const Hero: React.FC = () => {
             <div className="relative mx-auto max-w-md lg:max-w-none pb-12 sm:pb-10 pr-2 sm:pr-6">
               {/* Browsermockup */}
               <div
-                className="rounded-2xl border overflow-hidden"
+                className="border overflow-hidden"
                 style={{
+                  borderRadius: 'var(--radius-lg)',
                   backgroundColor: 'var(--bg-card)',
                   borderColor: 'var(--border-hairline)',
                   boxShadow: 'var(--shadow-elevated)',
@@ -151,26 +146,27 @@ export const Hero: React.FC = () => {
                     <span className="h-2.5 w-2.5 rounded-full opacity-20" style={{ backgroundColor: 'var(--ink)' }} />
                   </div>
                   <div
-                    className="rounded-md px-3 py-1 text-[11px] font-medium tabular-nums truncate max-w-[170px]"
+                    className="px-3 py-1 text-xs font-medium tabular-nums truncate max-w-[170px]"
                     style={{
+                      borderRadius: 'var(--radius-xs)',
                       backgroundColor: 'var(--bg-card)',
                       color: 'var(--ink-muted)',
                     }}
                   >
                     {mockup.domain}
                   </div>
-                  <span
-                    className="text-[11px] font-semibold tracking-wide"
-                    style={{ color: 'var(--accent)' }}
-                  >
+                  <Label variant="accent" size="sm">
                     {mockup.label}
-                  </span>
+                  </Label>
                 </div>
 
                 {/* Demo website inhoud */}
                 <div className="p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-2 text-xs font-medium mb-4" style={{ color: 'var(--ink-muted)' }}>
-                    <span className="font-semibold truncate" style={{ color: 'var(--ink)' }}>
+                    <span
+                      className="font-semibold truncate"
+                      style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}
+                    >
                       {mockup.businessName}
                     </span>
                     <span className="inline-flex items-center gap-1 shrink-0">
@@ -181,8 +177,9 @@ export const Hero: React.FC = () => {
 
                   {/* Gereserveerde plek voor echte foto */}
                   <div
-                    className="relative mb-4 flex h-28 items-center justify-center rounded-xl border border-dashed"
+                    className="relative mb-4 flex h-28 items-center justify-center border border-dashed"
                     style={{
+                      borderRadius: 'var(--radius-md)',
                       background: 'linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-base) 100%)',
                       borderColor: 'var(--border-strong)',
                     }}
@@ -198,7 +195,7 @@ export const Hero: React.FC = () => {
                   <div className="pr-28 sm:pr-40 space-y-3">
                     <p
                       className="text-sm sm:text-base font-semibold leading-snug"
-                      style={{ color: 'var(--ink)' }}
+                      style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}
                     >
                       {mockup.headline}
                     </p>
@@ -209,8 +206,9 @@ export const Hero: React.FC = () => {
                         <span className="tabular-nums">{mockup.hoursValue}</span>
                       </div>
                       <span
-                        className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
                         style={{
+                          borderRadius: 'var(--radius-sm)',
                           backgroundColor: 'var(--accent)',
                           color: 'var(--accent-contrast)',
                         }}
@@ -225,8 +223,9 @@ export const Hero: React.FC = () => {
               {/* Zwevende telefoonmockup rechtsonder */}
               <div
                 aria-hidden="true"
-                className="animate-float-gentle absolute bottom-0 right-0 w-36 sm:w-44 rounded-[22px] border p-2.5"
+                className="animate-float-gentle absolute bottom-0 right-0 w-36 sm:w-44 border p-2.5"
                 style={{
+                  borderRadius: 'var(--radius-device)',
                   backgroundColor: 'var(--bg-dark)',
                   borderColor: 'var(--border-strong)',
                   boxShadow: 'var(--shadow-elevated)',
@@ -237,16 +236,20 @@ export const Hero: React.FC = () => {
                   style={{ backgroundColor: 'var(--ink-on-dark)' }}
                 />
                 <div
-                  className="rounded-xl p-3"
+                  className="p-3"
                   style={{
+                    borderRadius: 'var(--radius-md)',
                     backgroundColor: 'var(--bg-card)',
                     color: 'var(--ink)',
                   }}
                 >
-                  <p className="text-[10px] font-semibold" style={{ color: 'var(--accent)' }}>
+                  <Label as="p" variant="accent" size="sm">
                     Mobielvriendelijk
-                  </p>
-                  <p className="mt-1 text-xs font-semibold leading-tight">
+                  </Label>
+                  <p
+                    className="mt-1 text-xs font-semibold leading-tight"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
                     {mockup.businessName}
                   </p>
                   <div className="mt-2.5 space-y-1.5">
@@ -260,13 +263,14 @@ export const Hero: React.FC = () => {
                     />
                   </div>
                   <div
-                    className="mt-3 flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10px] font-semibold"
+                    className="mt-3 flex items-center justify-center gap-1 py-1.5 text-xs font-semibold"
                     style={{
+                      borderRadius: 'var(--radius-sm)',
                       backgroundColor: 'var(--accent)',
                       color: 'var(--accent-contrast)',
                     }}
                   >
-                    <Phone className="h-2.5 w-2.5" />
+                    <Phone className="h-3 w-3" />
                     <span>Direct bellen</span>
                   </div>
                 </div>

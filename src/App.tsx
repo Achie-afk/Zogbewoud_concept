@@ -24,13 +24,14 @@ export default function App() {
 
   useEffect(() => {
     const updateActiveSection = () => {
-      const positions = siteContent.navigation
-        .map((item) => {
-          const el = document.getElementById(item.id);
+      const trackedIds = [...siteContent.navigation.map((item) => item.id), siteContent.contact.id];
+      const positions = trackedIds
+        .map((id) => {
+          const el = document.getElementById(id);
           if (!el) return null;
           const rect = el.getBoundingClientRect();
           return {
-            id: item.id,
+            id,
             top: rect.top + window.scrollY,
             bottom: rect.bottom + window.scrollY,
           };

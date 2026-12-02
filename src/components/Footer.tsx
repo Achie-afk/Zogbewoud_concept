@@ -2,6 +2,7 @@ import React from 'react';
 import { siteContent } from '../data/siteContent';
 import { ThemeId } from '../utils/zogebouwd';
 import { Logo } from './Logo';
+import { Label } from './ui';
 
 interface FooterProps {
   theme: ThemeId;
@@ -12,40 +13,41 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
 
   return (
     <footer
-      className="pt-14 pb-24 sm:pt-16 sm:pb-24"
+      className="zg-on-dark pt-14 pb-24 sm:pt-16 sm:pb-24"
       style={{
         backgroundColor: 'var(--bg-dark)',
         color: 'var(--ink-on-dark)',
       }}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="zg-container">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Merk en slogan */}
           <div className="md:col-span-5 space-y-4">
             <a
               href="#top"
-              className="inline-flex items-center rounded-lg py-1"
+              className="inline-flex items-center py-1"
+              style={{ borderRadius: 'var(--radius-sm)' }}
               aria-label="ZoGebouwd, terug naar boven"
             >
               <Logo variant="full" surface="dark" theme={theme} />
             </a>
             <p
-              className="max-w-sm text-sm sm:text-base leading-relaxed"
+              className="zg-body max-w-sm"
               style={{ color: 'var(--ink-on-dark-muted)' }}
             >
               {brand.slogan}
             </p>
-            <p
-              className="text-sm font-medium"
-              style={{ color: 'var(--ink-on-dark-muted)' }}
-            >
+            <Label as="p" variant="on-dark">
               {brand.region}
-            </p>
+            </Label>
           </div>
 
           {/* Navigatie ankers */}
           <div className="md:col-span-3">
-            <p className="text-sm font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
+            <p
+              className="zg-label"
+              style={{ color: 'var(--ink-on-dark)', fontFamily: 'var(--font-display)', fontWeight: 600 }}
+            >
               Pagina
             </p>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -53,7 +55,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                 <li key={item.id}>
                   <a
                     href={item.href}
-                    className="underline-offset-4 hover:underline transition-opacity hover:opacity-80"
+                    className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-80"
                     style={{ color: 'var(--ink-on-dark-muted)' }}
                   >
                     {item.label}
@@ -63,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
               <li>
                 <a
                   href="#contact"
-                  className="underline-offset-4 hover:underline transition-opacity hover:opacity-80"
+                  className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-80"
                   style={{ color: 'var(--ink-on-dark-muted)' }}
                 >
                   Contact
@@ -74,17 +76,20 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
 
           {/* Contactgegevens (plaatshouders) */}
           <div className="md:col-span-4">
-            <p className="text-sm font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
+            <p
+              className="zg-label"
+              style={{ color: 'var(--ink-on-dark)', fontFamily: 'var(--font-display)', fontWeight: 600 }}
+            >
               Contact
             </p>
             <ul
-              className="mt-4 space-y-2.5 text-sm"
+              className="mt-4 space-y-2.5 text-sm leading-relaxed"
               style={{ color: 'var(--ink-on-dark-muted)' }}
             >
               <li>
                 <a
                   href={contact.email.href}
-                  className="underline underline-offset-4 hover:opacity-80"
+                  className="font-medium underline underline-offset-4 hover:opacity-80"
                   style={{ color: 'var(--ink-on-dark)' }}
                 >
                   {contact.email.address}
@@ -101,7 +106,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
 
         {/* Onderste juridische balk */}
         <div
-          className="mt-12 flex flex-col gap-3 border-t pt-7 text-xs sm:flex-row sm:items-center sm:justify-between"
+          className="zg-caption mt-12 flex flex-col gap-3 border-t pt-7 sm:flex-row sm:items-center sm:justify-between"
           style={{
             borderColor: 'var(--border-on-dark)',
             color: 'var(--ink-on-dark-muted)',
