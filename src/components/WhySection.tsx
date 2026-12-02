@@ -14,6 +14,7 @@ export const WhySection: React.FC = () => {
       <div className="zg-container">
         <SectionHeader
           id="why-heading"
+          eyebrow={siteContent.why.eyebrow}
           title={siteContent.why.title}
           subtitle={siteContent.why.subtitle}
         />

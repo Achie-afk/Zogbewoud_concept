@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { siteContent } from '../data/siteContent';
 import { Reveal } from './InteractiveElements';
-import { Card, Label } from './ui';
+import { Card, Label, SectionHeader } from './ui';
 
 export const ProcessSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -19,23 +19,22 @@ export const ProcessSection: React.FC = () => {
     <section
       id={siteContent.process.id}
       aria-labelledby="process-heading"
+      className="zg-section"
       style={{
         backgroundColor: 'var(--bg-base)',
-        paddingBlock: 'var(--space-section-y)',
       }}
     >
       <div className="zg-container">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Linkerkolom: vaste intro */}
           <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
-            <Reveal>
-              <h2 id="process-heading" style={{ color: 'var(--ink)' }}>
-                {siteContent.process.title}
-              </h2>
-              <p className="zg-lead mt-5">
-                {siteContent.process.intro}
-              </p>
-            </Reveal>
+            <SectionHeader
+              id="process-heading"
+              eyebrow={siteContent.process.eyebrow}
+              title={siteContent.process.title}
+              subtitle={siteContent.process.intro}
+              className="max-w-lg"
+            />
           </div>
 
           {/* Rechterkolom: 4 stappen met meegroeiende voortgangslijn */}
@@ -47,8 +46,14 @@ export const ProcessSection: React.FC = () => {
               style={{ backgroundColor: 'var(--border-hairline)' }}
             />
 
-            {/* Actieve scroll-lijn */}
-            {!prefersReduced && (
+            {/* Actieve scroll-lijn (statisch bij reduced motion) */}
+            {prefersReduced ? (
+              <div
+                aria-hidden="true"
+                className="absolute left-[19px] top-4 bottom-4 w-[2px] opacity-45"
+                style={{ backgroundColor: 'var(--accent)' }}
+              />
+            ) : (
               <motion.div
                 aria-hidden="true"
                 className="absolute left-[19px] top-4 bottom-4 w-[2px] origin-top"

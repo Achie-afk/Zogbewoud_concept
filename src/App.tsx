@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, useReducedMotion } from 'motion/react';
 import { siteContent } from './data/siteContent';
-import { getActiveSectionId, resolveTheme, ThemeId } from './utils/zogebouwd';
+import {
+  getActiveSectionId,
+  handleInPageAnchorClick,
+  isScrolledToBottom,
+  resolveTheme,
+  ThemeId,
+} from './utils/zogebouwd';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Marquee } from './components/Marquee';
@@ -17,6 +23,7 @@ import { ThemeSwitcher } from './components/ThemeSwitcher';
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>('modern-blue');
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -38,7 +45,12 @@ export default function App() {
         })
         .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
-      const current = getActiveSectionId(positions, window.scrollY + 150);
+      const atBottom = isScrolledToBottom(
+        window.scrollY,
+        window.innerHeight,
+        document.documentElement.scrollHeight
+      );
+      const current = getActiveSectionId(positions, window.scrollY + 150, { atBottom });
       setActiveSection(current);
     };
 
@@ -58,13 +70,21 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col">
-        <a href="#inhoud" className="skip-link">
+        <a
+          href="#inhoud"
+          onClick={(e) =>
+            handleInPageAnchorClick(e, '#inhoud', {
+              prefersReduced: Boolean(prefersReduced),
+            })
+          }
+          className="skip-link"
+        >
           Naar de inhoud
         </a>
 
         <Header activeSection={activeSection} theme={theme} />
 
-        <main id="inhoud" className="flex-1">
+        <main id="inhoud" tabIndex={-1} className="flex-1">
           <Hero />
           <Marquee />
           <ProcessSection />

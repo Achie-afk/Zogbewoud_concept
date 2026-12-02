@@ -1,10 +1,13 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
+import { handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
 import { Button, Card, Label, SectionHeader } from './ui';
 
 export const PricingSection: React.FC = () => {
+  const prefersReduced = useReducedMotion();
   return (
     <section
       id={siteContent.pricing.id}
@@ -15,6 +18,7 @@ export const PricingSection: React.FC = () => {
       <div className="zg-container">
         <SectionHeader
           id="pricing-heading"
+          eyebrow={siteContent.pricing.eyebrow}
           title={siteContent.pricing.title}
           subtitle={siteContent.pricing.subtitle}
         />
@@ -32,7 +36,13 @@ export const PricingSection: React.FC = () => {
                 <Card
                   interactive
                   tilt={tier.id !== 'service'}
-                  variant={isFeatured ? 'featured' : 'default'}
+                  variant={
+                    isFeatured
+                      ? 'featured'
+                      : tier.id === 'service'
+                        ? 'surface'
+                        : 'default'
+                  }
                   padding="md"
                   className="h-full"
                 >
@@ -89,7 +99,7 @@ export const PricingSection: React.FC = () => {
                     <div
                       className={
                         tier.id === 'service'
-                          ? 'flex flex-col sm:flex-row lg:flex-col lg:items-end gap-5 shrink-0'
+                          ? 'flex flex-col sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start gap-5 shrink-0'
                           : 'space-y-5'
                       }
                     >
@@ -121,6 +131,11 @@ export const PricingSection: React.FC = () => {
                       {isFeatured ? (
                         <Button
                           href="#contact"
+                          onClick={(e) =>
+                            handleInPageAnchorClick(e, '#contact', {
+                              prefersReduced: Boolean(prefersReduced),
+                            })
+                          }
                           variant="featured"
                           size="md"
                           fullWidth
@@ -133,7 +148,16 @@ export const PricingSection: React.FC = () => {
                           />
                         </Button>
                       ) : (
-                        <Button href="#contact" variant="link" size="sm">
+                        <Button
+                          href="#contact"
+                          onClick={(e) =>
+                            handleInPageAnchorClick(e, '#contact', {
+                              prefersReduced: Boolean(prefersReduced),
+                            })
+                          }
+                          variant="link"
+                          size="sm"
+                        >
                           <span>Vrijblijvend bespreken</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>

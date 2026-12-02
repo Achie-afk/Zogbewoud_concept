@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { getRevealMotionConfig } from '../utils/zogebouwd';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -12,24 +13,21 @@ export const Reveal: React.FC<RevealProps> = ({
   children,
   delay = 0,
   className = '',
-  y = 20,
+  y = 12,
 }) => {
   const prefersReduced = useReducedMotion();
+  const motionConfig = getRevealMotionConfig(Boolean(prefersReduced), delay, y);
 
-  if (prefersReduced) {
+  if (!motionConfig.enabled) {
     return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{
-        duration: 0.52,
-        delay,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      initial={motionConfig.initial}
+      whileInView={motionConfig.whileInView}
+      viewport={motionConfig.viewport}
+      transition={motionConfig.transition}
       className={className}
     >
       {children}
@@ -78,8 +76,8 @@ export const MagneticButton: React.FC<MagneticProps> = ({
   const prefersReduced = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 320, damping: 24, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 320, damping: 24, mass: 0.4 });
+  const springX = useSpring(x, { stiffness: 340, damping: 26, mass: 0.4 });
+  const springY = useSpring(y, { stiffness: 340, damping: 26, mass: 0.4 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (prefersReduced || disabled || !ref.current) return;
@@ -87,10 +85,10 @@ export const MagneticButton: React.FC<MagneticProps> = ({
       return;
     }
     const rect = ref.current.getBoundingClientRect();
-    const offsetX = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
-    const offsetY = (e.clientY - (rect.top + rect.height / 2)) * 0.16;
-    x.set(Math.max(-7, Math.min(7, offsetX)));
-    y.set(Math.max(-5, Math.min(5, offsetY)));
+    const offsetX = (e.clientX - (rect.left + rect.width / 2)) * 0.12;
+    const offsetY = (e.clientY - (rect.top + rect.height / 2)) * 0.12;
+    x.set(Math.max(-5, Math.min(5, offsetX)));
+    y.set(Math.max(-4, Math.min(4, offsetY)));
   };
 
   const handleMouseLeave = () => {
@@ -170,8 +168,8 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
     setSpotlight({ x: px, y: py, active: true });
 
     if (tilt) {
-      const ry = ((px - 50) / 50) * 2.2;
-      const rx = -((py - 50) / 50) * 2.2;
+      const ry = ((px - 50) / 50) * 1.5;
+      const rx = -((py - 50) / 50) * 1.5;
       setRotation({ rx, ry });
     }
   };
@@ -183,7 +181,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
 
   const transformStyle =
     !prefersReduced && tilt && spotlight.active
-      ? `perspective(900px) rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg) translate3d(0, -4px, 0)`
+      ? `perspective(900px) rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg) translate3d(0, -3px, 0)`
       : 'perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
 
   return (

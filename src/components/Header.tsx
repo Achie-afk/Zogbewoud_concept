@@ -3,8 +3,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import {
+  getScrollProgress,
   getWrappedFocusIndex,
-  resolveNavigationTargetId,
+  handleInPageAnchorClick,
+  navigateToAnchor,
   ThemeId,
 } from '../utils/zogebouwd';
 import { Logo } from './Logo';
@@ -17,6 +19,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
@@ -24,10 +27,16 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
+      const maxScrollableY = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(getScrollProgress(window.scrollY, maxScrollableY));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -100,29 +109,11 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
     setMobileOpen(false);
 
     if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', href);
       requestAnimationFrame(() => {
-        const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth';
-        const targetId = resolveNavigationTargetId(href);
-
-        if (!targetId || targetId === 'top') {
-          window.scrollTo({ top: 0, behavior });
-          document.getElementById('header-brand-link')?.focus({ preventScroll: true });
-          return;
-        }
-
-        const sectionEl = document.getElementById(targetId);
-        if (!sectionEl) {
-          document.getElementById('mobile-menu-trigger')?.focus();
-          return;
-        }
-
-        sectionEl.scrollIntoView({ behavior, block: 'start' });
-        const headingEl = sectionEl.querySelector<HTMLElement>('h1, h2') ?? sectionEl;
-        if (!headingEl.hasAttribute('tabindex')) {
-          headingEl.setAttribute('tabindex', '-1');
-        }
-        headingEl.focus({ preventScroll: true });
+        navigateToAnchor(href, {
+          prefersReduced: Boolean(prefersReduced),
+          fallbackFocusId: 'mobile-menu-trigger',
+        });
       });
     }
   };
@@ -145,6 +136,11 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
           <a
             id="header-brand-link"
             href="#top"
+            onClick={(e) =>
+              handleInPageAnchorClick(e, '#top', {
+                prefersReduced: Boolean(prefersReduced),
+              })
+            }
             className="inline-flex items-center whitespace-nowrap shrink-0 py-1 focus-visible:outline-2"
             style={{ borderRadius: 'var(--radius-sm)' }}
             aria-label="ZoGebouwd, terug naar boven"
@@ -163,6 +159,11 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
                 <a
                   key={item.id}
                   href={item.href}
+                  onClick={(e) =>
+                    handleInPageAnchorClick(e, item.href, {
+                      prefersReduced: Boolean(prefersReduced),
+                    })
+                  }
                   aria-current={isActive ? 'location' : undefined}
                   className="group relative py-1.5 text-[0.9375rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150"
                   style={{
@@ -188,6 +189,11 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
           <div className="flex items-center gap-2 shrink-0">
             <Button
               href={siteContent.headerCta.href}
+              onClick={(e) =>
+                handleInPageAnchorClick(e, siteContent.headerCta.href, {
+                  prefersReduced: Boolean(prefersReduced),
+                })
+              }
               variant="primary"
               size="sm"
               ariaCurrent={activeSection === siteContent.contact.id ? 'location' : undefined}
@@ -211,6 +217,17 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
             </Button>
           </div>
         </div>
+
+        {/* Subtiele leesvoortgangslijn langs onderrand van vaste header */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left"
+          style={{
+            backgroundColor: 'var(--accent)',
+            opacity: scrolled ? 0.85 : 0,
+            transform: `scaleX(${scrollProgress})`,
+          }}
+        />
       </header>
 
       {/* Mobile navigation drawer */}

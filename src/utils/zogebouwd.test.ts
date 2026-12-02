@@ -6,9 +6,16 @@ import {
   resolveTheme,
   getOppositeTheme,
   getActiveSectionId,
+  getScrollProgress,
+  isScrolledToBottom,
   extractPlaceholders,
   getWrappedFocusIndex,
   resolveNavigationTargetId,
+  resolveHeroPreview,
+  shouldHandleInPageAnchor,
+  getRevealMotionConfig,
+  getPanelMotionConfig,
+  MOTION_DURATION,
 } from './zogebouwd';
 import { siteContent } from '../data/siteContent';
 import {
@@ -186,6 +193,7 @@ test('central design tokens cover spacing, radius, shadows, typography, and comp
   for (const sectionFile of [
     'Header.tsx',
     'Hero.tsx',
+    'HeroShowcase.tsx',
     'ProcessSection.tsx',
     'ExamplesSection.tsx',
     'PricingSection.tsx',
@@ -222,7 +230,8 @@ test('header navigation links, contact CTA, and anchor scroll offset are properl
   assert.ok(headerSource.includes('data-scrolled'));
   assert.ok(headerSource.includes('mobile-nav-drawer'));
   assert.ok(headerSource.includes('getWrappedFocusIndex'));
-  assert.ok(headerSource.includes('resolveNavigationTargetId'));
+  assert.ok(headerSource.includes('navigateToAnchor'));
+  assert.ok(headerSource.includes('handleInPageAnchorClick'));
 });
 
 test('MagneticButton forwards id, disabled, and ARIA props cleanly', () => {
@@ -268,4 +277,180 @@ test('project build config avoids __dirname and declares test script', () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'));
   assert.ok(pkg.scripts?.test);
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'package-lock.json')));
+});
+
+test('ZG-08 Hero section clearly communicates offer, audience, CTAs, and interactive previews', () => {
+  const titleLower = siteContent.hero.title.toLowerCase();
+  assert.ok(titleLower.includes('websites'));
+  assert.ok(titleLower.includes('ondernemers'));
+  assert.ok(siteContent.hero.label.toLowerCase().includes('zeeland'));
+  assert.equal(siteContent.hero.primaryCta.href, '#contact');
+  assert.equal(siteContent.hero.secondaryCta.href, '#aanbod');
+  assert.equal(siteContent.hero.highlights.length, 3);
+  assert.ok(siteContent.hero.previews.length >= 3);
+
+  const selected = resolveHeroPreview(siteContent.hero.previews, 'bakkerij');
+  assert.equal(selected?.id, 'bakkerij');
+  assert.equal(selected?.location, 'Goes');
+
+  const fallback = resolveHeroPreview(siteContent.hero.previews, 'onbekend');
+  assert.equal(fallback?.id, siteContent.hero.previews[0].id);
+  assert.equal(resolveHeroPreview([], 'kapsalon'), null);
+
+  for (const preview of siteContent.hero.previews) {
+    assert.equal(preview.badge, 'Voorbeeld');
+    assert.equal(preview.mobileHighlights.length, 2);
+  }
+
+  const heroSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Hero.tsx'), 'utf8');
+  assert.equal(heroSource.includes('border-dashed'), false);
+  assert.equal(heroSource.includes('[Foto van jouw zaak]'), false);
+  assert.ok(heroSource.includes('resolveHeroPreview'));
+});
+
+test('ZG-09 scroll tracking, bottom activation, scroll progress, and anchor interception work reliably', () => {
+  const sections = [
+    { id: 'werkwijze', top: 400, bottom: 1000 },
+    { id: 'aanbod', top: 1000, bottom: 2000 },
+    { id: 'contact', top: 2300, bottom: 2700 },
+  ];
+
+  // Tall viewport scrolled to bottom before contact.top crosses scrollOffset
+  assert.equal(getActiveSectionId(sections, 2100, { atBottom: true }), 'contact');
+  assert.equal(getActiveSectionId(sections, 2100, { atBottom: false }), 'aanbod');
+
+  assert.equal(isScrolledToBottom(2100, 900, 3000), true);
+  assert.equal(isScrolledToBottom(2095, 900, 3000), true);
+  assert.equal(isScrolledToBottom(1500, 900, 3000), false);
+  assert.equal(isScrolledToBottom(0, 900, 800), false);
+
+  assert.equal(getScrollProgress(0, 2000), 0);
+  assert.equal(getScrollProgress(-10, 2000), 0);
+  assert.equal(getScrollProgress(1000, 2000), 0.5);
+  assert.equal(getScrollProgress(2500, 2000), 1);
+  assert.equal(getScrollProgress(100, 0), 0);
+
+  const normalClick = {
+    defaultPrevented: false,
+    button: 0,
+    metaKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: false,
+  };
+  assert.equal(shouldHandleInPageAnchor('#aanbod', normalClick), true);
+  assert.equal(shouldHandleInPageAnchor('#top', normalClick), true);
+  assert.equal(shouldHandleInPageAnchor('mailto:info@zogebouwd.nl', normalClick), false);
+  assert.equal(shouldHandleInPageAnchor('#aanbod', { ...normalClick, metaKey: true }), false);
+  assert.equal(shouldHandleInPageAnchor('#aanbod', { ...normalClick, button: 1 }), false);
+  assert.equal(shouldHandleInPageAnchor('#aanbod', { ...normalClick, defaultPrevented: true }), false);
+
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  assert.ok(css.includes('main[id]'));
+
+  const appSource = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSource.includes('isScrolledToBottom'));
+  assert.ok(appSource.includes('tabIndex={-1}'));
+
+  for (const file of ['Hero.tsx', 'PricingSection.tsx', 'Footer.tsx', 'Header.tsx']) {
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'src/components', file), 'utf8');
+    assert.ok(src.includes('handleInPageAnchorClick'), `${file} should use handleInPageAnchorClick`);
+  }
+  const footerSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Footer.tsx'), 'utf8');
+  assert.ok(footerSource.includes('footer-back-to-top'));
+});
+
+test('ZG-10 HeroShowcase delivers sharp, theme-matched, responsive website previews', () => {
+  for (const preview of siteContent.hero.previews) {
+    assert.equal(preview.navLinks.length, 3);
+    assert.ok(preview.subline.length > 10);
+    assert.ok(preview.secondaryLinkLabel.length > 0);
+  }
+
+  const showcaseSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'),
+    'utf8'
+  );
+  assert.equal(showcaseSource.includes('border-dashed'), false);
+  assert.ok(showcaseSource.includes('aspect-[16/9]'));
+  assert.ok(showcaseSource.includes('aspect-[16/7]'));
+  assert.ok(showcaseSource.includes('sm:pr-44'));
+  assert.ok(showcaseSource.includes('lg:pr-48'));
+  assert.ok(showcaseSource.includes('var(--bg-card)'));
+  assert.ok(showcaseSource.includes('var(--bg-dark)'));
+});
+
+test('ZG-11 subtle animations support content, clamp motion, and respect reduced-motion', () => {
+  const reducedReveal = getRevealMotionConfig(true, 0.1, 14);
+  assert.deepEqual(reducedReveal, { enabled: false });
+
+  const calmReveal = getRevealMotionConfig(false, 0.9, 40);
+  assert.equal(calmReveal.enabled, true);
+  if (calmReveal.enabled) {
+    assert.equal(calmReveal.initial.y, 16);
+    assert.equal(calmReveal.transition.delay, 0.24);
+    assert.equal(calmReveal.transition.duration, MOTION_DURATION.enter);
+    assert.equal(calmReveal.viewport.once, true);
+  }
+
+  const reducedPanel = getPanelMotionConfig(true);
+  assert.equal(reducedPanel.enabled, false);
+  assert.equal(reducedPanel.duration, 0);
+
+  const normalPanel = getPanelMotionConfig(false);
+  assert.equal(normalPanel.enabled, true);
+  assert.ok(normalPanel.duration > 0 && normalPanel.duration <= 0.35);
+
+  const appSource = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSource.includes('<MotionConfig reducedMotion="user">'));
+  assert.ok(appSource.includes('useReducedMotion'));
+
+  const faqSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/FaqSection.tsx'), 'utf8');
+  assert.ok(faqSource.includes('AnimatePresence'));
+  assert.ok(faqSource.includes('getPanelMotionConfig'));
+
+  const showcaseSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'), 'utf8');
+  assert.ok(showcaseSource.includes('AnimatePresence'));
+  assert.ok(showcaseSource.includes('getPanelMotionConfig'));
+
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'));
+  assert.ok(css.includes('scroll-behavior: auto'));
+  assert.ok(css.includes('animation-duration: 0.01ms !important'));
+  assert.ok(css.includes('transition-duration: 0.01ms !important'));
+});
+
+test('ZG-12 page composition enforces unified container alignment, eyebrows, and surface contrast', () => {
+  for (const sectionKey of ['process', 'examples', 'pricing', 'why', 'faq', 'contact'] as const) {
+    assert.ok(
+      siteContent[sectionKey].eyebrow.length > 0,
+      `Missing eyebrow for section ${sectionKey}`
+    );
+  }
+  assert.equal(siteContent.contact.expectations.length, 3);
+
+  const sectionFiles = [
+    'ProcessSection.tsx',
+    'ExamplesSection.tsx',
+    'PricingSection.tsx',
+    'WhySection.tsx',
+    'FaqSection.tsx',
+    'ContactSection.tsx',
+  ];
+  for (const file of sectionFiles) {
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'src/components', file), 'utf8');
+    assert.ok(src.includes('zg-section'), `${file} should use .zg-section for consistent spacing and dividers`);
+    assert.ok(src.includes('zg-container'), `${file} should align to unified .zg-container`);
+    assert.ok(src.includes('eyebrow'), `${file} should render its section eyebrow`);
+  }
+
+  const examplesSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'), 'utf8');
+  assert.equal(examplesSrc.includes('variant="badge"'), false);
+
+  const pricingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PricingSection.tsx'), 'utf8');
+  assert.ok(pricingSrc.includes("'featured'"));
+  assert.ok(pricingSrc.includes("'surface'"));
+
+  const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
+  assert.ok(contactSrc.includes('lg:border-l'));
 });

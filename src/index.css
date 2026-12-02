@@ -9,7 +9,7 @@
   /* Typografie */
   --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --text-h1: clamp(2.25rem, 4.4vw, 3.75rem);
+  --text-h1: clamp(2.25rem, 3.75vw, 3.375rem);
   --text-h2: clamp(1.75rem, 3vw, 2.5rem);
   --text-h3: clamp(1.125rem, 1.4vw, 1.375rem);
   --text-lead: clamp(1rem, 1.15vw, 1.125rem);
@@ -218,7 +218,8 @@ html[data-theme="warm-minimalism"] {
     font-size: var(--text-h3);
   }
 
-  section[id] {
+  section[id],
+  main[id] {
     scroll-margin-top: var(--scroll-margin-header);
   }
 
@@ -325,7 +326,7 @@ html[data-theme="warm-minimalism"] {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(0, -5px, 0);
   }
 }
 
@@ -335,8 +336,14 @@ html[data-theme="warm-minimalism"] {
 }
 
 .animate-float-gentle {
-  animation: floatGentle 6.5s ease-in-out infinite;
-  will-change: transform;
+  animation: none;
+}
+
+@media (min-width: 640px) {
+  .animate-float-gentle {
+    animation: floatGentle 7s ease-in-out infinite;
+    will-change: transform;
+  }
 }
 
 .animate-marquee {
@@ -376,10 +383,22 @@ html[data-theme="warm-minimalism"] {
     scroll-behavior: auto;
   }
 
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
   .animate-mesh-slow,
   .animate-float-gentle,
   .animate-marquee {
     animation: none !important;
+    transform: none !important;
+  }
+
+  .hover\:-translate-y-0\.5:hover {
     transform: none !important;
   }
 }

@@ -25,14 +25,23 @@ export interface SectionPosition {
   bottom: number;
 }
 
+export interface ActiveSectionOptions {
+  atBottom?: boolean;
+}
+
 /**
  * Bepaalt welke navigatiesectie actief is op basis van de huidige scrollpositie.
+ * Wanneer de bezoeker helemaal onderaan de pagina is, wordt de laatste sectie actief.
  */
 export function getActiveSectionId(
   sections: SectionPosition[],
-  scrollOffset = 140
+  scrollOffset = 140,
+  options: ActiveSectionOptions = {}
 ): string | null {
   if (sections.length === 0) return null;
+  if (options.atBottom) {
+    return sections[sections.length - 1].id;
+  }
 
   let activeId: string | null = null;
   for (const section of sections) {
@@ -44,6 +53,28 @@ export function getActiveSectionId(
     }
   }
   return activeId;
+}
+
+/**
+ * Bepaalt of de pagina tot (vrijwel) helemaal onderaan is gescrold.
+ */
+export function isScrolledToBottom(
+  scrollY: number,
+  viewportHeight: number,
+  documentHeight: number,
+  threshold = 8
+): boolean {
+  if (documentHeight <= 0 || viewportHeight <= 0) return false;
+  if (documentHeight <= viewportHeight) return false;
+  return scrollY + viewportHeight >= documentHeight - threshold;
+}
+
+/**
+ * Berekent een begrensde leesvoortgang tussen 0 en 1.
+ */
+export function getScrollProgress(scrollY: number, maxScrollableY: number): number {
+  if (maxScrollableY <= 0 || scrollY <= 0) return 0;
+  return Math.min(1, scrollY / maxScrollableY);
 }
 
 /**
@@ -108,4 +139,171 @@ export function resolveNavigationTargetId(href: string): string | null {
   if (!href || !href.startsWith('#')) return null;
   const id = href.slice(1).trim();
   return id.length > 0 ? id : null;
+}
+
+/**
+ * Kiest een geldig branchevoorbeeld uit de hero-lijst of valt terug op het eerste item.
+ */
+export function resolveHeroPreview<T extends { id: string }>(
+  previews: readonly T[],
+  selectedId: string
+): T | null {
+  if (previews.length === 0) return null;
+  return previews.find((item) => item.id === selectedId) ?? previews[0];
+}
+
+export interface AnchorNavigationOptions {
+  prefersReduced?: boolean;
+  fallbackFocusId?: string;
+}
+
+/**
+ * Navigeert soepel naar een intern anker, houdt rekening met vaste headerruimte
+ * en verplaatst toetsenbordfocus naar de doelkop zodat navigeren toegankelijk blijft.
+ */
+export function navigateToAnchor(
+  href: string,
+  options: AnchorNavigationOptions = {}
+): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return false;
+  }
+
+  const targetId = resolveNavigationTargetId(href);
+  if (!targetId) return false;
+
+  const behavior: ScrollBehavior = options.prefersReduced ? 'auto' : 'smooth';
+  window.history.replaceState(null, '', href);
+
+  if (targetId === 'top') {
+    window.scrollTo({ top: 0, behavior });
+    document.getElementById('header-brand-link')?.focus({ preventScroll: true });
+    return true;
+  }
+
+  const targetEl = document.getElementById(targetId);
+  if (!targetEl) {
+    if (options.fallbackFocusId) {
+      document.getElementById(options.fallbackFocusId)?.focus();
+    }
+    return false;
+  }
+
+  targetEl.scrollIntoView({ behavior, block: 'start' });
+  const focusTarget = targetEl.querySelector<HTMLElement>('h1, h2') ?? targetEl;
+  if (!focusTarget.hasAttribute('tabindex')) {
+    focusTarget.setAttribute('tabindex', '-1');
+  }
+  focusTarget.focus({ preventScroll: true });
+  return true;
+}
+
+export interface AnchorClickEventLike {
+  defaultPrevented: boolean;
+  button: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+  preventDefault: () => void;
+}
+
+/**
+ * Bepaalt of een klik op een interne ankerlink onderschept moet worden voor soepele navigatie.
+ */
+export function shouldHandleInPageAnchor(
+  href: string,
+  event: Pick<
+    AnchorClickEventLike,
+    'defaultPrevented' | 'button' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'
+  >
+): boolean {
+  if (event.defaultPrevented || event.button !== 0) return false;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  return resolveNavigationTargetId(href) !== null;
+}
+
+/**
+ * Gemeenschappelijke klikhandler voor interne ankerlinks met vloeiend scrollen en focusbeheer.
+ */
+export function handleInPageAnchorClick(
+  event: AnchorClickEventLike,
+  href: string,
+  options: AnchorNavigationOptions = {}
+): boolean {
+  if (!shouldHandleInPageAnchor(href, event)) {
+    return false;
+  }
+  event.preventDefault();
+  return navigateToAnchor(href, options);
+}
+
+/**
+ * Centrale rustige bewegingsconstanten voor subtiele, niet-afleidende animaties.
+ */
+export const MOTION_EASE = [0.16, 1, 0.3, 1] as const;
+
+export const MOTION_DURATION = {
+  fast: 0.18,
+  base: 0.26,
+  enter: 0.34,
+} as const;
+
+export type RevealMotionConfig =
+  | { enabled: false }
+  | {
+      enabled: true;
+      initial: { opacity: 0; y: number };
+      whileInView: { opacity: 1; y: 0 };
+      viewport: { once: true; amount: number };
+      transition: {
+        duration: number;
+        delay: number;
+        ease: typeof MOTION_EASE;
+      };
+    };
+
+/**
+ * Geeft begrensde scroll-reveal configuratie terug en schakelt beweging volledig uit bij reduced-motion.
+ */
+export function getRevealMotionConfig(
+  prefersReduced: boolean,
+  delay = 0,
+  y = 12
+): RevealMotionConfig {
+  if (prefersReduced) {
+    return { enabled: false };
+  }
+
+  const clampedDelay = Math.max(0, Math.min(0.24, delay));
+  const clampedY = Math.max(0, Math.min(16, y));
+
+  return {
+    enabled: true,
+    initial: { opacity: 0, y: clampedY },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.08 },
+    transition: {
+      duration: MOTION_DURATION.enter,
+      delay: clampedDelay,
+      ease: MOTION_EASE,
+    },
+  };
+}
+
+export interface PanelMotionConfig {
+  enabled: boolean;
+  duration: number;
+  ease: typeof MOTION_EASE;
+}
+
+/**
+ * Geeft rustige overgangsinstellingen terug voor panelen en accordeons.
+ */
+export function getPanelMotionConfig(prefersReduced: boolean): PanelMotionConfig {
+  return {
+    enabled: !prefersReduced,
+    duration: prefersReduced ? 0 : MOTION_DURATION.base,
+    ease: MOTION_EASE,
+  };
 }

@@ -1,6 +1,8 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
+import { ArrowUp } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
-import { ThemeId } from '../utils/zogebouwd';
+import { handleInPageAnchorClick, ThemeId } from '../utils/zogebouwd';
 import { Logo } from './Logo';
 import { Label } from './ui';
 
@@ -10,6 +12,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ theme }) => {
   const { brand, navigation, contact, footer } = siteContent;
+  const prefersReduced = useReducedMotion();
 
   return (
     <footer
@@ -25,6 +28,11 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
           <div className="md:col-span-5 space-y-4">
             <a
               href="#top"
+              onClick={(e) =>
+                handleInPageAnchorClick(e, '#top', {
+                  prefersReduced: Boolean(prefersReduced),
+                })
+              }
               className="inline-flex items-center py-1"
               style={{ borderRadius: 'var(--radius-sm)' }}
               aria-label="ZoGebouwd, terug naar boven"
@@ -55,6 +63,11 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                 <li key={item.id}>
                   <a
                     href={item.href}
+                    onClick={(e) =>
+                      handleInPageAnchorClick(e, item.href, {
+                        prefersReduced: Boolean(prefersReduced),
+                      })
+                    }
                     className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-80"
                     style={{ color: 'var(--ink-on-dark-muted)' }}
                   >
@@ -65,6 +78,11 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
               <li>
                 <a
                   href="#contact"
+                  onClick={(e) =>
+                    handleInPageAnchorClick(e, '#contact', {
+                      prefersReduced: Boolean(prefersReduced),
+                    })
+                  }
                   className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-80"
                   style={{ color: 'var(--ink-on-dark-muted)' }}
                 >
@@ -119,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
             <span>{footer.legalLine}</span>
           </div>
 
-          <div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {/* TODO: Vervang href="#" door de echte privacyverklaring en verwijder "[nog maken]" */}
             <a
               href={footer.privacyHref}
@@ -129,6 +147,21 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
               style={{ color: 'var(--ink-on-dark-muted)' }}
             >
               {footer.privacyLabel} {footer.privacyStatus}
+            </a>
+
+            <a
+              id="footer-back-to-top"
+              href="#top"
+              onClick={(e) =>
+                handleInPageAnchorClick(e, '#top', {
+                  prefersReduced: Boolean(prefersReduced),
+                })
+              }
+              className="inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-85 whitespace-nowrap"
+              style={{ color: 'var(--ink-on-dark)' }}
+            >
+              <span>Naar boven</span>
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>

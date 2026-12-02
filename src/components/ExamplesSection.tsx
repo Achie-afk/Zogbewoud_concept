@@ -55,6 +55,7 @@ export const ExamplesSection: React.FC = () => {
       <div className="zg-container">
         <SectionHeader
           id="examples-heading"
+          eyebrow={siteContent.examples.eyebrow}
           title={siteContent.examples.title}
           subtitle={siteContent.examples.subtitle}
         />
@@ -73,14 +74,19 @@ export const ExamplesSection: React.FC = () => {
                 >
                   <article className="flex h-full flex-col justify-between gap-5">
                     <div>
-                      {/* Duidelijk Voorbeeld-label + pakket */}
-                      <div className="flex items-center justify-between gap-3">
-                        <Label variant="badge">
-                          {project.badge}
-                        </Label>
-                        <Label variant="muted" size="sm">
-                          {project.tier}
-                        </Label>
+                      {/* Rustige onomlijnde metadata boven voorbeeld */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="inline-flex items-center gap-2">
+                          <Label variant="accent" size="sm">
+                            {project.badge}
+                          </Label>
+                          <span aria-hidden="true" className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                            ·
+                          </span>
+                          <Label variant="muted" size="sm">
+                            {project.tier}
+                          </Label>
+                        </div>
                       </div>
 
                       {/* Miniatuur-website volledig in CSS/SVG */}
@@ -132,17 +138,16 @@ export const ExamplesSection: React.FC = () => {
                               </div>
 
                               <div
-                                className="mt-3.5 inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium w-fit"
+                                className="mt-3.5 inline-flex items-center gap-2 border-t pt-2.5 text-xs font-medium w-fit"
                                 style={{
-                                  borderRadius: 'var(--radius-sm)',
-                                  backgroundColor: 'var(--bg-card)',
+                                  borderColor: 'var(--border-hairline)',
                                   color: 'var(--ink)',
                                 }}
                               >
-                                {project.accentHue === 'coffee' && <Clock className="h-3 w-3 shrink-0" style={{ color: palette.bar }} />}
-                                {project.accentHue === 'floral' && <ShoppingBag className="h-3 w-3 shrink-0" style={{ color: palette.bar }} />}
-                                {project.accentHue === 'bakery' && <Calendar className="h-3 w-3 shrink-0" style={{ color: palette.bar }} />}
-                                {project.accentHue === 'bike' && <MapPin className="h-3 w-3 shrink-0" style={{ color: palette.bar }} />}
+                                {project.accentHue === 'coffee' && <Clock className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
+                                {project.accentHue === 'floral' && <ShoppingBag className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
+                                {project.accentHue === 'bakery' && <Calendar className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
+                                {project.accentHue === 'bike' && <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
                                 <span>
                                   {project.highlightLabel}: {project.highlightValue}
                                 </span>

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
+import { getPanelMotionConfig } from '../utils/zogebouwd';
 import { Card, SectionHeader } from './ui';
 
 export const FaqSection: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(siteContent.faq.items[0].id);
   const prefersReduced = useReducedMotion();
+  const panelMotion = getPanelMotionConfig(Boolean(prefersReduced));
 
   const toggleItem = (id: string) => {
     setOpenId((current) => (current === id ? null : id));
@@ -19,14 +21,20 @@ export const FaqSection: React.FC = () => {
       className="zg-section"
       style={{ backgroundColor: 'var(--bg-base)' }}
     >
-      <div className="zg-container-narrow">
-        <SectionHeader
-          id="faq-heading"
-          title={siteContent.faq.title}
-          subtitle={siteContent.faq.subtitle}
-        />
+      <div className="zg-container">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+            <SectionHeader
+              id="faq-heading"
+              eyebrow={siteContent.faq.eyebrow}
+              title={siteContent.faq.title}
+              subtitle={siteContent.faq.subtitle}
+              className="max-w-md"
+            />
+          </div>
 
-        <Card padding="none" className="mt-12 divide-y">
+          <div className="lg:col-span-8">
+            <Card padding="none" className="divide-y">
           {siteContent.faq.items.map((item) => {
             const isOpen = openId === item.id;
             const buttonId = `faq-btn-${item.id}`;
@@ -58,29 +66,42 @@ export const FaqSection: React.FC = () => {
                   </button>
                 </h3>
 
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={buttonId}
-                  hidden={!isOpen}
-                  className="px-5 pb-5 sm:px-7 sm:pb-6"
-                >
+                <AnimatePresence initial={false}>
                   {isOpen && (
-                    <motion.p
-                      initial={prefersReduced ? false : { opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="zg-body max-w-[var(--measure-prose)]"
-                      style={{ color: 'var(--ink-secondary)' }}
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      initial={panelMotion.enabled ? { height: 0, opacity: 0 } : false}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={
+                        panelMotion.enabled
+                          ? { height: 0, opacity: 0 }
+                          : { opacity: 0 }
+                      }
+                      transition={{
+                        duration: panelMotion.duration,
+                        ease: panelMotion.ease,
+                      }}
+                      className="overflow-hidden"
                     >
-                      {item.answer}
-                    </motion.p>
+                      <div className="px-5 pb-5 sm:px-7 sm:pb-6">
+                        <p
+                          className="zg-body max-w-[var(--measure-prose)]"
+                          style={{ color: 'var(--ink-secondary)' }}
+                        >
+                          {item.answer}
+                        </p>
+                      </div>
+                    </motion.div>
                   )}
-                </div>
+                </AnimatePresence>
               </div>
             );
           })}
-        </Card>
+            </Card>
+          </div>
+        </div>
       </div>
     </section>
   );

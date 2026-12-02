@@ -4,6 +4,32 @@ export interface NavItem {
   href: string;
 }
 
+export type HeroPreviewImageKey = 'salon' | 'bakery' | 'workshop';
+
+export interface HeroHighlight {
+  label: string;
+  value: string;
+}
+
+export interface HeroPreviewItem {
+  id: string;
+  tabLabel: string;
+  imageKey: HeroPreviewImageKey;
+  imageAlt: string;
+  badge: string;
+  domain: string;
+  businessName: string;
+  location: string;
+  navLinks: [string, string, string];
+  headline: string;
+  subline: string;
+  hoursValue: string;
+  cta: string;
+  secondaryLinkLabel: string;
+  mobileHighlights: [string, string];
+  mobileCta: string;
+}
+
 export interface ProcessStep {
   number: string;
   title: string;
@@ -66,10 +92,10 @@ export const siteContent = {
     href: '#contact',
   },
   hero: {
-    label: 'Webdesign uit Zeeland',
-    title: 'Professionele websites, persoonlijk gebouwd',
+    label: 'Webdesign uit Middelburg & Goes · Voor heel Zeeland',
+    title: 'Professionele websites voor lokale ondernemers',
     subtitle:
-      'Voor kappers, bakkers, garages en andere ondernemers in Middelburg, Goes en de rest van Zeeland. Vanaf €200.',
+      'Persoonlijk gebouwd door Ahmad en Abdulkarim. Voor kappers, horeca, garages, bouwbedrijven en winkels die zonder gedoe een snelle, overzichtelijke site nodig hebben.',
     primaryCta: {
       label: 'Plan een kennismaking',
       href: '#contact',
@@ -78,17 +104,83 @@ export const siteContent = {
       label: 'Bekijk de prijzen',
       href: '#aanbod',
     },
-    mockup: {
-      domain: 'kapsalondemarkt.nl',
-      label: 'Voorbeeld',
-      businessName: 'Kapsalon De Markt',
-      location: 'Middelburg · Op afspraak',
-      headline: 'Knippen en stylen zonder gedoe',
-      cta: 'Afspraak maken',
-      hoursTitle: 'Openingstijden',
-      hoursValue: 'Di t/m za · 09:00 – 18:00',
-      photoSlotLabel: '[Foto van jouw zaak]',
-    },
+    reassuranceLine: 'Vrijblijvend gesprek bij jou op locatie · Duidelijke offerte vooraf',
+    highlights: [
+      {
+        label: 'Voor wie',
+        value: 'Lokale zaken & zzp',
+      },
+      {
+        label: 'Aanpak',
+        value: 'Bezoek in Zeeland',
+      },
+      {
+        label: 'Richtprijs',
+        value: 'Vanaf €200',
+      },
+    ] satisfies HeroHighlight[],
+    showcaseLabel: 'Kies een branchevoorbeeld',
+    showcaseCaption:
+      'Voorbeeldweergave · We maken foto’s op locatie of gebruiken jouw eigen beeld.',
+    previews: [
+      {
+        id: 'kapsalon',
+        tabLabel: 'Kapsalon',
+        imageKey: 'salon',
+        imageAlt:
+          'Interieur van een lichte kapsalon met houten kaptafels, spiegels en natuurlijk daglicht',
+        badge: 'Voorbeeld',
+        domain: 'kapsalondemarkt.nl',
+        businessName: 'Kapsalon De Markt',
+        location: 'Middelburg',
+        navLinks: ['Behandelingen', 'Prijzen', 'Contact'],
+        headline: 'Knippen en stylen zonder gedoe',
+        subline: 'Dames, heren en baardverzorging in hartje Middelburg.',
+        hoursValue: 'Di t/m za · 09:00 – 18:00',
+        cta: 'Afspraak maken',
+        secondaryLinkLabel: 'Bekijk tarieven',
+        mobileHighlights: ['Knippen & baard', 'Online boeken'],
+        mobileCta: 'Direct bellen',
+      },
+      {
+        id: 'bakkerij',
+        tabLabel: 'Bakkerij',
+        imageKey: 'bakery',
+        imageAlt:
+          'Toonbank van een ambachtelijke bakkerij met vers desembrood en gebak in ochtendlicht',
+        badge: 'Voorbeeld',
+        domain: 'bakkerijhetovenhuis.nl',
+        businessName: 'Bakkerij Het Ovenhuis',
+        location: 'Goes',
+        navLinks: ['Assortiment', 'Bestellen', 'Tijden'],
+        headline: 'Elke ochtend vers desembrood',
+        subline: 'Desembrood en Zeeuwse bolussen vers uit eigen oven.',
+        hoursValue: 'Ma t/m za · 07:30 – 16:30',
+        cta: 'Brood reserveren',
+        secondaryLinkLabel: 'Dagmenu bekijken',
+        mobileHighlights: ['Vers uit de oven', 'Vooraf bestellen'],
+        mobileCta: 'Route & tijden',
+      },
+      {
+        id: 'werkplaats',
+        tabLabel: 'Werkplaats',
+        imageKey: 'workshop',
+        imageAlt:
+          'Nette werkplaats met fiets op montagestandaard en gereedschap aan de wand bij daglicht',
+        badge: 'Voorbeeld',
+        domain: 'rijwielhuishaven.nl',
+        businessName: 'Rijwielhuis De Haven',
+        location: 'Zeeland',
+        navLinks: ['Werkplaats', 'Tarieven', 'Route'],
+        headline: 'Onderhoud en snelle reparatie',
+        subline: 'E-bikes, stadsfietsen en onderhoud zonder lange wachttijd.',
+        hoursValue: 'Di t/m vr · 08:30 – 17:30',
+        cta: 'Werkplaats plannen',
+        secondaryLinkLabel: 'Bekijk service',
+        mobileHighlights: ['E-bikes & beurt', 'Direct plannen'],
+        mobileCta: 'Direct bellen',
+      },
+    ] satisfies HeroPreviewItem[],
   },
   marquee: {
     label: 'Branches waar wij websites voor bouwen',
@@ -106,6 +198,7 @@ export const siteContent = {
   },
   process: {
     id: 'werkwijze',
+    eyebrow: 'Werkwijze',
     title: 'Eerst begrijpen, dan bouwen',
     intro:
       'Wij zijn Ahmad en Abdulkarim, twee developers uit Middelburg en Goes. We bouwen geen standaardtemplate, maar een website rondom jouw zaak. Daarom beginnen we met luisteren.',
@@ -138,6 +231,7 @@ export const siteContent = {
   },
   examples: {
     id: 'voorbeelden',
+    eyebrow: 'Voorbeelden',
     title: 'Zo kan jouw zaak eruitzien',
     subtitle:
       'Verzonnen zaken, om te laten zien wat we bouwen. Echte klantprojecten komen hier zodra ze af zijn.',
@@ -206,6 +300,7 @@ export const siteContent = {
   },
   pricing: {
     id: 'aanbod',
+    eyebrow: 'Aanbod',
     title: 'Websites die passen bij jouw zaak',
     subtitle:
       'Richtprijzen. Na de kennismaking krijg je een offerte met precies wat erin zit.',
@@ -270,6 +365,7 @@ export const siteContent = {
   },
   why: {
     id: 'waarom',
+    eyebrow: 'Over ZoGebouwd',
     title: 'Waarom ZoGebouwd',
     subtitle: 'Geen groot bureau met tussenpersonen, maar rechtstreeks contact met de bouwers.',
     items: [
@@ -301,6 +397,7 @@ export const siteContent = {
   },
   faq: {
     id: 'vragen',
+    eyebrow: 'Veelgestelde vragen',
     title: 'Vragen en antwoorden',
     subtitle: 'Eerlijke antwoorden op de vragen die ondernemers ons het vaakst stellen.',
     items: [
@@ -344,11 +441,18 @@ export const siteContent = {
   },
   contact: {
     id: 'contact',
+    eyebrow: 'Kennismaken',
     title: 'Zullen we een keer bij je langskomen?',
     // TODO: Vul het werkelijke aantal werkdagen reactietijd in
     subtitlePrefix: 'Het eerste gesprek is gratis en zonder verplichting. We reageren binnen ',
     responseTimePlaceholder: '[invullen]',
     subtitleSuffix: ' werkdagen.',
+    expectationsTitle: 'Wat je van het gesprek mag verwachten',
+    expectations: [
+      'We komen bij je langs in Zeeland, of spreken elkaar via videobellen.',
+      'We bekijken vooraf je huidige site, Google-profiel en wensen.',
+      'Je ontvangt een eerlijk advies en vooraf een heldere richtprijs.',
+    ],
     email: {
       label: 'Stuur een e-mail',
       address: 'info@zogebouwd.nl',
