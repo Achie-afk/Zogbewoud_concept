@@ -5,6 +5,7 @@ import {
   BedDouble,
   Bike,
   Calendar,
+  ChevronDown,
   Clock,
   Coffee,
   Croissant,
@@ -421,6 +422,54 @@ export const ExamplesSection: React.FC = () => {
                           {project.summary}
                         </p>
                       </div>
+
+                      <details
+                        className="group border-t pt-3"
+                        style={{ borderColor: 'var(--border-hairline)' }}
+                      >
+                        <summary
+                          className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold text-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+                          style={{
+                            borderRadius: 'var(--radius-xs)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          <span>Bekijk projectdoel, aanpak en uitkomst</span>
+                          <ChevronDown
+                            className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </summary>
+                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                          <div>
+                            <h4 className="zg-label" style={{ color: 'var(--ink)' }}>
+                              Projectdoel
+                            </h4>
+                            <p className="zg-body mt-1" style={{ color: 'var(--ink-secondary)' }}>
+                              {project.goal}
+                            </p>
+                          </div>
+                          <div>
+                            <h4 className="zg-label" style={{ color: 'var(--ink)' }}>
+                              Aanpak in dit concept
+                            </h4>
+                            <p className="zg-body mt-1" style={{ color: 'var(--ink-secondary)' }}>
+                              {project.approach}
+                            </p>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <h4 className="zg-label" style={{ color: 'var(--ink)' }}>
+                              Beoogde uitkomst
+                            </h4>
+                            <p className="zg-body mt-1" style={{ color: 'var(--ink-secondary)' }}>
+                              {project.intendedOutcome}
+                            </p>
+                            <p className="zg-caption mt-2" style={{ color: 'var(--ink-muted)' }}>
+                              {examples.detailDisclaimer}
+                            </p>
+                          </div>
+                        </div>
+                      </details>
 
                       <div
                         className="flex flex-wrap items-center justify-between gap-3 border-t pt-3"

@@ -45,6 +45,9 @@ export interface DemoProject {
   tierId: 'start' | 'business' | 'maatwerk';
   tier: string;
   summary: string;
+  goal: string;
+  approach: string;
+  intendedOutcome: string;
   accentHue: 'coffee' | 'floral' | 'bakery' | 'bike' | 'craft' | 'stay';
   domain: string;
   tagline: string;
@@ -258,6 +261,8 @@ export const siteContent = {
     legendLive: 'Klantprojecten: volgen na eerste opleveringen',
     honestyNotice:
       'Geen verzonnen reviews of cijfers: alle getoonde voorbeelden zijn zelf ontworpen concepten. Pas wanneer we websites bij echte klanten live zetten, delen we hun werk en eventuele echte ervaringen met toestemming.',
+    detailDisclaimer:
+      'Dit is een fictief demo-concept. De beoogde uitkomst is een ontwerpdoel, geen gemeten klantresultaat of werkende dienst.',
     filterLabel: 'Filter voorbeelden op pakket',
     filterOptions: [
       { id: 'all', label: 'Alle concepten', shortLabel: 'Alle' },
@@ -275,6 +280,9 @@ export const siteContent = {
         tierId: 'start',
         tier: 'Start-website',
         summary: 'Kaart, openingstijden en route naar de zaak in één helder overzicht op één pagina.',
+        goal: 'Bezoekers snel laten zien wat de koffiebar aanbiedt, wanneer die open is en hoe ze er komen.',
+        approach: 'Een compacte pagina brengt de menukaart, openingstijden en route-informatie samen.',
+        intendedOutcome: 'Bezoekers kunnen de belangrijkste informatie vinden voordat ze langskomen.',
         accentHue: 'coffee',
         domain: 'koffiebardekade.nl',
         tagline: 'Vers gebrande koffie en huisgemaakte taart aan het water.',
@@ -293,6 +301,9 @@ export const siteContent = {
         tierId: 'business',
         tier: 'Business-website',
         summary: 'Seizoensboeketten op meerdere pagina’s met een direct bestel- en bezorgformulier.',
+        goal: 'Het wisselende aanbod boeketten en de bestelopties overzichtelijk presenteren.',
+        approach: 'Aparte pagina’s tonen het seizoensaanbod en leiden naar een formulier voor formaat en bezorgdag.',
+        intendedOutcome: 'Bezoekers kunnen het aanbod bekijken en hun gewenste bestelling doorgeven.',
         accentHue: 'floral',
         domain: 'bloemerijlies.nl',
         tagline: 'Veldboeketten en rouwwerk, met zorg samengesteld.',
@@ -311,6 +322,9 @@ export const siteContent = {
         tierId: 'business',
         tier: 'Business-website',
         summary: 'Dagelijks assortiment over meerdere pagina’s met een snelle reserveringsfunctie voor brood.',
+        goal: 'Het assortiment, allergeneninformatie en de mogelijkheid om brood te reserveren duidelijk tonen.',
+        approach: 'Meerdere pagina’s ordenen het assortiment en laten zien hoe een reserveringsformulier kan werken.',
+        intendedOutcome: 'Bezoekers kunnen producten vergelijken en zien hoe ze brood zouden reserveren.',
         accentHue: 'bakery',
         domain: 'bakkerijhetovenhuis.nl',
         tagline: 'Desembrood en Zeeuwse bolussen, elke ochtend vers uit de oven.',
@@ -329,6 +343,9 @@ export const siteContent = {
         tierId: 'maatwerk',
         tier: 'Maatwerk',
         summary: 'Online afsprakenplanner met eigen planning en statusmeldingen voor reparaties en onderhoud.',
+        goal: 'Klanten laten zien hoe ze een reparatieafspraak kunnen aanvragen en de voortgang kunnen volgen.',
+        approach: 'Een demo van een afsprakenplanner brengt een datumkeuze en statusmeldingen samen.',
+        intendedOutcome: 'Klanten zien in het concept welke stappen een afspraak en reparatie kunnen doorlopen.',
         accentHue: 'bike',
         domain: 'rijwielhuisaandehaven.nl',
         tagline: 'Onderhoud, e-bikes en snelle reparaties in de werkplaats.',
@@ -347,6 +364,9 @@ export const siteContent = {
         tierId: 'start',
         tier: 'Start-website',
         summary: 'Duidelijke éénpagina-site met uitgevoerd buitenschilderwerk, werkgebied in Zeeland en snelle bel- of offerteknop.',
+        goal: 'Diensten, werkgebied en voorbeelden van schilderwerk op één plek inzichtelijk maken.',
+        approach: 'Een compacte pagina combineert conceptbeelden met diensten, werkgebied en contactopties.',
+        intendedOutcome: 'Bezoekers kunnen beoordelen of het aanbod bij hun klus past en zien hoe ze contact opnemen.',
         accentHue: 'craft',
         domain: 'schildersbedrijfdeschelde.nl',
         tagline: 'Binnen- en buitenschilderwerk voor woningen en monumenten in Zeeland.',
@@ -365,6 +385,9 @@ export const siteContent = {
         tierId: 'maatwerk',
         tier: 'Maatwerk',
         summary: 'Directe kamerboeking op een eigen site met beschikbaarheidskalender, gastomgeving en iDEAL-aanbetaling.',
+        goal: 'Laten zien hoe gasten informatie over het verblijf en een mogelijke boekingsroute kunnen vinden.',
+        approach: 'Het concept brengt accommodatie-informatie samen met voorbeelden van beschikbaarheid en een boekingsstroom.',
+        intendedOutcome: 'Gasten zien hoe een rechtstreekse boeking eruit zou kunnen zien; er wordt geen echte beschikbaarheid getoond.',
         accentHue: 'stay',
         domain: 'kustverblijfduinzicht.nl',
         tagline: 'Kleinschalig overnachten achter de duinen, direct geboekt zonder tussenplatform.',
