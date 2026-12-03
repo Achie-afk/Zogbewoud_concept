@@ -795,7 +795,7 @@ test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee 
   // 3. WCAG 2.1 contrast helper over actual token colors in both themes
   const channelLum = (v: number) => {
     const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
   const hexLum = (hex: string) => {
     const h = hex.replace('#', '');

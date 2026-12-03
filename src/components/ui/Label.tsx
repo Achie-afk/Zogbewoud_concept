@@ -1,5 +1,5 @@
-import React from 'react';
-import { getLabelPresentation, LabelSize, LabelVariant } from './variants';
+import type React from 'react';
+import { getLabelPresentation, type LabelSize, type LabelVariant } from './variants';
 
 export interface LabelProps {
   children: React.ReactNode;

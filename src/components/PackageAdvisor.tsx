@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Info, RotateCcw } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import {
-  AdvisorAnswers,
+  type AdvisorAnswers,
   getArrowNavigationIndex,
-  PackageRecommendation,
+  type PackageRecommendation,
   recommendWebsitePackage,
 } from '../utils/zogebouwd';
 import { Button, Card, Label } from './ui';

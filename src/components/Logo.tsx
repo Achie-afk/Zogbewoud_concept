@@ -1,5 +1,5 @@
-import React from 'react';
-import { ThemeId } from '../utils/zogebouwd';
+import type React from 'react';
+import type { ThemeId } from '../utils/zogebouwd';
 
 interface LogoProps {
   variant?: 'full' | 'compact';

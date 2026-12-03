@@ -5,7 +5,7 @@ import { siteContent } from '../data/siteContent';
 import {
   getArrowNavigationIndex,
   handleInPageAnchorClick,
-  PackageRecommendation,
+  type PackageRecommendation,
 } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
 import { PackageAdvisor } from './PackageAdvisor';

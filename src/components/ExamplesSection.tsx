@@ -16,7 +16,7 @@ import {
   ShoppingBag,
   Store,
 } from 'lucide-react';
-import { siteContent, DemoProject } from '../data/siteContent';
+import { siteContent, type DemoProject } from '../data/siteContent';
 import { getArrowNavigationIndex, handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
 import { Button, Card, Label, SectionHeader } from './ui';
