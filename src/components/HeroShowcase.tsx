@@ -4,9 +4,9 @@ import { ArrowRight, Check, Clock, Lock, MapPin, Phone, Store } from 'lucide-rea
 import { HeroPreviewImageKey, HeroPreviewItem } from '../data/siteContent';
 import { getArrowNavigationIndex, getPanelMotionConfig } from '../utils/zogebouwd';
 import { Button, Label } from './ui';
-import salonPreviewImg from '../assets/images/hero_salon_preview_1796244703107.jpg';
-import bakeryPreviewImg from '../assets/images/hero_bakery_preview_1796244703007.jpg';
-import workshopPreviewImg from '../assets/images/hero_workshop_preview_1796244704024.jpg';
+import salonPreviewImg from '../assets/images/hero_salon_preview_1796244703107.webp';
+import bakeryPreviewImg from '../assets/images/hero_bakery_preview_1796244703007.webp';
+import workshopPreviewImg from '../assets/images/hero_workshop_preview_1796244704024.webp';
 
 const PREVIEW_IMAGES: Record<HeroPreviewImageKey, string> = {
   salon: salonPreviewImg,

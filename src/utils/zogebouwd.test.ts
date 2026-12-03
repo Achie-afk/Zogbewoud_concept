@@ -744,6 +744,33 @@ test('ZG-30 tablet widths keep the compact navigation until the desktop header b
   assert.ok(headerSrc.includes('fixed inset-0 z-50 lg:hidden'));
 });
 
+test('ZG-36 image payload stays optimized and below-the-fold examples load lazily', () => {
+  const imageDir = path.resolve(process.cwd(), 'src/assets/images');
+  const imageFiles = fs.readdirSync(imageDir).filter((file) => /\.(webp|jpe?g)$/i.test(file));
+  assert.ok(imageFiles.length > 0);
+  assert.ok(imageFiles.every((file) => file.endsWith('.webp')));
+
+  const totalImageBytes = imageFiles.reduce(
+    (total, file) => total + fs.statSync(path.join(imageDir, file)).size,
+    0
+  );
+  assert.ok(
+    totalImageBytes <= 1.5 * 1024 * 1024,
+    `Image payload is ${(totalImageBytes / 1024 / 1024).toFixed(2)} MiB; expected <= 1.5 MiB`
+  );
+
+  const examplesSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'),
+    'utf8'
+  );
+  const heroSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'),
+    'utf8'
+  );
+  assert.ok(examplesSrc.includes('loading="lazy"'));
+  assert.ok(heroSrc.includes('fetchPriority="high"'));
+});
+
 test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee pause toggle, and contrast', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
