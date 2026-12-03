@@ -82,7 +82,7 @@ test('getActiveSectionId selects the section containing the offset', () => {
 test('siteContent preserves required placeholders and honesty rules', () => {
   const placeholders = extractPlaceholders(siteContent);
   assert.ok(placeholders.includes('[invullen: prijzen incl. of excl. btw]'));
-  assert.ok(placeholders.includes('[invullen: afspraak over eigenaarschap en overdracht]'));
+  assert.equal(placeholders.includes('[invullen: afspraak over eigenaarschap en overdracht]'), false);
   assert.ok(placeholders.includes('[invullen]'));
   assert.ok(placeholders.includes('[nog maken]'));
 
@@ -536,6 +536,42 @@ test('ZG-22 about section introduces both founders with supported roles and thei
   assert.ok(aboutSrc.includes('md:grid-cols-2'));
 });
 
+test('ZG-23 makes verified contact and project expectations easy to find without presenting placeholders as facts', () => {
+  assert.equal(siteContent.contact.email.address, 'info@zogebouwd.nl');
+  assert.ok(siteContent.contact.subtitle.includes('gratis'));
+  assert.ok(siteContent.contact.expectations.length > 0);
+  assert.ok(
+    siteContent.faq.items
+      .find((item) => item.id === 'eigendom')
+      ?.answer.includes('nog niet op de website vastgelegd')
+  );
+  assert.ok(siteContent.examples.honestyNotice.toLowerCase().includes('geen verzonnen reviews'));
+
+  const contactSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ContactSection.tsx'),
+    'utf8'
+  );
+  assert.ok(contactSrc.includes('href="#werkwijze"'));
+  assert.ok(contactSrc.includes('href="#aanbod"'));
+  assert.ok(contactSrc.includes('{hasRealWhatsApp && ('));
+  assert.equal(contactSrc.includes('contact.whatsapp.displayPlaceholder'), false);
+  assert.equal(contactSrc.includes('responseTimePlaceholder'), false);
+
+  const footerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Footer.tsx'),
+    'utf8'
+  );
+  assert.equal(footerSrc.includes('footer.phonePlaceholder'), false);
+  assert.equal(footerSrc.includes('footer.addressPlaceholder'), false);
+  assert.ok(footerSrc.includes("footer.legalLine.includes('[invullen]')"));
+
+  const examplesSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'),
+    'utf8'
+  );
+  assert.ok(examplesSrc.includes('{examples.honestyNotice}'));
+});
+
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
@@ -919,7 +955,7 @@ test('pre-launch checks: shared keyboard nav helper, single-line sanitization, s
   assert.equal(isRealWhatsAppNumber('31612345678'), true);
 
   assert.ok(contactSrc.includes('isRealWhatsAppNumber'));
-  assert.ok(contactSrc.includes('whatsapp-placeholder-btn'));
+  assert.equal(contactSrc.includes('whatsapp-placeholder-btn'), false);
   assert.ok(contactSrc.includes('contact-privacy-btn'));
 
   const privacyDialogSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PrivacyDialog.tsx'), 'utf8');

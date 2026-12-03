@@ -94,7 +94,7 @@ export const Footer: React.FC<FooterProps> = ({ theme, onOpenPrivacy }) => {
             </ul>
           </div>
 
-          {/* Contactgegevens (plaatshouders) */}
+          {/* Contactgegevens */}
           <div className="md:col-span-4">
             <p
               className="zg-label"
@@ -115,10 +115,6 @@ export const Footer: React.FC<FooterProps> = ({ theme, onOpenPrivacy }) => {
                   {contact.email.address}
                 </a>
               </li>
-              {/* TODO: Vul telefoonnummer in */}
-              <li>Telefoon: {footer.phonePlaceholder}</li>
-              {/* TODO: Vul vestigingsadres in */}
-              <li>Adres: {footer.addressPlaceholder}</li>
               <li>Werkgebied: {brand.region}</li>
             </ul>
           </div>
@@ -134,9 +130,12 @@ export const Footer: React.FC<FooterProps> = ({ theme, onOpenPrivacy }) => {
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span>{footer.copyright}</span>
-            <span aria-hidden="true">·</span>
-            {/* TODO: Vul KVK-nummer en Btw-id in */}
-            <span>{footer.legalLine}</span>
+            {!footer.legalLine.includes('[invullen]') && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{footer.legalLine}</span>
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
