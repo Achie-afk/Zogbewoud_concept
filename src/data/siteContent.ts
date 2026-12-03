@@ -38,6 +38,8 @@ export interface ProcessStep {
   number: string;
   title: string;
   description: string;
+  customerAction: string;
+  feedbackMoment: string;
 }
 
 export interface DemoProject {
@@ -276,24 +278,40 @@ export const siteContent = {
         title: 'Kennismaken en uitzoeken',
         description:
           'We bellen of lopen binnen. Vooraf bekijken we je huidige site, Google-profiel, reviews en social media.',
+        customerAction:
+          'Vertel wat je bedrijf doet, wie je klanten zijn en wat je met de website wilt bereiken. Deel eventueel je huidige website of voorbeelden.',
+        feedbackMoment:
+          'Tijdens het eerste gesprek verkennen we je doelen en bespreken we welke informatie al beschikbaar is.',
       },
       {
         number: '02',
         title: 'Bij je op bezoek',
         description:
           'We komen naar je zaak om de sfeer, je klanten en je werk te zien. Zo past de site echt bij jou.',
+        customerAction:
+          'Laat zien hoe je zaak werkt en welke sfeer, diensten of producten belangrijk zijn om uit te lichten.',
+        feedbackMoment:
+          'We bespreken samen wat we hebben gezien en welke indruk en inhoud in het ontwerp terug moeten komen.',
       },
       {
         number: '03',
         title: 'Ontwerpen en bouwen',
         description:
           'Je krijgt een ontwerp en een offerte met precies wat erin zit. Daarna bouwen en testen we op telefoon, tablet en laptop.',
+        customerAction:
+          'Bekijk het ontwerp en de offerte en geef je reactie voordat we verder bouwen.',
+        feedbackMoment:
+          'We stemmen het ontwerp en de afgesproken inhoud af. Extra wensen buiten de offerte bespreken we eerst opnieuw.',
       },
       {
         number: '04',
         title: 'Live, en daarna',
         description:
           'Jij keurt alles goed, pas dan gaat de site online. Daarna houden wij hem bij, of regel je het zelf.',
+        customerAction:
+          'Controleer de geteste website en geef goedkeuring voor publicatie. Kies daarna zelf beheren of de optionele service.',
+        feedbackMoment:
+          'We bespreken de laatste feedback en de overdracht. De website gaat pas live na jouw goedkeuring.',
       },
     ] satisfies ProcessStep[],
   },

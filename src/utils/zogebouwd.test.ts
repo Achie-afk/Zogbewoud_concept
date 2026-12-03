@@ -490,6 +490,31 @@ test('ZG-12 page composition enforces unified container alignment, eyebrows, and
   assert.ok(contactSrc.includes('lg:border-l'));
 });
 
+test('ZG-21 process explains all collaboration stages, customer actions, and feedback moments responsively', () => {
+  const processContent = siteContent.process;
+  assert.equal(processContent.steps.length, 4);
+  assert.match(processContent.steps[0].title.toLowerCase(), /kennismaken/);
+  assert.match(processContent.steps.at(-1)?.title.toLowerCase() ?? '', /live|oplever/);
+
+  for (const step of processContent.steps) {
+    assert.ok(step.description.length > 0, `${step.title} should explain the stage`);
+    assert.ok(step.customerAction.length > 0, `${step.title} should explain the customer's role`);
+    assert.ok(step.feedbackMoment.length > 0, `${step.title} should explain its feedback moment`);
+  }
+
+  assert.ok(processContent.steps[2].feedbackMoment.toLowerCase().includes('offerte'));
+  assert.ok(processContent.steps[3].feedbackMoment.toLowerCase().includes('goedkeuring'));
+
+  const processSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ProcessSection.tsx'),
+    'utf8'
+  );
+  assert.ok(processSrc.includes('Jouw bijdrage'));
+  assert.ok(processSrc.includes('Afstemming en feedback'));
+  assert.ok(processSrc.includes('sm:grid-cols-2'));
+  assert.ok(processSrc.includes('min-w-0 flex-1'));
+});
+
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
