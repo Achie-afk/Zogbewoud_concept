@@ -744,7 +744,7 @@ test('ZG-30 tablet widths keep the compact navigation until the desktop header b
   assert.ok(headerSrc.includes('fixed inset-0 z-50 lg:hidden'));
 });
 
-test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
+test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee pause toggle, and contrast', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
   assert.equal(shouldPushHistoryState('#werkwijze', '#aanbod'), true);
@@ -804,6 +804,23 @@ test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause 
     assert.ok(contrastRatio(fg, bg) >= 4.5, `${label} contrast must be >= 4.5:1`);
   }
   assert.ok(contrastRatio('#7a6d5d', '#f3f0e9') >= 3.0, 'warm logo accent graphic >= 3.0:1');
+
+  const controlBorder = css.match(/--control-border:\s*(#[\da-f]{6});/i)?.[1];
+  assert.ok(controlBorder, 'Missing explicit control border color');
+  for (const [label, background] of [
+    ['modern-blue base', '#ffffff'],
+    ['modern-blue surface', '#f1f5f9'],
+    ['warm-minimalism base', '#f3f0e9'],
+    ['warm-minimalism surface', '#ddd7cc'],
+  ]) {
+    assert.ok(
+      contrastRatio(controlBorder, background) >= 3.0,
+      `${label} control border contrast must be >= 3:1`
+    );
+  }
+  assert.ok(css.includes('border: 1px solid var(--control-border);'));
+  assert.ok(css.includes('.zg-input::placeholder'));
+  assert.ok(css.includes('opacity: 1;'));
 });
 
 test('ZG-13 interactive states cover hover, dark-surface focus-visible, active feedback, keyboard arrow nav, and action feedback', () => {
