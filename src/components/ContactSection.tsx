@@ -506,6 +506,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       id="contact-name"
                       name="name"
                       type="text"
+                      required
                       autoComplete="name"
                       value={name}
                       onChange={(e) => {
@@ -545,6 +546,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       id="contact-reply-to"
                       name="replyTo"
                       type="text"
+                      required
                       autoComplete="email"
                       value={replyTo}
                       onChange={(e) => {
