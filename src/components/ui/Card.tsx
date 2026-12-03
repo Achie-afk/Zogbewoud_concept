@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import { SpotlightCard } from '../InteractiveElements';
-import { CardPadding, CardVariant, getCardPresentation } from './variants';
+import { type CardPadding, type CardVariant, getCardPresentation } from './variants';
 
 export interface CardProps {
   children: React.ReactNode;

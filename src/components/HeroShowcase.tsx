@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Clock, Lock, MapPin, Phone, Store } from 'lucide-react';
-import { HeroPreviewImageKey, HeroPreviewItem } from '../data/siteContent';
+import type { HeroPreviewImageKey, HeroPreviewItem } from '../data/siteContent';
 import { getArrowNavigationIndex, getPanelMotionConfig } from '../utils/zogebouwd';
 import { Button, Label } from './ui';
 import salonPreviewImg from '../assets/images/hero_salon_preview_1796244703107.webp';
@@ -38,6 +39,8 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
   const imageFailed = Boolean(failedImages[activePreview.imageKey]);
   const activePage = activePreview.pages[activePageIndex] ?? activePreview.pages[0];
 
+  // Reset local showcase state when the active preview changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: activePreview.id is the reset trigger.
   useEffect(() => {
     setActivePageIndex(0);
     setCtaFeedback(false);

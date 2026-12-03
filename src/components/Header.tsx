@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
@@ -7,7 +8,7 @@ import {
   getWrappedFocusIndex,
   handleInPageAnchorClick,
   navigateToAnchor,
-  ThemeId,
+  type ThemeId,
 } from '../utils/zogebouwd';
 import { Logo } from './Logo';
 import { Button } from './ui';

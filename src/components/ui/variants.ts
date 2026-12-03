@@ -300,7 +300,6 @@ export function getLabelPresentation(options: LabelConfigOptions = {}): {
           color: 'var(--accent)',
         },
       };
-    case 'muted':
     default:
       return {
         className: [sizeClass, 'font-medium', tabularClass, className]

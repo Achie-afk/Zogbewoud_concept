@@ -2,7 +2,7 @@ import React from 'react';
 import { useReducedMotion } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
-import { handleInPageAnchorClick, ThemeId } from '../utils/zogebouwd';
+import { handleInPageAnchorClick, type ThemeId } from '../utils/zogebouwd';
 import { Logo } from './Logo';
 import { Label } from './ui';
 

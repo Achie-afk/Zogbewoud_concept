@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import { MagneticButton } from '../InteractiveElements';
-import { ButtonSize, ButtonVariant, getButtonPresentation } from './variants';
+import { type ButtonSize, type ButtonVariant, getButtonPresentation } from './variants';
 
 export interface ButtonProps {
   children: React.ReactNode;

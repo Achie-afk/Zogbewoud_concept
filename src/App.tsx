@@ -6,10 +6,10 @@ import {
   handleInPageAnchorClick,
   isScrolledToBottom,
   navigateToAnchor,
-  PackageRecommendation,
+  type PackageRecommendation,
   resolveTheme,
   syncScrollToHash,
-  ThemeId,
+  type ThemeId,
 } from './utils/zogebouwd';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';

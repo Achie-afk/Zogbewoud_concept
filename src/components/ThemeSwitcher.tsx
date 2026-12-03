@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 import { Palette } from 'lucide-react';
-import { THEME_OPTIONS, ThemeId } from '../utils/zogebouwd';
+import { THEME_OPTIONS, type ThemeId } from '../utils/zogebouwd';
 import { Button } from './ui';
 
 interface ThemeSwitcherProps {

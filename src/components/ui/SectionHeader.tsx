@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Reveal } from '../InteractiveElements';
 import { Label } from './Label';
 

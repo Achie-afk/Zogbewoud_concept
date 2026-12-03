@@ -12,10 +12,10 @@ import { siteContent } from '../data/siteContent';
 import {
   buildAdvisorContactLinks,
   buildContactInquiryMessage,
-  ContactInquiryErrors,
-  ContactSubmissionResponse,
+  type ContactInquiryErrors,
+  type ContactSubmissionResponse,
   isRealWhatsAppNumber,
-  PackageRecommendation,
+  type PackageRecommendation,
   validateContactInquiry,
 } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
@@ -108,7 +108,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       setPackageChoice(matched);
       setSubmissionResult(null);
     }
-  }, [attachedAdvice, selectedPackageChoice, contact.form.packageOptions, messageManuallyEdited]);
+  }, [attachedAdvice, selectedPackageChoice, messageManuallyEdited]);
 
   useEffect(() => {
     if (copyStatus === 'idle') return;

@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { siteContent } from '../data/siteContent';
 import { Reveal } from './InteractiveElements';
 import { Card, Label, SectionHeader } from './ui';
