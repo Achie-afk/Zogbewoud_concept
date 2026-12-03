@@ -808,7 +808,10 @@ export const siteContent = {
       messagePlaceholder: 'Vertel kort wat voor bedrijf je hebt of wat de site moet kunnen.',
       submitLabel: 'Aanvraag klaarzetten',
       directNotice:
-        'Na controle staat jouw bericht meteen klaar om via je eigen e-mail, WhatsApp of klembord te versturen.',
+        'Na controle staat jouw bericht meteen klaar om via je eigen e-mail of klembord te versturen.',
+      privacyNotice:
+        'Privacy bij dit formulier: we gebruiken je naam, contactgegeven en bericht alleen om te reageren op je kennismaking of offerte. Geen reclame- of trackingcookies.',
+      privacyButtonLabel: 'Bekijk privacy-overzicht',
     },
   },
   footer: {
@@ -822,5 +825,38 @@ export const siteContent = {
     privacyLabel: 'Privacyverklaring',
     privacyStatus: '[nog maken]',
     privacyHref: '#',
+    privacyOverview: {
+      title: 'Privacy bij het contactformulier',
+      statusBadge: 'Conceptoverzicht · definitieve privacyverklaring [nog maken]',
+      intro:
+        'ZoGebouwd vraagt via deze website alleen de gegevens die nodig zijn om persoonlijk op jouw aanvraag te reageren. De definitieve juridische privacyverklaring wordt vóór officiële livegang gekoppeld.',
+      points: [
+        {
+          label: 'Welke gegevens we vragen',
+          detail:
+            'Je naam of bedrijfsnaam, je e-mailadres of telefoonnummer, en eventueel het gekozen pakket of je korte toelichting.',
+        },
+        {
+          label: 'Waarvoor we dit gebruiken',
+          detail:
+            'Uitsluitend om contact met je op te nemen voor een kennismaking of om een vrijblijvende offerte te maken. We sturen geen nieuwsbrieven en verkopen geen gegevens.',
+        },
+        {
+          label: 'Cookies en metingen',
+          detail:
+            'Deze website plaatst geen advertentie- of trackingcookies. Er worden geen bezoekersprofielen opgebouwd.',
+        },
+        {
+          label: 'Jouw rechten',
+          detail:
+            'Je kunt altijd vragen om je gegevens in te zien, aan te passen of te laten verwijderen door te mailen naar info@zogebouwd.nl.',
+        },
+      ],
+      pendingTitle: 'Nog in te vullen vóór officiële livegang',
+      pendingItems: [
+        'KVK-nummer, Btw-id en vestigingsadres toevoegen zodra definitief bekend.',
+        'Exacte bewaartermijn van e-mails/aanvragen en gekozen verzenddienst vastleggen in de definitieve privacyverklaring.',
+      ],
+    },
   },
 } as const;

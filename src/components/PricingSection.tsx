@@ -3,6 +3,7 @@ import { useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Minus } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import {
+  getArrowNavigationIndex,
   handleInPageAnchorClick,
   PackageRecommendation,
 } from '../utils/zogebouwd';
@@ -54,18 +55,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   );
 
   const handleCompareKeyDown = (e: React.KeyboardEvent<HTMLElement>, index: number) => {
-    const count = comparison.columns.length;
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') {
-      nextIndex = (index + 1) % count;
-    } else if (e.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + count) % count;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = count - 1;
-    }
-
+    const nextIndex = getArrowNavigationIndex(e.key, index, comparison.columns.length, 'horizontal');
     if (nextIndex === null) return;
     e.preventDefault();
     setSelectedTierIndex(nextIndex);
@@ -78,18 +68,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   };
 
   const handleQuickFitKeyDown = (e: React.KeyboardEvent<HTMLElement>, index: number) => {
-    const count = comparison.quickFitOptions.length;
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      nextIndex = (index + 1) % count;
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      nextIndex = (index - 1 + count) % count;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = count - 1;
-    }
-
+    const nextIndex = getArrowNavigationIndex(e.key, index, comparison.quickFitOptions.length, 'both');
     if (nextIndex === null) return;
     e.preventDefault();
     setSelectedTierIndex(nextIndex);
@@ -158,7 +137,11 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                             {tier.billingTypeLabel}
                           </Label>
                           {tier.featuredNote && (
-                            <Label variant="on-dark" size="sm">
+                            <Label
+                              variant="on-dark"
+                              size="sm"
+                              style={{ color: 'var(--logo-on-dark-accent)' }}
+                            >
                               {tier.featuredNote}
                             </Label>
                           )}

@@ -21,7 +21,11 @@ import {
   buildAdvisorContactLinks,
   validateContactInquiry,
   buildContactInquiryMessage,
+  isRealWhatsAppNumber,
+  sanitizeSingleLine,
+  getArrowNavigationIndex,
 } from './zogebouwd';
+import { createApp } from '../../server';
 import { siteContent } from '../data/siteContent';
 import {
   BUTTON_VARIANTS,
@@ -553,14 +557,18 @@ test('ZG-13 interactive states cover hover, dark-surface focus-visible, active f
   const interactiveSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/InteractiveElements.tsx'), 'utf8');
   assert.ok(interactiveSrc.includes('onKeyDown={onKeyDown}'));
 
+  const utilsSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/utils/zogebouwd.ts'), 'utf8');
+  assert.ok(utilsSrc.includes('ArrowRight'));
+  assert.ok(utilsSrc.includes('ArrowLeft'));
+  assert.ok(utilsSrc.includes('ArrowDown'));
+  assert.ok(utilsSrc.includes('ArrowUp'));
+
   const showcaseSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'), 'utf8');
-  assert.ok(showcaseSrc.includes('ArrowRight'));
-  assert.ok(showcaseSrc.includes('ArrowLeft'));
+  assert.ok(showcaseSrc.includes('getArrowNavigationIndex'));
   assert.ok(showcaseSrc.includes('aria-live="polite"'));
 
   const faqSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/FaqSection.tsx'), 'utf8');
-  assert.ok(faqSrc.includes('ArrowDown'));
-  assert.ok(faqSrc.includes('ArrowUp'));
+  assert.ok(faqSrc.includes('getArrowNavigationIndex'));
   assert.ok(faqSrc.includes('zg-faq-trigger'));
 
   const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
@@ -774,4 +782,145 @@ test('ZG-18 portfolio clearly marks demo concepts, includes 6 varied examples, f
   assert.ok(examplesSrc.includes('Concept: {project.domain}'));
   assert.ok(examplesSrc.includes('handleInPageAnchorClick'));
 });
+
+test('pre-launch checks: shared keyboard nav helper, single-line sanitization, server /api/contact endpoint, and accessibility polish', () => {
+  assert.equal(getArrowNavigationIndex('ArrowRight', 0, 3, 'horizontal'), 1);
+  assert.equal(getArrowNavigationIndex('ArrowLeft', 0, 3, 'horizontal'), 2);
+  assert.equal(getArrowNavigationIndex('ArrowDown', 1, 3, 'horizontal'), null);
+  assert.equal(getArrowNavigationIndex('ArrowDown', 1, 3, 'vertical'), 2);
+  assert.equal(getArrowNavigationIndex('ArrowUp', 0, 3, 'both'), 2);
+  assert.equal(getArrowNavigationIndex('Home', 2, 3, 'horizontal'), 0);
+  assert.equal(getArrowNavigationIndex('End', 0, 3, 'horizontal'), 2);
+  assert.equal(getArrowNavigationIndex('ArrowRight', 0, 0, 'horizontal'), null);
+
+  assert.equal(sanitizeSingleLine('Hallo\r\nWereld\t!\x00'), 'Hallo Wereld !');
+  assert.equal(sanitizeSingleLine('a'.repeat(50), 12), 'a'.repeat(12));
+
+  const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf8');
+  assert.ok(serverSrc.includes('/api/health'));
+  assert.ok(serverSrc.includes('/api/contact'));
+  assert.ok(serverSrc.includes('validateContactInquiry'));
+  assert.ok(serverSrc.includes('isPrivateOrLoopbackHost'));
+  assert.ok(serverSrc.includes('no_transport_configured'));
+
+  const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
+  assert.ok(contactSrc.includes('/api/contact'));
+  assert.ok(contactSrc.includes('Alleen klaargezet — nog niet verzonden'));
+  assert.ok(contactSrc.includes('Rechtstreeks verzonden'));
+
+  const logoSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Logo.tsx'), 'utf8');
+  assert.equal(logoSrc.includes('aria-label="ZoGebouwd"'), false);
+
+  const footerSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Footer.tsx'), 'utf8');
+  assert.ok(footerSrc.includes("footer.privacyHref === '#'"));
+
+  const envExample = fs.readFileSync(path.resolve(process.cwd(), '.env.example'), 'utf8');
+  assert.ok(envExample.includes('RESEND_API_KEY='));
+  assert.ok(envExample.includes('CONTACT_WEBHOOK_URL='));
+
+  assert.equal(isRealWhatsAppNumber('31600000000'), false);
+  assert.equal(isRealWhatsAppNumber('[invullen: 06-nummer]'), false);
+  assert.equal(isRealWhatsAppNumber('31612345678'), true);
+
+  assert.ok(contactSrc.includes('isRealWhatsAppNumber'));
+  assert.ok(contactSrc.includes('whatsapp-placeholder-btn'));
+  assert.ok(contactSrc.includes('contact-privacy-btn'));
+
+  const privacyDialogSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PrivacyDialog.tsx'), 'utf8');
+  assert.ok(privacyDialogSrc.includes('role="dialog"'));
+  assert.ok(privacyDialogSrc.includes('getWrappedFocusIndex'));
+  assert.ok(privacyDialogSrc.includes('privacy-dialog-close'));
+
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  assert.equal(css.includes('.zg-container-narrow'), false);
+  assert.equal(css.includes('--container-narrow'), false);
+});
+
+test('contact API validates input, blocks bots via honeypot, returns honest prepared status, and enforces rate limits', async () => {
+  const app = await createApp({ serveFrontend: false });
+  const server = await new Promise<import('node:http').Server>((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+
+  try {
+    const address = server.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Expected ephemeral TCP port');
+    }
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+    const healthJson = (await healthRes.json()) as { ok: boolean; directDeliveryConfigured: boolean };
+    assert.equal(healthJson.ok, true);
+    assert.equal(typeof healthJson.directDeliveryConfigured, 'boolean');
+
+    const badRes = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'A', replyTo: 'geen-mail' }),
+    });
+    assert.equal(badRes.status, 400);
+    const badJson = (await badRes.json()) as { ok: boolean; errors?: { name?: string; replyTo?: string } };
+    assert.equal(badJson.ok, false);
+    assert.ok(badJson.errors?.name);
+    assert.ok(badJson.errors?.replyTo);
+
+    const botRes = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Bot',
+        replyTo: 'bot@example.com',
+        website: 'https://spam.example',
+      }),
+    });
+    assert.equal(botRes.status, 200);
+    const botJson = (await botRes.json()) as { ok: boolean; reason?: string };
+    assert.equal(botJson.ok, true);
+    assert.equal(botJson.reason, 'ignored');
+
+    const validRes = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Bakkerij De Zeeland',
+        replyTo: 'info@zeelandbakker.nl',
+        packageChoice: 'Business-website (€400 – €450 eenmalig)',
+        message: 'Graag kennismaken volgende week.',
+      }),
+    });
+    assert.equal(validRes.status, 200);
+    const validJson = (await validRes.json()) as {
+      ok: boolean;
+      status: string;
+      reason?: string;
+      inquiry?: { subject: string; body: string; emailHref: string };
+    };
+    assert.equal(validJson.ok, true);
+    assert.equal(validJson.status, 'prepared');
+    assert.equal(validJson.reason, 'no_transport_configured');
+    assert.ok(validJson.inquiry?.body.includes('Bakkerij De Zeeland'));
+    assert.ok(validJson.inquiry?.emailHref.startsWith('mailto:info@zogebouwd.nl'));
+
+    let sawRateLimit = false;
+    for (let i = 0; i < 12; i++) {
+      const burstRes = await fetch(`${baseUrl}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Test', replyTo: 'test@bedrijf.nl' }),
+      });
+      if (burstRes.status === 429) {
+        sawRateLimit = true;
+        break;
+      }
+    }
+    assert.equal(sawRateLimit, true);
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      server.close((err) => (err ? reject(err) : resolve()));
+    });
+  }
+});
+
 

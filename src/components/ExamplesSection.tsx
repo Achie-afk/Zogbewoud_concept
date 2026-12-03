@@ -16,7 +16,7 @@ import {
   Store,
 } from 'lucide-react';
 import { siteContent, DemoProject } from '../data/siteContent';
-import { handleInPageAnchorClick } from '../utils/zogebouwd';
+import { getArrowNavigationIndex, handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
 import { Button, Card, Label, SectionHeader } from './ui';
 import coffeeDemoImg from '../assets/images/demo_coffee_bar_1796288492421.jpg';
@@ -111,17 +111,7 @@ export const ExamplesSection: React.FC = () => {
 
   const handleFilterKeyDown = (e: React.KeyboardEvent<HTMLElement>, index: number) => {
     const options = examples.filterOptions;
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') {
-      nextIndex = (index + 1) % options.length;
-    } else if (e.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + options.length) % options.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = options.length - 1;
-    }
-
+    const nextIndex = getArrowNavigationIndex(e.key, index, options.length, 'horizontal');
     if (nextIndex === null) return;
     e.preventDefault();
     const nextOption = options[nextIndex];
@@ -358,6 +348,8 @@ export const ExamplesSection: React.FC = () => {
                                 <img
                                   src={imageSrc}
                                   alt={project.imageAlt}
+                                  width={960}
+                                  height={717}
                                   referrerPolicy="no-referrer"
                                   loading="lazy"
                                   decoding="async"

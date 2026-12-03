@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
-import { getPanelMotionConfig } from '../utils/zogebouwd';
+import { getArrowNavigationIndex, getPanelMotionConfig } from '../utils/zogebouwd';
 import { Card, SectionHeader } from './ui';
 
 export const FaqSection: React.FC = () => {
@@ -19,17 +19,7 @@ export const FaqSection: React.FC = () => {
     index: number
   ) => {
     const items = siteContent.faq.items;
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowDown') {
-      nextIndex = (index + 1) % items.length;
-    } else if (e.key === 'ArrowUp') {
-      nextIndex = (index - 1 + items.length) % items.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = items.length - 1;
-    }
-
+    const nextIndex = getArrowNavigationIndex(e.key, index, items.length, 'vertical');
     if (nextIndex === null) return;
     e.preventDefault();
     const targetItem = items[nextIndex];

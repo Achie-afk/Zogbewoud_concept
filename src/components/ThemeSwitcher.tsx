@@ -16,7 +16,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange })
   return (
     <aside
       aria-label="Huisstijl vergelijken (intern)"
-      className="fixed bottom-3 right-3 z-30 flex items-center gap-1.5 border p-1 backdrop-blur-md"
+      className="mx-auto my-4 w-fit sm:my-0 sm:fixed sm:bottom-3 sm:right-3 z-30 flex items-center gap-1.5 border p-1 sm:backdrop-blur-md"
       style={{
         borderRadius: 'var(--radius-md)',
         backgroundColor: 'var(--header-glass)',
@@ -41,6 +41,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange })
               active={active}
               ariaPressed={active}
               onClick={() => onChange(option.id)}
+              className="min-h-[44px] sm:min-h-[34px] !px-3 sm:!px-2.5"
             >
               {option.shortLabel}
             </Button>

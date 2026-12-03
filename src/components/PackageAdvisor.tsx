@@ -3,6 +3,7 @@ import { ArrowRight, Check, Info, RotateCcw } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import {
   AdvisorAnswers,
+  getArrowNavigationIndex,
   PackageRecommendation,
   recommendWebsitePackage,
 } from '../utils/zogebouwd';
@@ -54,17 +55,7 @@ export const PackageAdvisor: React.FC<PackageAdvisorProps> = ({
     optionValues: readonly NonNullable<AdvisorAnswers[K]>[],
     currentIndex: number
   ) => {
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      nextIndex = (currentIndex + 1) % optionValues.length;
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      nextIndex = (currentIndex - 1 + optionValues.length) % optionValues.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = optionValues.length - 1;
-    }
-
+    const nextIndex = getArrowNavigationIndex(e.key, currentIndex, optionValues.length, 'both');
     if (nextIndex === null) return;
     e.preventDefault();
     const nextValue = optionValues[nextIndex];
@@ -76,7 +67,7 @@ export const PackageAdvisor: React.FC<PackageAdvisorProps> = ({
   };
 
   return (
-    <div id={advisor.id} className="mt-10">
+    <div id={advisor.id} data-anchor-target="true" className="mt-10">
       <Card variant="default" padding="lg">
         {/* Kop van de keuzehulp */}
         <div

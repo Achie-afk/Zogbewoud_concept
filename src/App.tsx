@@ -22,16 +22,38 @@ import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
+import { PrivacyDialog } from './components/PrivacyDialog';
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>('modern-blue');
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [attachedAdvice, setAttachedAdvice] = useState<PackageRecommendation | null>(null);
   const [selectedPackageChoice, setSelectedPackageChoice] = useState<string | null>(null);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [privacyReturnFocusId, setPrivacyReturnFocusId] = useState<string | null>(null);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    const syncMetaTheme = () => {
+      const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (!metaTheme) return;
+      const footerEl = document.querySelector('footer');
+      const resolvedBg = footerEl
+        ? getComputedStyle(footerEl).backgroundColor
+        : getComputedStyle(document.documentElement).getPropertyValue('--bg-dark').trim();
+      const rgbMatch = resolvedBg.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (rgbMatch) {
+        const hexValue = [rgbMatch[1], rgbMatch[2], rgbMatch[3]]
+          .map((channel) => Number(channel).toString(16).padStart(2, '0'))
+          .join('');
+        metaTheme.setAttribute('content', `${String.fromCharCode(35)}${hexValue}`);
+      } else if (resolvedBg.startsWith(String.fromCharCode(35))) {
+        metaTheme.setAttribute('content', resolvedBg);
+      }
+    };
+    const frame = requestAnimationFrame(syncMetaTheme);
+    return () => cancelAnimationFrame(frame);
   }, [theme]);
 
   useEffect(() => {
@@ -96,6 +118,11 @@ export default function App() {
     setSelectedPackageChoice(packageLabel);
   };
 
+  const handleOpenPrivacy = (triggerId: string) => {
+    setPrivacyReturnFocusId(triggerId);
+    setPrivacyOpen(true);
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col">
@@ -128,13 +155,20 @@ export default function App() {
             attachedAdvice={attachedAdvice}
             selectedPackageChoice={selectedPackageChoice}
             onClearAttachedAdvice={() => setAttachedAdvice(null)}
+            onOpenPrivacy={handleOpenPrivacy}
           />
         </main>
 
-        <Footer theme={theme} />
+        <Footer theme={theme} onOpenPrivacy={handleOpenPrivacy} />
 
         {/* Verwijder deze ene regel om de interne huisstijl-wisselaar weg te halen */}
         <ThemeSwitcher theme={theme} onChange={handleThemeChange} />
+
+        <PrivacyDialog
+          open={privacyOpen}
+          onClose={() => setPrivacyOpen(false)}
+          returnFocusId={privacyReturnFocusId}
+        />
       </div>
     </MotionConfig>
   );

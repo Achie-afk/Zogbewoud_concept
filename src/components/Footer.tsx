@@ -8,16 +8,17 @@ import { Label } from './ui';
 
 interface FooterProps {
   theme: ThemeId;
+  onOpenPrivacy?: (triggerId: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ theme }) => {
+export const Footer: React.FC<FooterProps> = ({ theme, onOpenPrivacy }) => {
   const { brand, navigation, contact, footer } = siteContent;
   const prefersReduced = useReducedMotion();
   const [privacyNotice, setPrivacyNotice] = React.useState(false);
 
   return (
     <footer
-      className="zg-on-dark pt-14 pb-24 sm:pt-16 sm:pb-24"
+      className="zg-on-dark pt-14 pb-12 sm:pt-16 sm:pb-24"
       style={{
         backgroundColor: 'var(--bg-dark)',
         color: 'var(--ink-on-dark)',
@@ -139,19 +140,31 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {/* TODO: Vervang href="#" door de echte privacyverklaring en verwijder "[nog maken]" */}
-            <a
-              href={footer.privacyHref}
-              onClick={(e) => {
-                e.preventDefault();
-                setPrivacyNotice((prev) => !prev);
-              }}
-              aria-label="Privacyverklaring, moet nog gemaakt worden"
-              className="underline underline-offset-4 transition-opacity hover:opacity-90 active:opacity-70"
-              style={{ color: 'var(--ink-on-dark-muted)' }}
-            >
-              {footer.privacyLabel} {footer.privacyStatus}
-            </a>
+            {/* TODO: Vervang privacyHref '#' door de echte privacyverklaring en verwijder "[nog maken]" */}
+            {footer.privacyHref === '#' ? (
+              <button
+                id="footer-privacy-btn"
+                type="button"
+                onClick={() => {
+                  setPrivacyNotice((prev) => !prev);
+                  onOpenPrivacy?.('footer-privacy-btn');
+                }}
+                aria-expanded={privacyNotice}
+                aria-label="Privacyverklaring, moet nog gemaakt worden"
+                className="underline underline-offset-4 transition-opacity hover:opacity-90 active:opacity-70 text-left"
+                style={{ color: 'var(--ink-on-dark-muted)' }}
+              >
+                {footer.privacyLabel} {footer.privacyStatus}
+              </button>
+            ) : (
+              <a
+                href={footer.privacyHref}
+                className="underline underline-offset-4 transition-opacity hover:opacity-90 active:opacity-70"
+                style={{ color: 'var(--ink-on-dark-muted)' }}
+              >
+                {footer.privacyLabel}
+              </a>
+            )}
 
             {privacyNotice && (
               <span role="status" aria-live="polite" style={{ color: 'var(--ink-on-dark)' }}>

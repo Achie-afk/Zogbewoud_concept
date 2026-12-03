@@ -84,7 +84,6 @@ export const Logo: React.FC<LogoProps> = ({
   return (
     <span
       className={`inline-flex items-center gap-2.5 shrink-0 select-none ${className}`}
-      aria-label="ZoGebouwd"
     >
       {iconSvg}
       <span

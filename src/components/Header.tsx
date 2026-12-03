@@ -123,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
       <header
         data-scrolled={scrolled ? 'true' : 'false'}
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-200 ${
-          scrolled ? 'py-2.5 backdrop-blur-md border-b' : 'py-4 border-b border-transparent'
+          scrolled ? 'py-2.5 backdrop-blur-md border-b' : 'py-3 sm:py-4 border-b border-transparent'
         }`}
         style={{
           backgroundColor: scrolled ? 'var(--header-glass)' : 'transparent',

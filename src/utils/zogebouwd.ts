@@ -589,11 +589,23 @@ export function validateContactInquiry(
 }
 
 /**
+ * Controleert of het ingestelde WhatsApp-nummer een echt telefoonnummer is in plaats van de testplaatshouder.
+ */
+export function isRealWhatsAppNumber(phoneNumber: string): boolean {
+  const digits = phoneNumber.replace(/\D/g, '');
+  if (digits.length < 9) return false;
+  if (phoneNumber.includes('[invullen')) return false;
+  if (/^3160+$/.test(digits) || /^060+$/.test(digits)) return false;
+  return true;
+}
+
+/**
  * Stelt een compleet, leesbaar bericht samen uit het contactformulier en een eventueel keuzehulp-advies.
  */
 export function buildContactInquiryMessage(
   input: ContactInquiryInput,
-  recommendation: PackageRecommendation | null
+  recommendation: PackageRecommendation | null,
+  options: { whatsappPhone?: string } = {}
 ): { subject: string; body: string; emailHref: string; whatsappHref: string } {
   const cleanName = input.name.trim() || 'Ondernemer';
   const cleanReplyTo = input.replyTo.trim();
@@ -620,13 +632,71 @@ export function buildContactInquiryMessage(
     lines.push('', 'Toelichting:', cleanMessage);
   }
 
+  const waDigits = (options.whatsappPhone ?? '31600000000').replace(/\D/g, '') || '31600000000';
   const body = lines.join('\n');
   return {
     subject,
     body,
     emailHref: `mailto:info@zogebouwd.nl?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
-    whatsappHref: `https://wa.me/31600000000?text=${encodeURIComponent(body)}`,
+    whatsappHref: `https://wa.me/${waDigits}?text=${encodeURIComponent(body)}`,
   };
 }
 
+export type ContactSubmissionStatus = 'sent' | 'prepared';
 
+export interface ContactSubmissionResponse {
+  ok: boolean;
+  status: ContactSubmissionStatus;
+  channel?: 'email' | 'webhook';
+  reason?: 'no_transport_configured' | 'delivery_fallback' | 'ignored';
+  message?: string;
+  errors?: ContactInquiryErrors;
+  inquiry?: {
+    subject: string;
+    body: string;
+    emailHref: string;
+    whatsappHref: string;
+  };
+}
+
+/**
+ * Verwijdert regeleinden en stuurtekens uit eenregelige formuliervelden of e-mailonderwerpen.
+ */
+export function sanitizeSingleLine(value: string, maxLength = 160): string {
+  return value
+    .replace(/[\r\n\t\x00-\x1f\x7f]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+export type ArrowOrientation = 'horizontal' | 'vertical' | 'both';
+
+/**
+ * Berekent het volgende indexnummer voor cyclische toetsenbordnavigatie met pijltjestoetsen, Home en End.
+ */
+export function getArrowNavigationIndex(
+  key: string,
+  currentIndex: number,
+  total: number,
+  orientation: ArrowOrientation = 'horizontal'
+): number | null {
+  if (total <= 0) return null;
+
+  const allowHorizontal = orientation === 'horizontal' || orientation === 'both';
+  const allowVertical = orientation === 'vertical' || orientation === 'both';
+
+  if ((allowHorizontal && key === 'ArrowRight') || (allowVertical && key === 'ArrowDown')) {
+    return (currentIndex + 1) % total;
+  }
+  if ((allowHorizontal && key === 'ArrowLeft') || (allowVertical && key === 'ArrowUp')) {
+    return (currentIndex - 1 + total) % total;
+  }
+  if (key === 'Home') {
+    return 0;
+  }
+  if (key === 'End') {
+    return total - 1;
+  }
+  return null;
+}

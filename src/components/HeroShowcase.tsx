@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Clock, Lock, MapPin, Phone, Store } from 'lucide-react';
 import { HeroPreviewImageKey, HeroPreviewItem } from '../data/siteContent';
-import { getPanelMotionConfig } from '../utils/zogebouwd';
+import { getArrowNavigationIndex, getPanelMotionConfig } from '../utils/zogebouwd';
 import { Button, Label } from './ui';
 import salonPreviewImg from '../assets/images/hero_salon_preview_1796244703107.jpg';
 import bakeryPreviewImg from '../assets/images/hero_bakery_preview_1796244703007.jpg';
@@ -46,17 +46,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
     e: React.KeyboardEvent<HTMLElement>,
     index: number
   ) => {
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') {
-      nextIndex = (index + 1) % previews.length;
-    } else if (e.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + previews.length) % previews.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = previews.length - 1;
-    }
-
+    const nextIndex = getArrowNavigationIndex(e.key, index, previews.length, 'horizontal');
     if (nextIndex === null) return;
     e.preventDefault();
     const nextPreview = previews[nextIndex];
@@ -211,6 +201,9 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 <img
                   src={imageSrc}
                   alt={activePreview.imageAlt}
+                  width={1120}
+                  height={625}
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
                   decoding="async"
                   onError={markImageFailed}
