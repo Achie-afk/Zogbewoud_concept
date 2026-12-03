@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Clock, Lock, MapPin, Phone, Store } from 'lucide-react';
 import { HeroPreviewImageKey, HeroPreviewItem } from '../data/siteContent';
@@ -30,10 +30,18 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
   showcaseCaption,
 }) => {
   const [failedImages, setFailedImages] = useState<Partial<Record<HeroPreviewImageKey, boolean>>>({});
+  const [activePageIndex, setActivePageIndex] = useState(0);
+  const [ctaFeedback, setCtaFeedback] = useState(false);
   const prefersReduced = useReducedMotion();
   const panelMotion = getPanelMotionConfig(Boolean(prefersReduced));
   const imageSrc = PREVIEW_IMAGES[activePreview.imageKey];
   const imageFailed = Boolean(failedImages[activePreview.imageKey]);
+  const activePage = activePreview.pages[activePageIndex] ?? activePreview.pages[0];
+
+  useEffect(() => {
+    setActivePageIndex(0);
+    setCtaFeedback(false);
+  }, [activePreview.id]);
 
   const markImageFailed = () => {
     setFailedImages((prev) => ({
@@ -54,6 +62,20 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
     onSelectPreview(nextPreview.id);
     requestAnimationFrame(() => {
       document.getElementById(`hero-preview-tab-${nextPreview.id}`)?.focus();
+    });
+  };
+
+  const handlePageKeyDown = (
+    e: React.KeyboardEvent<HTMLElement>,
+    index: number
+  ) => {
+    const nextIndex = getArrowNavigationIndex(e.key, index, activePreview.pages.length, 'horizontal');
+    if (nextIndex === null) return;
+    e.preventDefault();
+    setActivePageIndex(nextIndex);
+    setCtaFeedback(false);
+    requestAnimationFrame(() => {
+      document.getElementById(`hero-demo-page-${activePreview.id}-${nextIndex}`)?.focus();
     });
   };
 
@@ -153,9 +175,9 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                   ease: panelMotion.ease,
                 }}
               >
-            {/* Mini-navigatie binnen de voorbeeldwebsite */}
+            {/* Interactieve mini-navigatie binnen de voorbeeldwebsite */}
             <div
-              className="flex items-center justify-between gap-3 pb-3 mb-3.5 border-b"
+              className="mb-3.5 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               style={{ borderColor: 'var(--border-hairline)' }}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -175,14 +197,26 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
               </div>
 
               <div
-                aria-hidden="true"
-                className="hidden sm:flex items-center gap-3 text-xs font-medium shrink-0"
-                style={{ color: 'var(--ink-muted)' }}
+                role="group"
+                aria-label={`Demo-navigatie voor ${activePreview.businessName}`}
+                className="flex flex-wrap items-center gap-1"
               >
-                {activePreview.navLinks.map((navLabel) => (
-                  <span key={navLabel} className="whitespace-nowrap">
-                    {navLabel}
-                  </span>
+                {activePreview.pages.map((page, index) => (
+                  <Button
+                    key={page.label}
+                    id={`hero-demo-page-${activePreview.id}-${index}`}
+                    variant="link"
+                    size="xs"
+                    ariaCurrent={activePageIndex === index ? 'page' : undefined}
+                    onClick={() => {
+                      setActivePageIndex(index);
+                      setCtaFeedback(false);
+                    }}
+                    onKeyDown={(e) => handlePageKeyDown(e, index)}
+                    className="min-h-10 !px-2"
+                  >
+                    {page.label}
+                  </Button>
                 ))}
               </div>
             </div>
@@ -227,19 +261,25 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             </div>
 
             {/* Tekstblok en actie van het voorbeeld; op sm+ is onderhoek gereserveerd voor telefoonmockup */}
-            <div className="sm:min-h-[178px] sm:pr-44 xl:pr-48 space-y-2.5 pb-0.5 sm:pb-0">
-              <p
-                className="text-sm sm:text-base font-semibold leading-snug"
-                style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}
+            <div className="space-y-2.5 pb-0.5 sm:min-h-[178px] sm:pr-44 sm:pb-0 xl:pr-48">
+              <div
+                id={`hero-demo-content-${activePreview.id}`}
+                aria-live="polite"
+                aria-atomic="true"
               >
-                {activePreview.headline}
-              </p>
-              <p
-                className="text-xs leading-relaxed"
-                style={{ color: 'var(--ink-secondary)' }}
-              >
-                {activePreview.subline}
-              </p>
+                <p
+                  className="text-sm sm:text-base font-semibold leading-snug"
+                  style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}
+                >
+                  {activePage.headline}
+                </p>
+                <p
+                  className="text-xs leading-relaxed"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
+                  {activePage.subline}
+                </p>
+              </div>
 
               <div
                 className="flex flex-col items-start gap-2.5 pt-2.5 border-t"
@@ -260,24 +300,37 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <span
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
-                    style={{
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--accent-contrast)',
-                    }}
+                  <Button
+                    variant="primary"
+                    size="xs"
+                    ariaLabel={`Demo: ${activePreview.cta}`}
+                    ariaControls={`hero-demo-feedback-${activePreview.id}`}
+                    onClick={() => setCtaFeedback(true)}
                   >
                     {activePreview.cta}
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap"
-                    style={{ color: 'var(--ink)' }}
+                  </Button>
+                  <Button
+                    variant="link"
+                    size="xs"
+                    ariaControls={`hero-demo-content-${activePreview.id}`}
+                    onClick={() => {
+                      setActivePageIndex(1);
+                      setCtaFeedback(false);
+                    }}
                   >
                     <span>{activePreview.secondaryLinkLabel}</span>
                     <ArrowRight className="h-3 w-3 opacity-70" aria-hidden="true" />
-                  </span>
+                  </Button>
                 </div>
+                <p
+                  id={`hero-demo-feedback-${activePreview.id}`}
+                  role="status"
+                  aria-live="polite"
+                  className="zg-caption"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  {ctaFeedback ? 'Demo-actie: er wordt niets verstuurd of opgeslagen.' : ''}
+                </p>
               </div>
             </div>
               </motion.div>
@@ -327,6 +380,12 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {activePreview.businessName}
+            </p>
+            <p className="mt-1 text-xs font-semibold leading-tight">
+              {activePage.headline}
+            </p>
+            <p className="mt-1 text-xs leading-tight" style={{ color: 'var(--ink-secondary)' }}>
+              {activePage.subline}
             </p>
 
             {/* Miniatuurfoto in mobiele weergave voor directe herkenning */}

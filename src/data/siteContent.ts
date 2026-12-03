@@ -11,6 +11,12 @@ export interface HeroHighlight {
   value: string;
 }
 
+export interface HeroPreviewPage {
+  label: string;
+  headline: string;
+  subline: string;
+}
+
 export interface HeroPreviewItem {
   id: string;
   tabLabel: string;
@@ -20,9 +26,7 @@ export interface HeroPreviewItem {
   domain: string;
   businessName: string;
   location: string;
-  navLinks: [string, string, string];
-  headline: string;
-  subline: string;
+  pages: [HeroPreviewPage, HeroPreviewPage, HeroPreviewPage];
   hoursValue: string;
   cta: string;
   secondaryLinkLabel: string;
@@ -143,7 +147,7 @@ export const siteContent = {
     ] satisfies HeroHighlight[],
     showcaseLabel: 'Kies een branchevoorbeeld',
     showcaseCaption:
-      'Voorbeeldweergave · We maken foto’s op locatie of gebruiken jouw eigen beeld.',
+      'Interactieve demo · Alle bedrijven en inhoud zijn voorbeelden; acties worden niet verstuurd of opgeslagen.',
     previews: [
       {
         id: 'kapsalon',
@@ -155,9 +159,23 @@ export const siteContent = {
         domain: 'kapsalondemarkt.nl',
         businessName: 'Kapsalon De Markt',
         location: 'Middelburg',
-        navLinks: ['Behandelingen', 'Prijzen', 'Contact'],
-        headline: 'Knippen en stylen zonder gedoe',
-        subline: 'Dames, heren en baardverzorging in hartje Middelburg.',
+        pages: [
+          {
+            label: 'Behandelingen',
+            headline: 'Knippen en stylen zonder gedoe',
+            subline: 'Voorbeeldindeling voor knippen, stylen en baardverzorging.',
+          },
+          {
+            label: 'Prijzen',
+            headline: 'Tarieven op aanvraag',
+            subline: 'Voorbeeld van een tarievenpagina; er zijn geen echte prijzen opgenomen.',
+          },
+          {
+            label: 'Contact',
+            headline: 'Afspraak maken',
+            subline: 'Voorbeeld van een contactpagina; de demo verstuurt geen afspraak.',
+          },
+        ],
         hoursValue: 'Di t/m za · 09:00 – 18:00',
         cta: 'Afspraak maken',
         secondaryLinkLabel: 'Bekijk tarieven',
@@ -174,9 +192,23 @@ export const siteContent = {
         domain: 'bakkerijhetovenhuis.nl',
         businessName: 'Bakkerij Het Ovenhuis',
         location: 'Goes',
-        navLinks: ['Assortiment', 'Bestellen', 'Tijden'],
-        headline: 'Elke ochtend vers desembrood',
-        subline: 'Desembrood en Zeeuwse bolussen vers uit eigen oven.',
+        pages: [
+          {
+            label: 'Assortiment',
+            headline: 'Brood en gebak',
+            subline: 'Fictief assortiment als voorbeeld; aanbod en openingstijden zijn niet echt.',
+          },
+          {
+            label: 'Bestellen',
+            headline: 'Brood reserveren',
+            subline: 'Voorbeeldstap voor reserveren; deze demo verstuurt geen bestelling.',
+          },
+          {
+            label: 'Tijden',
+            headline: 'Openingstijden',
+            subline: 'Voorbeeldweergave van openingstijden; controleer gegevens voordat ze live gaan.',
+          },
+        ],
         hoursValue: 'Ma t/m za · 07:30 – 16:30',
         cta: 'Brood reserveren',
         secondaryLinkLabel: 'Dagmenu bekijken',
@@ -193,9 +225,23 @@ export const siteContent = {
         domain: 'rijwielhuishaven.nl',
         businessName: 'Rijwielhuis De Haven',
         location: 'Zeeland',
-        navLinks: ['Werkplaats', 'Tarieven', 'Route'],
-        headline: 'Onderhoud en snelle reparatie',
-        subline: 'E-bikes, stadsfietsen en onderhoud zonder lange wachttijd.',
+        pages: [
+          {
+            label: 'Werkplaats',
+            headline: 'Onderhoud en reparatie',
+            subline: 'Voorbeeld van diensten voor fietsenonderhoud; de inhoud is fictief.',
+          },
+          {
+            label: 'Tarieven',
+            headline: 'Tarieven op aanvraag',
+            subline: 'Voorbeeld van een tarievenpagina; er zijn geen echte prijzen of offertes.',
+          },
+          {
+            label: 'Route',
+            headline: 'Contact en route',
+            subline: 'Voorbeeldroute naar contact; deze demo verstuurt niets.',
+          },
+        ],
         hoursValue: 'Di t/m vr · 08:30 – 17:30',
         cta: 'Werkplaats plannen',
         secondaryLinkLabel: 'Bekijk service',
