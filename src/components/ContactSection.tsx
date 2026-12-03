@@ -342,7 +342,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       className="flex flex-wrap items-center gap-x-1.5 gap-y-2"
                     >
                       <span>E-mail:</span>
-                      <span ref={emailTextRef}>{contact.email.address}</span>
+                      <span ref={emailTextRef}>
+                        <a
+                          href={emailHref}
+                          className="font-medium underline underline-offset-4"
+                          style={{ color: 'var(--ink)' }}
+                        >
+                          {contact.email.address}
+                        </a>
+                      </span>
                     </Label>
 
                     <Button

@@ -637,6 +637,29 @@ test('ZG-25 CTA labels describe their destinations and preserve contact context'
   assert.ok(appSrc.includes("navigateToAnchor('#contact'"));
 });
 
+test('ZG-26 contact details provide working email links without unverified contact claims', () => {
+  assert.equal(siteContent.contact.email.href, 'mailto:info@zogebouwd.nl');
+  assert.equal(siteContent.contact.subtitle.toLowerCase().includes('werkdagen'), false);
+  assert.equal(isRealWhatsAppNumber(siteContent.contact.whatsapp.phoneNumber), false);
+
+  const contactSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ContactSection.tsx'),
+    'utf8'
+  );
+  assert.match(
+    contactSrc,
+    /<a\s+href=\{emailHref\}[\s\S]*?\{contact\.email\.address\}[\s\S]*?<\/a>/
+  );
+  assert.ok(contactSrc.includes('{hasRealWhatsApp && ('));
+  assert.equal(contactSrc.includes('responseTimePlaceholder'), false);
+
+  const footerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Footer.tsx'),
+    'utf8'
+  );
+  assert.ok(footerSrc.includes('href={contact.email.href}'));
+});
+
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
