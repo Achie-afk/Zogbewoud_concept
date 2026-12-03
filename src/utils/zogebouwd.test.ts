@@ -441,7 +441,8 @@ test('ZG-11 subtle animations support content, clamp motion, and respect reduced
   assert.ok(appSource.includes('useReducedMotion'));
 
   const faqSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/FaqSection.tsx'), 'utf8');
-  assert.ok(faqSource.includes('AnimatePresence'));
+  assert.ok(faqSource.includes('aria-controls={panelId}'));
+  assert.ok(faqSource.includes('aria-labelledby={buttonId}'));
   assert.ok(faqSource.includes('getPanelMotionConfig'));
 
   const showcaseSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'), 'utf8');
@@ -570,6 +571,40 @@ test('ZG-23 makes verified contact and project expectations easy to find without
     'utf8'
   );
   assert.ok(examplesSrc.includes('{examples.honestyNotice}'));
+});
+
+test('ZG-24 FAQ answers stay concise and disclose their panels accessibly', () => {
+  const { items } = siteContent.faq;
+  assert.ok(items.length >= 8);
+  assert.ok(items.every((item) => item.question.length > 0 && item.answer.length <= 200));
+  assert.match(items.find((item) => item.id === 'kosten')?.answer ?? '', /€200|€400|€600/);
+  assert.match(items.find((item) => item.id === 'onderhoud')?.answer ?? '', /optioneel/);
+  assert.match(
+    items.find((item) => item.id === 'eigendom')?.answer ?? '',
+    /nog niet op de website vastgelegd/
+  );
+  assert.equal(items.some((item) => item.answer.includes('[invullen]')), false);
+
+  const faqSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/FaqSection.tsx'),
+    'utf8'
+  );
+  for (const requiredPattern of [
+    'type="button"',
+    'aria-expanded={isOpen}',
+    'aria-controls={panelId}',
+    'aria-labelledby={buttonId}',
+    'aria-hidden={!isOpen}',
+    'id={panelId}',
+    'onKeyDown={(e) => handleAccordionKeyDown(e, index)}',
+  ]) {
+    assert.ok(faqSrc.includes(requiredPattern), `FAQ is missing ${requiredPattern}`);
+  }
+  assert.equal(faqSrc.includes('{isOpen && ('), false);
+  assert.equal(getArrowNavigationIndex('ArrowDown', 0, items.length, 'vertical'), 1);
+  assert.equal(getArrowNavigationIndex('ArrowUp', 0, items.length, 'vertical'), items.length - 1);
+  assert.equal(getArrowNavigationIndex('Home', items.length - 1, items.length, 'vertical'), 0);
+  assert.equal(getArrowNavigationIndex('End', 0, items.length, 'vertical'), items.length - 1);
 });
 
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {

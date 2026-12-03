@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import { getArrowNavigationIndex, getPanelMotionConfig } from '../utils/zogebouwd';
@@ -49,51 +49,48 @@ export const FaqSection: React.FC = () => {
 
           <div className="lg:col-span-8">
             <Card padding="none" className="divide-y overflow-hidden">
-          {siteContent.faq.items.map((item, index) => {
-            const isOpen = openId === item.id;
-            const buttonId = `faq-btn-${item.id}`;
-            const panelId = `faq-panel-${item.id}`;
+              {siteContent.faq.items.map((item, index) => {
+                const isOpen = openId === item.id;
+                const buttonId = `faq-btn-${item.id}`;
+                const panelId = `faq-panel-${item.id}`;
 
-            return (
-              <div
-                key={item.id}
-                style={{ borderColor: 'var(--border-hairline)' }}
-              >
-                <h3 className="zg-faq-title">
-                  <button
-                    id={buttonId}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => toggleItem(item.id)}
-                    onKeyDown={(e) => handleAccordionKeyDown(e, index)}
-                    className="zg-faq-trigger flex w-full min-h-[56px] items-center justify-between gap-4 px-5 py-5 sm:px-7 text-left"
-                    style={{ color: 'var(--ink)' }}
+                return (
+                  <div
+                    key={item.id}
+                    style={{ borderColor: 'var(--border-hairline)' }}
                   >
-                    <span>{item.question}</span>
-                    <ChevronDown
-                      className={`zg-faq-chevron h-5 w-5 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180' : 'rotate-0'
-                      }`}
-                      style={{ color: 'var(--ink-muted)' }}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </h3>
+                    <h3 className="zg-faq-title">
+                      <button
+                        id={buttonId}
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => toggleItem(item.id)}
+                        onKeyDown={(e) => handleAccordionKeyDown(e, index)}
+                        className="zg-faq-trigger flex w-full min-h-[56px] items-center justify-between gap-4 px-5 py-5 sm:px-7 text-left"
+                        style={{ color: 'var(--ink)' }}
+                      >
+                        <span>{item.question}</span>
+                        <ChevronDown
+                          className={`zg-faq-chevron h-5 w-5 shrink-0 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : 'rotate-0'
+                          }`}
+                          style={{ color: 'var(--ink-muted)' }}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </h3>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
                     <motion.div
                       id={panelId}
                       role="region"
                       aria-labelledby={buttonId}
-                      initial={panelMotion.enabled ? { height: 0, opacity: 0 } : false}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={
-                        panelMotion.enabled
-                          ? { height: 0, opacity: 0 }
-                          : { opacity: 0 }
-                      }
+                      aria-hidden={!isOpen}
+                      initial={false}
+                      animate={{
+                        height: isOpen ? 'auto' : 0,
+                        opacity: isOpen ? 1 : 0,
+                      }}
                       transition={{
                         duration: panelMotion.duration,
                         ease: panelMotion.ease,
@@ -109,11 +106,9 @@ export const FaqSection: React.FC = () => {
                         </p>
                       </div>
                     </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+                  </div>
+                );
+              })}
             </Card>
           </div>
         </div>
