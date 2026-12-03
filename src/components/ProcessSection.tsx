@@ -37,7 +37,7 @@ export const ProcessSection: React.FC = () => {
             />
           </div>
 
-          {/* Rechterkolom: 4 stappen met meegroeiende voortgangslijn */}
+          {/* Rechterkolom: vier stappen met klantacties en feedbackmomenten */}
           <div ref={containerRef} className="relative lg:col-span-7">
             {/* Achtergrondlijn */}
             <div
@@ -64,22 +64,55 @@ export const ProcessSection: React.FC = () => {
               />
             )}
 
-            <ol className="space-y-8">
+            <ol className="space-y-5 sm:space-y-7">
               {siteContent.process.steps.map((step, index) => (
                 <Reveal key={step.number} delay={index * 0.06}>
-                  <li className="relative flex gap-6 sm:gap-8">
+                  <li className="relative flex items-start gap-4 sm:gap-6">
                     <Label variant="step">
                       {step.number}
                     </Label>
 
-                    <Card variant="surface" padding="md" className="flex-1">
-                      <h3 style={{ color: 'var(--ink)' }}>{step.title}</h3>
+                    <Card variant="surface" padding="md" className="min-w-0 flex-1">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                        <h3 style={{ color: 'var(--ink)' }}>{step.title}</h3>
+                        <span
+                          className="zg-caption font-medium sm:shrink-0"
+                          style={{ color: 'var(--accent)' }}
+                        >
+                          Stap {step.number} van {siteContent.process.steps.length}
+                        </span>
+                      </div>
                       <p
-                        className="zg-body mt-2.5"
+                        className="zg-body mt-2"
                         style={{ color: 'var(--ink-secondary)' }}
                       >
                         {step.description}
                       </p>
+
+                      <div className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-hairline)' }}>
+                        <div
+                          className="min-w-0 rounded-md p-3"
+                          style={{ backgroundColor: 'var(--bg-base)' }}
+                        >
+                          <p className="zg-label" style={{ color: 'var(--ink)' }}>
+                            Jouw bijdrage
+                          </p>
+                          <p className="zg-body mt-1.5" style={{ color: 'var(--ink-secondary)' }}>
+                            {step.customerAction}
+                          </p>
+                        </div>
+                        <div
+                          className="min-w-0 rounded-md p-3"
+                          style={{ backgroundColor: 'var(--bg-base)' }}
+                        >
+                          <p className="zg-label" style={{ color: 'var(--ink)' }}>
+                            Afstemming en feedback
+                          </p>
+                          <p className="zg-body mt-1.5" style={{ color: 'var(--ink-secondary)' }}>
+                            {step.feedbackMoment}
+                          </p>
+                        </div>
+                      </div>
                     </Card>
                   </li>
                 </Reveal>
