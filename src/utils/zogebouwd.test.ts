@@ -119,7 +119,10 @@ test('reusable UI component variants produce consistent token-backed styles and 
   assert.equal(getButtonPresentation({ variant: 'segment', active: true }).style.backgroundColor, 'var(--accent)');
   assert.equal(getButtonPresentation({ variant: 'segment', active: false }).style.backgroundColor, 'transparent');
   assert.equal(getButtonPresentation({ variant: 'segment' }).style.borderRadius, 'var(--radius-sm)');
-  assert.ok(getButtonPresentation({ variant: 'segment', size: 'xs' }).className.includes('min-h-[38px]'));
+  assert.ok(getButtonPresentation({ variant: 'segment', size: 'xs' }).className.includes('min-h-[44px]'));
+  assert.ok(
+    getButtonPresentation({ variant: 'link', size: 'xs' }).className.includes('min-h-[44px]')
+  );
 
   for (const variant of CARD_VARIANTS) {
     for (const padding of CARD_PADDINGS) {
@@ -715,6 +718,19 @@ test('ZG-28 contact is described as no-obligation, mobile-reachable, and clear a
   assert.ok(contactSrc.includes('href={emailHref}'));
   assert.ok(contactSrc.includes('id="contact-form"'));
   assert.equal(contactSrc.includes('responseTimePlaceholder'), false);
+});
+
+test('ZG-29 mobile controls meet touch target size and the navigation drawer can scroll', () => {
+  const compactButton = getButtonPresentation({ size: 'xs' }).className;
+  const compactLink = getButtonPresentation({ variant: 'link', size: 'xs' }).className;
+  assert.match(compactButton, /min-h-\[44px\]\s+sm:min-h-\[32px\]/);
+  assert.match(compactLink, /min-h-\[44px\]\s+sm:min-h-\[36px\]/);
+
+  const headerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf8'
+  );
+  assert.match(headerSrc, /id="mobile-nav-drawer"[\s\S]*?overflow-y-auto overscroll-contain/);
 });
 
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {

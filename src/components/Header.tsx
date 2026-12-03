@@ -255,7 +255,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
               animate={{ x: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { x: '100%' }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="relative ml-auto flex h-full w-full sm:max-w-sm flex-col justify-between border-l p-6"
+              className="relative ml-auto flex h-full w-full sm:max-w-sm flex-col justify-between overflow-y-auto overscroll-contain border-l p-6"
               style={{
                 backgroundColor: 'var(--bg-base)',
                 borderColor: 'var(--border-hairline)',
