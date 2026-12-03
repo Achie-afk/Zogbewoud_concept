@@ -783,6 +783,30 @@ test('ZG-18 portfolio clearly marks demo concepts, includes 6 varied examples, f
   assert.ok(examplesSrc.includes('handleInPageAnchorClick'));
 });
 
+test('ZG-19 project presentations explain each concept goal, approach, and intended outcome without claiming real results', () => {
+  const { examples } = siteContent;
+  assert.ok(examples.detailDisclaimer.toLowerCase().includes('geen gemeten klantresultaat'));
+
+  for (const project of examples.projects) {
+    assert.ok(project.goal.length > 0, `${project.name} should explain its project goal`);
+    assert.ok(project.approach.length > 0, `${project.name} should explain its concept approach`);
+    assert.ok(project.intendedOutcome.length > 0, `${project.name} should explain its intended outcome`);
+    assert.equal(project.projectKind, 'concept');
+    assert.ok(project.conceptNote.toLowerCase().includes('concept'));
+  }
+
+  const examplesSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'),
+    'utf8'
+  );
+  assert.ok(examplesSrc.includes('<details'));
+  assert.ok(examplesSrc.includes('<summary'));
+  assert.ok(examplesSrc.includes('project.goal'));
+  assert.ok(examplesSrc.includes('project.approach'));
+  assert.ok(examplesSrc.includes('project.intendedOutcome'));
+  assert.ok(examplesSrc.includes('{examples.detailDisclaimer}'));
+});
+
 test('pre-launch checks: shared keyboard nav helper, single-line sanitization, server /api/contact endpoint, and accessibility polish', () => {
   assert.equal(getArrowNavigationIndex('ArrowRight', 0, 3, 'horizontal'), 1);
   assert.equal(getArrowNavigationIndex('ArrowLeft', 0, 3, 'horizontal'), 2);
