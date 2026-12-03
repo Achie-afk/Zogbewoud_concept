@@ -40,6 +40,7 @@ interface MagneticProps {
   id?: string;
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
   className?: string;
   style?: React.CSSProperties;
   target?: string;
@@ -59,6 +60,7 @@ export const MagneticButton: React.FC<MagneticProps> = ({
   id,
   href,
   onClick,
+  onKeyDown,
   className = '',
   style,
   target,
@@ -109,6 +111,7 @@ export const MagneticButton: React.FC<MagneticProps> = ({
           id={id}
           href={href}
           onClick={onClick}
+          onKeyDown={onKeyDown}
           target={target}
           rel={rel}
           aria-label={ariaLabel}
@@ -124,6 +127,7 @@ export const MagneticButton: React.FC<MagneticProps> = ({
           type={type}
           disabled={disabled}
           onClick={onClick}
+          onKeyDown={onKeyDown}
           aria-label={ariaLabel}
           aria-expanded={ariaExpanded}
           aria-controls={ariaControls}

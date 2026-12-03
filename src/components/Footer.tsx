@@ -13,6 +13,7 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ theme }) => {
   const { brand, navigation, contact, footer } = siteContent;
   const prefersReduced = useReducedMotion();
+  const [privacyNotice, setPrivacyNotice] = React.useState(false);
 
   return (
     <footer
@@ -33,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                   prefersReduced: Boolean(prefersReduced),
                 })
               }
-              className="inline-flex items-center py-1"
+              className="inline-flex items-center py-1 transition-opacity hover:opacity-85 active:opacity-70"
               style={{ borderRadius: 'var(--radius-sm)' }}
               aria-label="ZoGebouwd, terug naar boven"
             >
@@ -68,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                         prefersReduced: Boolean(prefersReduced),
                       })
                     }
-                    className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-80"
+                    className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-90 active:opacity-70"
                     style={{ color: 'var(--ink-on-dark-muted)' }}
                   >
                     {item.label}
@@ -83,7 +84,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                       prefersReduced: Boolean(prefersReduced),
                     })
                   }
-                  className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-80"
+                  className="font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-90 active:opacity-70"
                   style={{ color: 'var(--ink-on-dark-muted)' }}
                 >
                   Contact
@@ -107,7 +108,7 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
               <li>
                 <a
                   href={contact.email.href}
-                  className="font-medium underline underline-offset-4 hover:opacity-80"
+                  className="font-medium underline underline-offset-4 transition-opacity hover:opacity-85 active:opacity-70"
                   style={{ color: 'var(--ink-on-dark)' }}
                 >
                   {contact.email.address}
@@ -141,13 +142,22 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
             {/* TODO: Vervang href="#" door de echte privacyverklaring en verwijder "[nog maken]" */}
             <a
               href={footer.privacyHref}
-              onClick={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                setPrivacyNotice((prev) => !prev);
+              }}
               aria-label="Privacyverklaring, moet nog gemaakt worden"
-              className="underline underline-offset-4 hover:opacity-80"
+              className="underline underline-offset-4 transition-opacity hover:opacity-90 active:opacity-70"
               style={{ color: 'var(--ink-on-dark-muted)' }}
             >
               {footer.privacyLabel} {footer.privacyStatus}
             </a>
+
+            {privacyNotice && (
+              <span role="status" aria-live="polite" style={{ color: 'var(--ink-on-dark)' }}>
+                Wordt binnenkort toegevoegd.
+              </span>
+            )}
 
             <a
               id="footer-back-to-top"
@@ -157,11 +167,14 @@ export const Footer: React.FC<FooterProps> = ({ theme }) => {
                   prefersReduced: Boolean(prefersReduced),
                 })
               }
-              className="inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-85 whitespace-nowrap"
+              className="group inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline transition-opacity hover:opacity-90 active:opacity-70 whitespace-nowrap"
               style={{ color: 'var(--ink-on-dark)' }}
             >
               <span>Naar boven</span>
-              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUp
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
             </a>
           </div>
         </div>

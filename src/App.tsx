@@ -5,6 +5,8 @@ import {
   getActiveSectionId,
   handleInPageAnchorClick,
   isScrolledToBottom,
+  navigateToAnchor,
+  PackageRecommendation,
   resolveTheme,
   syncScrollToHash,
   ThemeId,
@@ -24,6 +26,7 @@ import { ThemeSwitcher } from './components/ThemeSwitcher';
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>('modern-blue');
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [attachedAdvice, setAttachedAdvice] = useState<PackageRecommendation | null>(null);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -78,6 +81,13 @@ export default function App() {
     setTheme(resolveTheme(next));
   };
 
+  const handleContactWithAdvice = (recommendation: PackageRecommendation) => {
+    setAttachedAdvice(recommendation);
+    navigateToAnchor('#contact', {
+      prefersReduced: Boolean(prefersReduced),
+    });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col">
@@ -100,10 +110,13 @@ export default function App() {
           <Marquee />
           <ProcessSection />
           <ExamplesSection />
-          <PricingSection />
+          <PricingSection onContactWithAdvice={handleContactWithAdvice} />
           <WhySection />
           <FaqSection />
-          <ContactSection />
+          <ContactSection
+            attachedAdvice={attachedAdvice}
+            onClearAttachedAdvice={() => setAttachedAdvice(null)}
+          />
         </main>
 
         <Footer theme={theme} />

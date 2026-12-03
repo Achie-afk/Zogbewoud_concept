@@ -339,3 +339,165 @@ export function getPanelMotionConfig(prefersReduced: boolean): PanelMotionConfig
     ease: MOTION_EASE,
   };
 }
+
+export type AdvisorScopeAnswer = 'single' | 'multi' | 'custom';
+export type AdvisorInteractionAnswer = 'contact' | 'forms' | 'portal';
+export type AdvisorMaintenanceAnswer = 'self' | 'service' | 'unsure';
+export type AdvisorTimelineAnswer = 'fast' | 'normal' | 'flexible';
+
+export interface AdvisorAnswers {
+  scope?: AdvisorScopeAnswer;
+  interaction?: AdvisorInteractionAnswer;
+  maintenance?: AdvisorMaintenanceAnswer;
+  timeline?: AdvisorTimelineAnswer;
+}
+
+export type RecommendedTierId = 'start' | 'business' | 'maatwerk';
+
+export interface PackageRecommendation {
+  tierId: RecommendedTierId;
+  packageName: string;
+  priceIndication: string;
+  durationIndication: string;
+  maintenanceLabel: string;
+  maintenanceNote: string;
+  reasons: string[];
+  timelineCaveat: string | null;
+  disclaimer: string;
+}
+
+const PACKAGE_META: Record<
+  RecommendedTierId,
+  { name: string; price: string; duration: string }
+> = {
+  start: {
+    name: 'Start-website',
+    price: '€200 – €250 eenmalig',
+    duration: '1 tot 3 dagen',
+  },
+  business: {
+    name: 'Business-website',
+    price: '€400 – €450 eenmalig',
+    duration: '1 tot 2 weken',
+  },
+  maatwerk: {
+    name: 'Maatwerk',
+    price: 'vanaf €600 eenmalig',
+    duration: '2 tot 4 weken',
+  },
+};
+
+/**
+ * Berekent een eerlijk, niet-bindend pakketadvies op basis van alle vier antwoorden in de keuzehulp.
+ */
+export function recommendWebsitePackage(
+  answers: AdvisorAnswers
+): PackageRecommendation | null {
+  const { scope, interaction, maintenance, timeline } = answers;
+  if (!scope || !interaction || !maintenance || !timeline) {
+    return null;
+  }
+
+  let tierId: RecommendedTierId = 'start';
+  if (interaction === 'portal' || scope === 'custom') {
+    tierId = 'maatwerk';
+  } else if (scope === 'multi' || interaction === 'forms') {
+    tierId = 'business';
+  }
+
+  const meta = PACKAGE_META[tierId];
+  const reasons: string[] = [];
+
+  if (tierId === 'maatwerk') {
+    reasons.push(
+      interaction === 'portal'
+        ? 'Voor klantaccounts, inloggen of online betalingen is maatwerkbouw nodig.'
+        : 'Je kiest voor een uitgebreide website met functies op maat rond je bedrijfsproces.'
+    );
+  } else if (tierId === 'business') {
+    reasons.push(
+      scope === 'multi' && interaction === 'forms'
+        ? 'Meerdere losse pagina’s combineren met offerte- of reserveringsformulieren past precies bij Business.'
+        : interaction === 'forms'
+          ? 'Omdat je aanvragen of reserveringen via een formulier wilt ontvangen, is Business het passende startpunt.'
+          : 'Meerdere aparte pagina’s voor je diensten en bedrijf vallen binnen de Business-website.'
+    );
+  } else {
+    reasons.push(
+      'Eén heldere pagina met directe contactknoppen en route sluit zonder overbodige extra’s aan bij de Start-website.'
+    );
+  }
+
+  let maintenanceLabel = 'Onderhoud later kiezen (optioneel)';
+  let maintenanceNote =
+    'Tijdens de kennismaking bekijken we vrijblijvend of zelf beheren of Website Service (€35 – €40 per maand) het handigst is.';
+
+  if (maintenance === 'service') {
+    maintenanceLabel = 'Website Service (€35 – €40 per maand, optioneel)';
+    maintenanceNote =
+      'Je wilt hosting en kleine aanpassingen uitbesteden; Website Service is hiervoor een vrijwillige aanvulling die maandelijks opzegbaar blijft.';
+  } else if (maintenance === 'self') {
+    maintenanceLabel = 'Eenmalige oplevering (geen maandabonnement)';
+    maintenanceNote =
+      'Je betaalt alleen voor de bouw en regelt kleine zaken daarna zelf, zonder vaste maandkosten bij ZoGebouwd.';
+  }
+  reasons.push(maintenanceNote);
+
+  let timelineCaveat: string | null = null;
+  if (tierId === 'maatwerk' && (timeline === 'fast' || timeline === 'normal')) {
+    timelineCaveat =
+      'Planning: voor maatwerk functies zoals een portaal of betalingen is doorgaans 2 tot 4 weken bouwtijd nodig.';
+  } else if (tierId === 'business' && timeline === 'fast') {
+    timelineCaveat =
+      'Planning: meerdere pagina’s en formulieren vragen meestal 1 tot 2 weken om zorgvuldig op te leveren en te testen.';
+  } else {
+    reasons.push(
+      `De verwachte bouwtijd van ${meta.duration} past goed bij jouw gewenste planning.`
+    );
+  }
+
+  return {
+    tierId,
+    packageName: meta.name,
+    priceIndication: meta.price,
+    durationIndication: meta.duration,
+    maintenanceLabel,
+    maintenanceNote,
+    reasons,
+    timelineCaveat,
+    disclaimer:
+      'Dit advies is een vrijblijvende richtlijn op basis van jouw antwoorden en geen bindende offerte. Na een kennismaking ontvang je vooraf een vaste prijsopgave.',
+  };
+}
+
+/**
+ * Stelt veilige vooraf ingevulde contactlinks samen op basis van een keuzehulp-advies.
+ */
+export function buildAdvisorContactLinks(
+  recommendation: PackageRecommendation | null,
+  emailHref: string,
+  whatsappHref: string
+): { emailHref: string; whatsappHref: string } {
+  if (!recommendation) {
+    return { emailHref, whatsappHref };
+  }
+
+  const subject = `Kennismaking ZoGebouwd – indicatie ${recommendation.packageName}`;
+  const summaryLines = [
+    'Hallo Ahmad en Abdulkarim,',
+    '',
+    `Ik heb de keuzehulp ingevuld en kwam uit op: ${recommendation.packageName} (${recommendation.priceIndication}, vrijblijvende richtlijn).`,
+    `Voorkeur voor onderhoud: ${recommendation.maintenanceLabel}.`,
+    '',
+    'Ik wil graag vrijblijvend bespreken wat bij mijn bedrijf past.',
+  ].join('\n');
+
+  const mailSeparator = emailHref.includes('?') ? '&' : '?';
+  const waSeparator = whatsappHref.includes('?') ? '&' : '?';
+
+  return {
+    emailHref: `${emailHref}${mailSeparator}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryLines)}`,
+    whatsappHref: `${whatsappHref}${waSeparator}text=${encodeURIComponent(summaryLines)}`,
+  };
+}
+

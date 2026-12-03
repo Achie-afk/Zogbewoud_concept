@@ -1,8 +1,33 @@
-import React from 'react';
-import { Coffee, Flower2, Croissant, Bike, MapPin, Calendar, ShoppingBag, Clock, Image as ImageIcon } from 'lucide-react';
+import React, { useState } from 'react';
+import { useReducedMotion } from 'motion/react';
+import {
+  ArrowRight,
+  Bike,
+  Calendar,
+  Clock,
+  Coffee,
+  Croissant,
+  Flower2,
+  Info,
+  MapPin,
+  ShoppingBag,
+  Store,
+} from 'lucide-react';
 import { siteContent, DemoProject } from '../data/siteContent';
+import { handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
-import { Card, Label, SectionHeader } from './ui';
+import { Button, Card, Label, SectionHeader } from './ui';
+import coffeeDemoImg from '../assets/images/demo_coffee_bar_1796288492421.jpg';
+import floralDemoImg from '../assets/images/demo_flower_shop_1796288493589.jpg';
+import bakeryDemoImg from '../assets/images/hero_bakery_preview_1796244703007.jpg';
+import workshopDemoImg from '../assets/images/hero_workshop_preview_1796244704024.jpg';
+
+const PROJECT_IMAGES: Record<DemoProject['accentHue'], string> = {
+  coffee: coffeeDemoImg,
+  floral: floralDemoImg,
+  bakery: bakeryDemoImg,
+  bike: workshopDemoImg,
+};
 
 const ACCENT_TOKENS: Record<
   DemoProject['accentHue'],
@@ -30,8 +55,15 @@ const ACCENT_TOKENS: Record<
   },
 };
 
-const ProjectIcon: React.FC<{ hue: DemoProject['accentHue']; color: string }> = ({ hue, color }) => {
-  const props = { className: 'h-4 w-4 shrink-0', style: { color }, 'aria-hidden': true as const };
+const ProjectIcon: React.FC<{ hue: DemoProject['accentHue']; color: string }> = ({
+  hue,
+  color,
+}) => {
+  const props = {
+    className: 'h-4 w-4 shrink-0',
+    style: { color },
+    'aria-hidden': true as const,
+  };
   switch (hue) {
     case 'coffee':
       return <Coffee {...props} />;
@@ -44,10 +76,45 @@ const ProjectIcon: React.FC<{ hue: DemoProject['accentHue']; color: string }> = 
   }
 };
 
+type FilterTier = 'all' | 'start' | 'business' | 'maatwerk';
+
 export const ExamplesSection: React.FC = () => {
+  const prefersReduced = useReducedMotion();
+  const { examples } = siteContent;
+  const [activeFilter, setActiveFilter] = useState<FilterTier>('all');
+  const [failedImages, setFailedImages] = useState<Partial<Record<string, boolean>>>({});
+
+  const visibleProjects =
+    activeFilter === 'all'
+      ? examples.projects
+      : examples.projects.filter((project) => project.tierId === activeFilter);
+
+  const handleFilterKeyDown = (e: React.KeyboardEvent<HTMLElement>, index: number) => {
+    const options = examples.filterOptions;
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') {
+      nextIndex = (index + 1) % options.length;
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + options.length) % options.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = options.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextOption = options[nextIndex];
+    if (!nextOption) return;
+    setActiveFilter(nextOption.id);
+    requestAnimationFrame(() => {
+      document.getElementById(`examples-filter-${nextOption.id}`)?.focus();
+    });
+  };
+
   return (
     <section
-      id={siteContent.examples.id}
+      id={examples.id}
       aria-labelledby="examples-heading"
       className="zg-section"
       style={{ backgroundColor: 'var(--bg-surface)' }}
@@ -55,17 +122,67 @@ export const ExamplesSection: React.FC = () => {
       <div className="zg-container">
         <SectionHeader
           id="examples-heading"
-          eyebrow={siteContent.examples.eyebrow}
-          title={siteContent.examples.title}
-          subtitle={siteContent.examples.subtitle}
+          eyebrow={examples.eyebrow}
+          title={examples.title}
+          subtitle={examples.subtitle}
         />
 
-        <div className="mt-12 grid gap-7 md:grid-cols-2">
-          {siteContent.examples.projects.map((project, index) => {
+        {/* Duidelijke uitleg van status + filter op pakkettype */}
+        <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div
+            role="group"
+            aria-label={examples.filterLabel}
+            className="inline-flex w-fit max-w-full flex-wrap items-center gap-1 border p-1"
+            style={{
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-hairline)',
+            }}
+          >
+            {examples.filterOptions.map((opt, idx) => {
+              const active = activeFilter === opt.id;
+              return (
+                <Button
+                  key={opt.id}
+                  id={`examples-filter-${opt.id}`}
+                  variant="segment"
+                  size="sm"
+                  active={active}
+                  ariaPressed={active}
+                  onClick={() => setActiveFilter(opt.id)}
+                  onKeyDown={(e) => handleFilterKeyDown(e, idx)}
+                  className="min-h-[44px] sm:min-h-[38px] !px-3.5"
+                >
+                  {opt.shortLabel}
+                </Button>
+              );
+            })}
+          </div>
+
+          <div
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 zg-caption"
+            style={{ color: 'var(--ink-muted)' }}
+            aria-live="polite"
+          >
+            <span>
+              <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
+                {visibleProjects.length}
+              </strong>{' '}
+              {visibleProjects.length === 1 ? 'demo-concept' : 'demo-concepten'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{examples.legendConcept}</span>
+          </div>
+        </div>
+
+        <div className="mt-8 grid gap-7 md:grid-cols-2">
+          {visibleProjects.map((project, index) => {
             const palette = ACCENT_TOKENS[project.accentHue];
+            const imageSrc = PROJECT_IMAGES[project.accentHue];
+            const imageFailed = Boolean(failedImages[project.id]);
 
             return (
-              <Reveal key={project.id} delay={index * 0.07}>
+              <Reveal key={project.id} delay={index * 0.06}>
                 <Card
                   interactive
                   variant="default"
@@ -74,22 +191,36 @@ export const ExamplesSection: React.FC = () => {
                 >
                   <article className="flex h-full flex-col justify-between gap-5">
                     <div>
-                      {/* Rustige onomlijnde metadata boven voorbeeld */}
+                      {/* Rustige onomlijnde status- en type-aanduiding */}
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="inline-flex items-center gap-2">
+                        <div className="inline-flex flex-wrap items-center gap-2">
                           <Label variant="accent" size="sm">
                             {project.badge}
                           </Label>
-                          <span aria-hidden="true" className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                          <span
+                            aria-hidden="true"
+                            className="text-xs"
+                            style={{ color: 'var(--ink-muted)' }}
+                          >
                             ·
                           </span>
                           <Label variant="muted" size="sm">
                             {project.tier}
                           </Label>
+                          <span
+                            aria-hidden="true"
+                            className="text-xs"
+                            style={{ color: 'var(--ink-muted)' }}
+                          >
+                            ·
+                          </span>
+                          <Label variant="muted" size="sm">
+                            {project.industry}
+                          </Label>
                         </div>
                       </div>
 
-                      {/* Miniatuur-website volledig in CSS/SVG */}
+                      {/* Miniatuur-website om stijl en mogelijkheden te beoordelen */}
                       <div
                         className="mt-4 overflow-hidden border"
                         style={{
@@ -97,23 +228,34 @@ export const ExamplesSection: React.FC = () => {
                           borderColor: 'var(--border-hairline)',
                           background: palette.surface,
                         }}
-                        aria-hidden="true"
                       >
-                        {/* Mini browserbalk */}
+                        {/* Mini browserbalk met duidelijke concept-aanduiding */}
                         <div
-                          className="flex items-center justify-between border-b px-3.5 py-2"
+                          className="flex items-center justify-between gap-2 border-b px-3.5 py-2"
                           style={{
                             borderColor: 'var(--border-hairline)',
                             backgroundColor: 'var(--bg-card)',
                           }}
                         >
-                          <div className="flex items-center gap-1">
-                            <span className="h-2 w-2 rounded-full opacity-30" style={{ backgroundColor: 'var(--ink)' }} />
-                            <span className="h-2 w-2 rounded-full opacity-20" style={{ backgroundColor: 'var(--ink)' }} />
-                            <span className="h-2 w-2 rounded-full opacity-15" style={{ backgroundColor: 'var(--ink)' }} />
+                          <div className="flex items-center gap-1" aria-hidden="true">
+                            <span
+                              className="h-2 w-2 rounded-full opacity-30"
+                              style={{ backgroundColor: 'var(--ink)' }}
+                            />
+                            <span
+                              className="h-2 w-2 rounded-full opacity-20"
+                              style={{ backgroundColor: 'var(--ink)' }}
+                            />
+                            <span
+                              className="h-2 w-2 rounded-full opacity-15"
+                              style={{ backgroundColor: 'var(--ink)' }}
+                            />
                           </div>
-                          <span className="text-xs font-medium truncate" style={{ color: 'var(--ink-muted)' }}>
-                            {project.domain}
+                          <span
+                            className="text-xs font-medium truncate"
+                            style={{ color: 'var(--ink-muted)' }}
+                          >
+                            Concept: {project.domain}
                           </span>
                           <ProjectIcon hue={project.accentHue} color={palette.bar} />
                         </div>
@@ -125,7 +267,10 @@ export const ExamplesSection: React.FC = () => {
                               <div>
                                 <p
                                   className="text-xs font-semibold tracking-tight"
-                                  style={{ color: palette.ink, fontFamily: 'var(--font-display)' }}
+                                  style={{
+                                    color: palette.ink,
+                                    fontFamily: 'var(--font-display)',
+                                  }}
                                 >
                                   {project.name}
                                 </p>
@@ -144,69 +289,176 @@ export const ExamplesSection: React.FC = () => {
                                   color: 'var(--ink)',
                                 }}
                               >
-                                {project.accentHue === 'coffee' && <Clock className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
-                                {project.accentHue === 'floral' && <ShoppingBag className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
-                                {project.accentHue === 'bakery' && <Calendar className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
-                                {project.accentHue === 'bike' && <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: palette.bar }} />}
+                                {project.accentHue === 'coffee' && (
+                                  <Clock
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    style={{ color: palette.bar }}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {project.accentHue === 'floral' && (
+                                  <ShoppingBag
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    style={{ color: palette.bar }}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {project.accentHue === 'bakery' && (
+                                  <Calendar
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    style={{ color: palette.bar }}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {project.accentHue === 'bike' && (
+                                  <MapPin
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    style={{ color: palette.bar }}
+                                    aria-hidden="true"
+                                  />
+                                )}
                                 <span>
                                   {project.highlightLabel}: {project.highlightValue}
                                 </span>
                               </div>
                             </div>
 
-                            {/* Herkenbaar fotovlak voor echte beelden later */}
+                            {/* Scherpe conceptfoto met nette terugvalcontainer */}
                             <div
-                              className="col-span-5 flex flex-col items-center justify-center border border-dashed p-2.5 text-center"
+                              className="col-span-5 aspect-[4/3] overflow-hidden border"
                               style={{
                                 borderRadius: 'var(--radius-sm)',
-                                borderColor: 'var(--border-strong)',
+                                borderColor: 'var(--border-hairline)',
                                 backgroundColor: 'var(--bg-card)',
                               }}
                             >
-                              <ImageIcon className="h-4 w-4 opacity-50" style={{ color: 'var(--ink-muted)' }} />
-                              <span className="mt-1 text-xs leading-snug font-medium" style={{ color: 'var(--ink-muted)' }}>
-                                {project.photoPlaceholder}
-                              </span>
+                              {!imageFailed ? (
+                                <img
+                                  src={imageSrc}
+                                  alt={project.imageAlt}
+                                  referrerPolicy="no-referrer"
+                                  onError={() =>
+                                    setFailedImages((prev) => ({
+                                      ...prev,
+                                      [project.id]: true,
+                                    }))
+                                  }
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center">
+                                  <Store
+                                    className="h-4 w-4 opacity-55"
+                                    style={{ color: palette.bar }}
+                                    aria-hidden="true"
+                                  />
+                                  <span
+                                    className="text-xs font-medium leading-tight"
+                                    style={{ color: 'var(--ink-muted)' }}
+                                  >
+                                    {project.industry}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           </div>
 
-                          {/* Mini functiestrook */}
-                          <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t pt-3" style={{ borderColor: 'var(--border-hairline)' }}>
-                            {project.features.map((feat, featIndex) => (
-                              <React.Fragment key={feat}>
-                                <span
-                                  className="text-xs font-medium"
-                                  style={{ color: 'var(--ink-secondary)' }}
-                                >
-                                  {feat}
-                                </span>
-                                {featIndex < project.features.length - 1 && (
-                                  <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-                                    ·
+                          {/* Mini functiestrook + expliciete conceptvermelding */}
+                          <div
+                            className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+                            style={{ borderColor: 'var(--border-hairline)' }}
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              {project.features.map((feat, featIndex) => (
+                                <React.Fragment key={feat}>
+                                  <span
+                                    className="text-xs font-medium"
+                                    style={{ color: 'var(--ink-secondary)' }}
+                                  >
+                                    {feat}
                                   </span>
-                                )}
-                              </React.Fragment>
-                            ))}
+                                  {featIndex < project.features.length - 1 && (
+                                    <span
+                                      aria-hidden="true"
+                                      className="text-xs"
+                                      style={{ color: 'var(--ink-muted)' }}
+                                    >
+                                      ·
+                                    </span>
+                                  )}
+                                </React.Fragment>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    {/* Titel en uitleg */}
-                    <div>
-                      <h3 style={{ color: 'var(--ink)' }}>{project.name}</h3>
-                      <p
-                        className="zg-body mt-1.5"
-                        style={{ color: 'var(--ink-muted)' }}
+                    {/* Titel, uitleg, conceptvermelding en directe koppeling naar het pakket */}
+                    <div className="space-y-3">
+                      <div>
+                        <h3 style={{ color: 'var(--ink)' }}>{project.name}</h3>
+                        <p
+                          className="zg-body mt-1.5"
+                          style={{ color: 'var(--ink-secondary)' }}
+                        >
+                          {project.summary}
+                        </p>
+                      </div>
+
+                      <div
+                        className="flex flex-wrap items-center justify-between gap-3 border-t pt-3"
+                        style={{ borderColor: 'var(--border-hairline)' }}
                       >
-                        {project.summary}
-                      </p>
+                        <span
+                          className="zg-caption"
+                          style={{ color: 'var(--ink-muted)' }}
+                        >
+                          {project.conceptNote}
+                        </span>
+                        <Button
+                          href="#aanbod"
+                          onClick={(e) =>
+                            handleInPageAnchorClick(e, '#aanbod', {
+                              prefersReduced: Boolean(prefersReduced),
+                            })
+                          }
+                          variant="link"
+                          size="sm"
+                        >
+                          <span>Bekijk {project.tier}</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </Button>
+                      </div>
                     </div>
                   </article>
                 </Card>
               </Reveal>
             );
           })}
+        </div>
+
+        {/* Eerlijke verklaring onder het portfolio: geen verzonnen resultaten of reviews */}
+        <div
+          className="mt-10 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-start sm:justify-between"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="flex items-start gap-2.5 max-w-[var(--measure-prose)]">
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0"
+              style={{ color: 'var(--accent)' }}
+              aria-hidden="true"
+            />
+            <p className="zg-body" style={{ color: 'var(--ink-secondary)' }}>
+              {examples.honestyNotice}
+            </p>
+          </div>
+          <Label variant="muted" size="sm" className="shrink-0">
+            {examples.legendLive}
+          </Label>
         </div>
       </div>
     </section>

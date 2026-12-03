@@ -47,7 +47,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
             : 'min-h-[44px] text-sm';
     return {
       className: [
-        'inline-flex items-center justify-center gap-1.5 font-semibold underline underline-offset-4 whitespace-nowrap transition-opacity duration-150 hover:opacity-75',
+        'zg-control-link inline-flex items-center justify-center gap-1.5 font-semibold underline underline-offset-4 whitespace-nowrap transition-colors duration-150',
         linkSize,
         widthClass,
         className,
@@ -73,7 +73,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
 
   const baseClasses = [
     displayClass,
-    'items-center justify-center gap-2 font-semibold whitespace-nowrap shrink-0 transition-all duration-150',
+    'zg-control items-center justify-center gap-2 font-semibold whitespace-nowrap shrink-0',
     sizeClassMap[size],
     widthClass,
   ].filter(Boolean);
@@ -85,7 +85,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
 
   switch (variant) {
     case 'primary':
-      baseClasses.push('hover:-translate-y-0.5 hover:opacity-95');
+      baseClasses.push('zg-control-accent');
       style = {
         ...style,
         backgroundColor: 'var(--accent)',
@@ -93,7 +93,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
       };
       break;
     case 'secondary':
-      baseClasses.push('border hover:-translate-y-0.5 hover:opacity-85');
+      baseClasses.push('zg-control-outline border');
       style = {
         ...style,
         backgroundColor: 'transparent',
@@ -102,7 +102,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
       };
       break;
     case 'featured':
-      baseClasses.push('hover:opacity-95');
+      baseClasses.push('zg-control-featured');
       style = {
         ...style,
         backgroundColor: 'var(--featured-cta-bg)',
@@ -110,7 +110,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
       };
       break;
     case 'ghost':
-      baseClasses.push('border hover:opacity-90');
+      baseClasses.push('zg-control-ghost border');
       style = {
         ...style,
         backgroundColor: 'var(--bg-card)',
@@ -119,6 +119,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
       };
       break;
     case 'segment':
+      baseClasses.push('zg-control-segment');
       style = {
         ...style,
         backgroundColor: active ? 'var(--accent)' : 'transparent',

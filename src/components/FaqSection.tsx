@@ -14,6 +14,30 @@ export const FaqSection: React.FC = () => {
     setOpenId((current) => (current === id ? null : id));
   };
 
+  const handleAccordionKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    const items = siteContent.faq.items;
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowDown') {
+      nextIndex = (index + 1) % items.length;
+    } else if (e.key === 'ArrowUp') {
+      nextIndex = (index - 1 + items.length) % items.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = items.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const targetItem = items[nextIndex];
+    if (targetItem) {
+      document.getElementById(`faq-btn-${targetItem.id}`)?.focus();
+    }
+  };
+
   return (
     <section
       id={siteContent.faq.id}
@@ -34,8 +58,8 @@ export const FaqSection: React.FC = () => {
           </div>
 
           <div className="lg:col-span-8">
-            <Card padding="none" className="divide-y">
-          {siteContent.faq.items.map((item) => {
+            <Card padding="none" className="divide-y overflow-hidden">
+          {siteContent.faq.items.map((item, index) => {
             const isOpen = openId === item.id;
             const buttonId = `faq-btn-${item.id}`;
             const panelId = `faq-panel-${item.id}`;
@@ -52,12 +76,13 @@ export const FaqSection: React.FC = () => {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.id)}
-                    className="flex w-full min-h-[56px] items-center justify-between gap-4 px-5 py-5 sm:px-7 text-left transition-colors duration-150"
+                    onKeyDown={(e) => handleAccordionKeyDown(e, index)}
+                    className="zg-faq-trigger flex w-full min-h-[56px] items-center justify-between gap-4 px-5 py-5 sm:px-7 text-left"
                     style={{ color: 'var(--ink)' }}
                   >
                     <span>{item.question}</span>
                     <ChevronDown
-                      className={`h-5 w-5 shrink-0 transition-transform duration-200 ${
+                      className={`zg-faq-chevron h-5 w-5 shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : 'rotate-0'
                       }`}
                       style={{ color: 'var(--ink-muted)' }}

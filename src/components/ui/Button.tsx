@@ -11,6 +11,7 @@ export interface ButtonProps {
   magnetic?: boolean;
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
   target?: string;
@@ -34,6 +35,7 @@ export const Button: React.FC<ButtonProps> = ({
   magnetic = false,
   href,
   onClick,
+  onKeyDown,
   type = 'button',
   disabled,
   target,
@@ -59,6 +61,7 @@ export const Button: React.FC<ButtonProps> = ({
     ...presentation.style,
     ...style,
   };
+  const dataActive = variant === 'segment' ? (active ? 'true' : 'false') : undefined;
 
   if (magnetic) {
     const responsiveWrapper = fullWidth
@@ -72,6 +75,7 @@ export const Button: React.FC<ButtonProps> = ({
         id={id}
         href={href}
         onClick={onClick}
+        onKeyDown={onKeyDown}
         target={target}
         rel={rel}
         ariaLabel={ariaLabel}
@@ -96,6 +100,7 @@ export const Button: React.FC<ButtonProps> = ({
         id={id}
         href={href}
         onClick={onClick}
+        onKeyDown={onKeyDown}
         target={target}
         rel={rel}
         aria-label={ariaLabel}
@@ -114,6 +119,8 @@ export const Button: React.FC<ButtonProps> = ({
       type={type}
       disabled={disabled}
       onClick={onClick}
+      onKeyDown={onKeyDown}
+      data-active={dataActive}
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}

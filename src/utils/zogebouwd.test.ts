@@ -17,6 +17,8 @@ import {
   getRevealMotionConfig,
   getPanelMotionConfig,
   MOTION_DURATION,
+  recommendWebsitePackage,
+  buildAdvisorContactLinks,
 } from './zogebouwd';
 import { siteContent } from '../data/siteContent';
 import {
@@ -450,7 +452,7 @@ test('ZG-12 page composition enforces unified container alignment, eyebrows, and
 
   const pricingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PricingSection.tsx'), 'utf8');
   assert.ok(pricingSrc.includes("'featured'"));
-  assert.ok(pricingSrc.includes("'surface'"));
+  assert.ok(pricingSrc.includes("'surface'") || pricingSrc.includes('variant="surface"'));
 
   const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
   assert.ok(contactSrc.includes('lg:border-l'));
@@ -516,5 +518,208 @@ test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause 
     assert.ok(contrastRatio(fg, bg) >= 4.5, `${label} contrast must be >= 4.5:1`);
   }
   assert.ok(contrastRatio('#7a6d5d', '#f3f0e9') >= 3.0, 'warm logo accent graphic >= 3.0:1');
+});
+
+test('ZG-13 interactive states cover hover, dark-surface focus-visible, active feedback, keyboard arrow nav, and action feedback', () => {
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  for (const selector of [
+    'cursor: pointer;',
+    'cursor: not-allowed;',
+    '.zg-on-dark :focus-visible',
+    '.zg-control-accent',
+    '.zg-control-outline',
+    '.zg-control-featured',
+    '.zg-control-ghost',
+    '.zg-control-segment[data-active="false"]',
+    '.zg-control-link',
+    '.zg-nav-link',
+    '.zg-drawer-link',
+    '.zg-faq-trigger',
+  ]) {
+    assert.ok(css.includes(selector), `Missing ZG-13 interactive rule ${selector} in src/index.css`);
+  }
+
+  for (const variant of BUTTON_VARIANTS) {
+    const pres = getButtonPresentation({ variant, active: false });
+    assert.ok(pres.className.includes('zg-control'), `Button variant ${variant} missing .zg-control class`);
+  }
+
+  const buttonSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ui/Button.tsx'), 'utf8');
+  assert.ok(buttonSrc.includes('onKeyDown={onKeyDown}'));
+  assert.ok(buttonSrc.includes('data-active={dataActive}'));
+
+  const interactiveSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/InteractiveElements.tsx'), 'utf8');
+  assert.ok(interactiveSrc.includes('onKeyDown={onKeyDown}'));
+
+  const showcaseSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'), 'utf8');
+  assert.ok(showcaseSrc.includes('ArrowRight'));
+  assert.ok(showcaseSrc.includes('ArrowLeft'));
+  assert.ok(showcaseSrc.includes('aria-live="polite"'));
+
+  const faqSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/FaqSection.tsx'), 'utf8');
+  assert.ok(faqSrc.includes('ArrowDown'));
+  assert.ok(faqSrc.includes('ArrowUp'));
+  assert.ok(faqSrc.includes('zg-faq-trigger'));
+
+  const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
+  assert.ok(contactSrc.includes('copy-email-btn'));
+  assert.ok(contactSrc.includes('Gekopieerd'));
+  assert.ok(contactSrc.includes('aria-live="polite"'));
+
+  const footerSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Footer.tsx'), 'utf8');
+  assert.ok(footerSrc.includes('privacyNotice'));
+  assert.ok(footerSrc.includes('Wordt binnenkort toegevoegd.'));
+});
+
+test('ZG-14 services clearly explain target audience, package differences, and included vs non-included work', () => {
+  const { pricing } = siteContent;
+  assert.ok(pricing.includedHeading.length > 0);
+  assert.ok(pricing.excludedHeading.length > 0);
+
+  const websiteTiers = pricing.tiers.filter((t) => t.serviceKind === 'website');
+  const optionalTiers = pricing.tiers.filter((t) => t.serviceKind === 'optional-service');
+  assert.equal(websiteTiers.length, 3);
+  assert.equal(optionalTiers.length, 1);
+
+  for (const tier of pricing.tiers) {
+    assert.ok(tier.bestFor.length > 10, `Tier ${tier.id} should explain who it fits`);
+    assert.ok(tier.details.length >= 3, `Tier ${tier.id} should list included items`);
+    assert.ok(tier.excluded.length >= 2, `Tier ${tier.id} should explicitly list excluded/optional items`);
+  }
+
+  assert.equal(pricing.comparison.columns.length, 3);
+  assert.ok(pricing.comparison.rows.length >= 5);
+  for (const row of pricing.comparison.rows) {
+    assert.equal(row.values.length, 3, `Comparison row "${row.label}" must compare all 3 website tiers`);
+  }
+  assert.equal(pricing.transparencyNotes.length, 3);
+
+  const pricingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PricingSection.tsx'), 'utf8');
+  assert.ok(pricingSrc.includes('excludedHeading'));
+  assert.ok(pricingSrc.includes('includedHeading'));
+  assert.ok(pricingSrc.includes('transparencyNotes'));
+  assert.ok(pricingSrc.includes('compare-tab-'));
+  assert.ok(pricingSrc.includes('handleCompareKeyDown'));
+  assert.equal(pricingSrc.includes('uppercase'), false);
+});
+
+test('ZG-15 pricing cards clearly separate one-time build vs optional monthly service and state caveats', () => {
+  const { pricing } = siteContent;
+  assert.ok(pricing.oneTimeGroup.title.toLowerCase().includes('eenmalig'));
+  assert.ok(pricing.monthlyGroup.title.toLowerCase().includes('maandelijks'));
+  assert.ok(pricing.caveatsHeading.toLowerCase().includes('voorbehouden'));
+
+  for (const tier of pricing.tiers) {
+    if (tier.serviceKind === 'website') {
+      assert.ok(tier.billingTypeLabel.toLowerCase().includes('eenmalig'));
+    } else {
+      assert.ok(tier.billingTypeLabel.toLowerCase().includes('maandelijks'));
+      assert.ok(tier.billingTypeLabel.toLowerCase().includes('optioneel'));
+    }
+  }
+
+  assert.equal(pricing.comparison.quickFitOptions.length, 3);
+  assert.deepEqual(
+    pricing.comparison.quickFitOptions.map((opt) => opt.tierId),
+    ['start', 'business', 'maatwerk']
+  );
+
+  const pricingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PricingSection.tsx'), 'utf8');
+  assert.ok(pricingSrc.includes('oneTimeGroup'));
+  assert.ok(pricingSrc.includes('monthlyGroup'));
+  assert.ok(pricingSrc.includes('caveatsHeading'));
+  assert.ok(pricingSrc.includes('quick-fit-'));
+  assert.ok(pricingSrc.includes('handleQuickFitKeyDown'));
+});
+
+test('ZG-17 Keuzehulp asks understandable questions, derives non-binding advice from answers, and pre-fills contact handoff', () => {
+  const { advisor } = siteContent.pricing;
+  assert.equal(advisor.questions.length, 4);
+  for (const question of advisor.questions) {
+    assert.equal(question.options.length, 3);
+    assert.ok(question.prompt.endsWith('?'));
+  }
+
+  // Incomplete answers do not guess an outcome
+  assert.equal(recommendWebsitePackage({}), null);
+  assert.equal(recommendWebsitePackage({ scope: 'single', interaction: 'contact' }), null);
+
+  // Start-website recommendation
+  const startRec = recommendWebsitePackage({
+    scope: 'single',
+    interaction: 'contact',
+    maintenance: 'self',
+    timeline: 'fast',
+  });
+  assert.equal(startRec?.tierId, 'start');
+  assert.equal(startRec?.timelineCaveat, null);
+  assert.ok(startRec?.maintenanceLabel.toLowerCase().includes('geen maandabonnement'));
+  assert.ok(startRec?.disclaimer.toLowerCase().includes('geen bindende offerte'));
+
+  // Business-website recommendation + honest fast timeline caveat
+  const businessRec = recommendWebsitePackage({
+    scope: 'multi',
+    interaction: 'forms',
+    maintenance: 'service',
+    timeline: 'fast',
+  });
+  assert.equal(businessRec?.tierId, 'business');
+  assert.ok(businessRec?.maintenanceLabel.includes('Website Service'));
+  assert.ok(businessRec?.timelineCaveat?.includes('1 tot 2 weken'));
+
+  // Portal/accounts trigger Maatwerk even on smaller scope selection
+  const maatwerkRec = recommendWebsitePackage({
+    scope: 'single',
+    interaction: 'portal',
+    maintenance: 'unsure',
+    timeline: 'normal',
+  });
+  assert.equal(maatwerkRec?.tierId, 'maatwerk');
+  assert.ok(maatwerkRec?.timelineCaveat?.includes('2 tot 4 weken'));
+
+  // Contact link prefill preserves defaults when null and includes non-binding wording when provided
+  const plainLinks = buildAdvisorContactLinks(null, 'mailto:info@zogebouwd.nl', 'https://wa.me/31600000000');
+  assert.equal(plainLinks.emailHref, 'mailto:info@zogebouwd.nl');
+  assert.equal(plainLinks.whatsappHref, 'https://wa.me/31600000000');
+
+  const prefilledLinks = buildAdvisorContactLinks(businessRec, 'mailto:info@zogebouwd.nl', 'https://wa.me/31600000000');
+  assert.ok(prefilledLinks.emailHref.includes('Business-website'));
+  assert.ok(decodeURIComponent(prefilledLinks.whatsappHref).includes('vrijblijvende richtlijn'));
+
+  const advisorSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PackageAdvisor.tsx'), 'utf8');
+  assert.ok(advisorSrc.includes("from './ui'"));
+  assert.ok(advisorSrc.includes('role="radiogroup"'));
+  assert.ok(advisorSrc.includes('advisor-contact-btn'));
+  assert.ok(advisorSrc.includes('recommendation.disclaimer'));
+  assert.equal(advisorSrc.includes('uppercase'), false);
+});
+
+test('ZG-18 portfolio clearly marks demo concepts, filters by package, and avoids fabricated results or reviews', () => {
+  const { examples } = siteContent;
+  assert.ok(examples.projects.length >= 4);
+  assert.ok(examples.honestyNotice.toLowerCase().includes('geen verzonnen reviews'));
+  assert.equal(examples.filterOptions.length, 4);
+
+  const serializedProjects = JSON.stringify(examples.projects).toLowerCase();
+  assert.equal(serializedProjects.includes('%'), false);
+  assert.equal(serializedProjects.includes('★'), false);
+  assert.equal(serializedProjects.includes('/5'), false);
+  assert.equal(serializedProjects.includes('review'), false);
+
+  for (const project of examples.projects) {
+    assert.equal(project.projectKind, 'concept');
+    assert.equal(project.badge, 'Demo-concept');
+    assert.ok(project.conceptNote.toLowerCase().includes('concept'));
+    assert.ok(project.imageAlt.length > 10);
+  }
+
+  const examplesSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'), 'utf8');
+  assert.equal(examplesSrc.includes('border-dashed'), false);
+  assert.equal(examplesSrc.includes('variant="badge"'), false);
+  assert.ok(examplesSrc.includes('examples-filter-'));
+  assert.ok(examplesSrc.includes('handleFilterKeyDown'));
+  assert.ok(examplesSrc.includes('referrerPolicy="no-referrer"'));
+  assert.ok(examplesSrc.includes('Concept: {project.domain}'));
+  assert.ok(examplesSrc.includes('handleInPageAnchorClick'));
 });
 

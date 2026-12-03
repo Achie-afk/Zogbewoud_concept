@@ -42,6 +42,31 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
     }));
   };
 
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLElement>,
+    index: number
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') {
+      nextIndex = (index + 1) % previews.length;
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + previews.length) % previews.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = previews.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextPreview = previews[nextIndex];
+    if (!nextPreview) return;
+    onSelectPreview(nextPreview.id);
+    requestAnimationFrame(() => {
+      document.getElementById(`hero-preview-tab-${nextPreview.id}`)?.focus();
+    });
+  };
+
   return (
     <div>
       {/* Branchekiezer */}
@@ -56,7 +81,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             borderColor: 'var(--border-hairline)',
           }}
         >
-          {previews.map((item) => {
+          {previews.map((item, index) => {
             const isActive = item.id === activePreview.id;
             return (
               <Button
@@ -67,6 +92,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 active={isActive}
                 ariaPressed={isActive}
                 onClick={() => onSelectPreview(item.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
                 className="min-h-[44px] sm:min-h-[38px] !px-3 sm:!px-3.5"
               >
                 {item.tabLabel}
@@ -75,9 +101,11 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
           })}
         </div>
 
-        <Label variant="muted" size="sm">
-          {activePreview.badge} · {activePreview.location}
-        </Label>
+        <div aria-live="polite">
+          <Label variant="muted" size="sm">
+            {activePreview.badge} · {activePreview.location}
+          </Label>
+        </div>
       </div>
 
       {/* Gecombineerde desktop- en mobielweergave */}

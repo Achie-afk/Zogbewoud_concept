@@ -38,8 +38,11 @@ export interface ProcessStep {
 
 export interface DemoProject {
   id: string;
+  projectKind: 'concept' | 'client';
   badge: string;
   name: string;
+  industry: string;
+  tierId: 'start' | 'business' | 'maatwerk';
   tier: string;
   summary: string;
   accentHue: 'coffee' | 'floral' | 'bakery' | 'bike';
@@ -48,18 +51,34 @@ export interface DemoProject {
   highlightLabel: string;
   highlightValue: string;
   features: string[];
-  photoPlaceholder: string;
+  imageAlt: string;
+  conceptNote: string;
 }
 
 export interface PricingTier {
   id: string;
+  serviceKind: 'website' | 'optional-service';
+  billingTypeLabel: string;
   name: string;
+  bestFor: string;
   price: string;
   duration: string;
   description: string;
   details: string[];
+  excluded: string[];
   featured?: boolean;
   featuredNote?: string;
+}
+
+export interface PricingComparisonRow {
+  label: string;
+  values: [string, string, string];
+}
+
+export interface PricingTransparencyNote {
+  id: string;
+  title: string;
+  description: string;
 }
 
 export interface ValueBlock {
@@ -231,137 +250,389 @@ export const siteContent = {
   },
   examples: {
     id: 'voorbeelden',
-    eyebrow: 'Voorbeelden',
+    eyebrow: 'Voorbeelden & concepten',
     title: 'Zo kan jouw zaak eruitzien',
     subtitle:
-      'Verzonnen zaken, om te laten zien wat we bouwen. Echte klantprojecten komen hier zodra ze af zijn.',
+      'Onderstaande voorbeelden zijn eigen demo-concepten van fictieve zaken. Zo beoordeel je direct onze stijl en opbouw. Echte klantprojecten plaatsen we hier pas zodra ze opgeleverd zijn.',
+    legendConcept: 'Demo-concept: fictieve zaak als stijlvoorbeeld',
+    legendLive: 'Klantprojecten: volgen na eerste opleveringen',
+    honestyNotice:
+      'Geen verzonnen reviews of cijfers: alle getoonde voorbeelden zijn zelf ontworpen concepten. Pas wanneer we websites bij echte klanten live zetten, delen we hun werk en eventuele echte ervaringen met toestemming.',
+    filterLabel: 'Filter voorbeelden op pakket',
+    filterOptions: [
+      { id: 'all', label: 'Alle concepten', shortLabel: 'Alle' },
+      { id: 'start', label: 'Start-website', shortLabel: 'Start' },
+      { id: 'business', label: 'Business-website', shortLabel: 'Business' },
+      { id: 'maatwerk', label: 'Maatwerk', shortLabel: 'Maatwerk' },
+    ] as const,
     projects: [
       {
         id: 'koffiebar-de-kade',
-        badge: 'Voorbeeld',
+        projectKind: 'concept',
+        badge: 'Demo-concept',
         name: 'Koffiebar De Kade',
+        industry: 'Horeca',
+        tierId: 'start',
         tier: 'Start-website',
-        summary: 'Kaart, openingstijden en route naar de zaak in één helder overzicht.',
+        summary: 'Kaart, openingstijden en route naar de zaak in één helder overzicht op één pagina.',
         accentHue: 'coffee',
         domain: 'koffiebardekade.nl',
         tagline: 'Vers gebrande koffie en huisgemaakte taart aan het water.',
         highlightLabel: 'Vandaag open',
         highlightValue: '08:30 – 17:00',
-        features: ['Menukaart', 'Openingstijden', 'Google Maps route'],
-        // TODO: Vervang door echte projectfoto zodra klantprojecten beschikbaar zijn
-        photoPlaceholder: '[Hier komt een foto van de zaak]',
+        features: ['Menukaart op de pagina', 'Openingstijden', 'Google Maps route'],
+        imageAlt: 'Conceptfoto van een gezellige koffiebar met espresso en gebak aan het raam',
+        conceptNote: 'Fictieve zaak · Stijlvoorbeeld (concept)',
       },
       {
         id: 'bloemerij-lies',
-        badge: 'Voorbeeld',
+        projectKind: 'concept',
+        badge: 'Demo-concept',
         name: 'Bloemerij Lies',
+        industry: 'Winkel',
+        tierId: 'business',
         tier: 'Business-website',
-        summary: 'Seizoensboeketten tonen met een direct bestel- en bezorgformulier.',
+        summary: 'Seizoensboeketten op meerdere pagina’s met een direct bestel- en bezorgformulier.',
         accentHue: 'floral',
         domain: 'bloemerijlies.nl',
         tagline: 'Veldboeketten en rouwwerk, met zorg samengesteld.',
         highlightLabel: 'Bestellen',
         highlightValue: 'Kies formaat & bezorgdag',
         features: ['Bestelformulier', 'Seizoensaanbod', 'WhatsApp-knop'],
-        // TODO: Vervang door echte projectfoto zodra klantprojecten beschikbaar zijn
-        photoPlaceholder: '[Hier komt een foto van boeketten]',
+        imageAlt: 'Conceptfoto van een lokale bloemist met verse boeketten in aardewerken vazen',
+        conceptNote: 'Fictieve zaak · Stijlvoorbeeld (concept)',
       },
       {
         id: 'bakkerij-het-ovenhuis',
-        badge: 'Voorbeeld',
+        projectKind: 'concept',
+        badge: 'Demo-concept',
         name: 'Bakkerij Het Ovenhuis',
+        industry: 'Ambacht',
+        tierId: 'business',
         tier: 'Business-website',
-        summary: 'Dagelijks assortiment met een snelle reserveringsfunctie voor brood.',
+        summary: 'Dagelijks assortiment over meerdere pagina’s met een snelle reserveringsfunctie voor brood.',
         accentHue: 'bakery',
         domain: 'bakkerijhetovenhuis.nl',
         tagline: 'Desembrood en Zeeuwse bolussen, elke ochtend vers uit de oven.',
         highlightLabel: 'Brood reserveren',
         highlightValue: 'Afhalen vanaf 08:00',
         features: ['Brood reserveren', 'Allergenen-info', 'Meerdere pagina’s'],
-        // TODO: Vervang door echte projectfoto zodra klantprojecten beschikbaar zijn
-        photoPlaceholder: '[Hier komt een foto uit de bakkerij]',
+        imageAlt: 'Conceptfoto van een ambachtelijke bakkerij met vers desembrood op de toonbank',
+        conceptNote: 'Fictieve zaak · Stijlvoorbeeld (concept)',
       },
       {
         id: 'rijwielhuis-aan-de-haven',
-        badge: 'Voorbeeld',
+        projectKind: 'concept',
+        badge: 'Demo-concept',
         name: 'Rijwielhuis Aan de Haven',
+        industry: 'Werkplaats',
+        tierId: 'maatwerk',
         tier: 'Maatwerk',
-        summary: 'Online afsprakenplanner voor reparaties en onderhoudsbeurten.',
+        summary: 'Online afsprakenplanner met eigen planning en statusmeldingen voor reparaties en onderhoud.',
         accentHue: 'bike',
         domain: 'rijwielhuisaandehaven.nl',
         tagline: 'Onderhoud, e-bikes en snelle reparaties in de werkplaats.',
         highlightLabel: 'Werkplaats',
         highlightValue: 'Plan datum & tijdslot',
-        features: ['Afsprakenplanner', 'Eigen database', 'Status-meldingen'],
-        // TODO: Vervang door echte projectfoto zodra klantprojecten beschikbaar zijn
-        photoPlaceholder: '[Hier komt een foto van de werkplaats]',
+        features: ['Afsprakenplanner', 'Eigen gegevensopslag', 'Status-meldingen'],
+        imageAlt: 'Conceptfoto van een opgeruimde fietswerkplaats met gereedschap en montagestandaard',
+        conceptNote: 'Fictieve zaak · Stijlvoorbeeld (concept)',
       },
     ] satisfies DemoProject[],
   },
   pricing: {
     id: 'aanbod',
-    eyebrow: 'Aanbod',
-    title: 'Websites die passen bij jouw zaak',
+    eyebrow: 'Diensten & prijzen',
+    title: 'Duidelijke prijzen voor bouw en onderhoud',
     subtitle:
-      'Richtprijzen. Na de kennismaking krijg je een offerte met precies wat erin zit.',
+      'Eenmalige pakketten om je website te bouwen en een vrijwillig onderhoudspakket voor daarna. Na de kennismaking krijg je een vaste offerte met alle afspraken vooraf.',
+    includedHeading: 'Wel inbegrepen',
+    excludedHeading: 'Niet inbegrepen',
+    oneTimeGroup: {
+      title: '1. Eenmalige websitepakketten',
+      subtitle: 'Je betaalt één keer voor ontwerp, bouw en testen. Geen verplicht abonnement.',
+    },
+    monthlyGroup: {
+      title: '2. Optionele maandelijkse service',
+      subtitle: 'Alleen als je techniek en kleine aanpassingen wilt uitbesteden. Zelf beheren na oplevering kan ook.',
+    },
     tiers: [
       {
         id: 'start',
+        serviceKind: 'website',
+        billingTypeLabel: 'Eenmalige bouw',
         name: 'Start-website',
+        bestFor: 'Voor zzp’ers en lokale zaken die snel goed vindbaar willen zijn.',
         price: '€200 – €250',
         duration: '1 tot 3 dagen',
         description:
-          'Home, over ons, diensten, openingstijden, foto’s en contact. Met Google Maps, een WhatsApp-knop en links naar je social media.',
+          'Eén overzichtelijke pagina met alles wat klanten direct zoeken: wie je bent, je aanbod, openingstijden, foto’s en hoe ze contact opnemen.',
         details: [
-          'Alles overzichtelijk op één of enkele blokken',
-          'Google Maps route en WhatsApp-knop',
-          'Snel en goed leesbaar op elke telefoon',
+          '1 overzichtspagina met vaste onderdelen',
+          'Google Maps route, openingstijden en WhatsApp-knop',
+          'Goed leesbaar en getest op telefoon, tablet en laptop',
+        ],
+        excluded: [
+          'Meerdere losse pagina’s of uitgebreide offerteformulieren',
+          'Domeinnaam, hosting en doorlopende aanpassingen (optioneel bij te kiezen)',
         ],
       },
       {
         id: 'business',
+        serviceKind: 'website',
+        billingTypeLabel: 'Eenmalige bouw',
         name: 'Business-website',
+        bestFor: 'Voor ondernemers die losse pagina’s en aanvragen via de site willen.',
         price: '€400 – €450',
         duration: '1 tot 2 weken',
         description:
-          'Meerdere pagina’s, formulieren, offerteaanvragen en reserveren of afspraken maken. Met koppelingen en een database waar nodig.',
+          'Meerdere pagina’s die logisch zijn opgebouwd rond jouw diensten, inclusief formulieren voor offertes, aanvragen of reserveringen.',
         details: [
-          'Meerdere pagina’s op maat ingericht',
-          'Formulieren, offertes of reserveringen',
-          'Koppelingen en database waar nodig',
+          'Meerdere pagina’s op maat (zoals diensten, aanbod en contact)',
+          'Offerte-, contact- of reserveringsformulier met melding in je mail',
+          'Koppelingen en opslag van aanvragen waar nodig',
+        ],
+        excluded: [
+          'Inlogaccounts voor klanten of online iDEAL-betalingen',
+          'Domeinnaam, hosting en maandelijks onderhoud (optioneel bij te kiezen)',
         ],
         featured: true,
         featuredNote: 'Past bij de meeste ondernemers',
       },
       {
         id: 'maatwerk',
+        serviceKind: 'website',
+        billingTypeLabel: 'Eenmalige bouw',
         name: 'Maatwerk',
+        bestFor: 'Voor bedrijven met klantportalen, reserveringssystemen of betalingen.',
         price: 'vanaf €600',
         duration: '2 tot 4 weken',
         description:
-          'Functies die we speciaal voor jou bouwen: gebruikersaccounts, een eigen database, betalingen of een bedrijfsproces dat online moet werken.',
+          'Speciaal gebouwde onderdelen die verder gaan dan een gewone website, volledig afgestemd op hoe jouw bedrijf werkt.',
         details: [
-          'Gebruikersaccounts of klantportaal',
-          'Eigen database en betalingen',
-          'Bedrijfsproces op maat online',
+          'Klantportaal, gebruikersaccounts of eigen inlogomgeving',
+          'Online betalingen en gekoppelde bedrijfsprocessen',
+          'Eigen gegevensopslag en functies getest voor livegang',
+        ],
+        excluded: [
+          'Doorlopende kosten van externe diensten (zoals betaalprovider of domein)',
+          'Grote uitbreidingen die pas na de afgesproken offerte bijkomen',
         ],
       },
       {
         id: 'service',
+        serviceKind: 'optional-service',
+        billingTypeLabel: 'Maandelijkse service (optioneel)',
         name: 'Website Service',
+        bestFor: 'Optioneel onderhoudspakket naast een website (nooit verplicht).',
         price: '€35 – €40 per maand',
         duration: 'Maandelijks opzegbaar',
         description:
-          'Hosting, beveiligingsupdates en kleine aanpassingen zoals openingstijden en foto’s, technische hulp en bugfixes. Grote wijzigingen worden apart berekend. Liever eenmalig betalen en zelf beheren? Dat kan ook.',
+          'Wil je na livegang geen omkijken naar techniek, hosting en kleine wijzigingen? Dan regelen wij dat maandelijks voor je. Liever eenmalig opleveren en zelf beheren? Dat is altijd mogelijk.',
         details: [
-          'Hosting en beveiligingsupdates',
-          'Kleine aanpassingen, hulp en bugfixes',
-          'Ook mogelijk als eenmalige oplevering',
+          'Hosting, beveiligingsupdates en controle dat de site blijft werken',
+          'Kleine aanpassingen (teksten, openingstijden, foto’s) en foutjes oplossen',
+          'Rechtstreeks hulp via e-mail of app, maandelijks opzegbaar',
+        ],
+        excluded: [
+          'Grote nieuwe functies, extra pagina’s of herontwerp (vooraf apart afgesproken)',
+          'Externe kosten voor betaaldiensten of losse zakelijke e-mailpakketten',
         ],
       },
     ] satisfies PricingTier[],
+    comparison: {
+      title: 'Pakketten snel vergelijken',
+      subtitle: 'Kies hieronder wat je nodig hebt of vergelijk alle onderdelen naast elkaar. Website Service blijft altijd optioneel.',
+      quickFitLabel: 'Wat past bij mijn situatie?',
+      quickFitOptions: [
+        {
+          tierId: 'start',
+          label: 'Snel vindbaar op 1 pagina',
+          advice: 'Start-website past het best: €200 – €250 eenmalig (1 tot 3 dagen).',
+        },
+        {
+          tierId: 'business',
+          label: 'Pagina’s & offertes ontvangen',
+          advice: 'Business-website past het best: €400 – €450 eenmalig (1 tot 2 weken).',
+        },
+        {
+          tierId: 'maatwerk',
+          label: 'Portaal, inloggen of betalen',
+          advice: 'Maatwerk past het best: vanaf €600 eenmalig (2 tot 4 weken).',
+        },
+      ] as const,
+      columns: [
+        { id: 'start', label: 'Start-website', shortLabel: 'Start' },
+        { id: 'business', label: 'Business-website', shortLabel: 'Business' },
+        { id: 'maatwerk', label: 'Maatwerk', shortLabel: 'Maatwerk' },
+      ] as const,
+      rows: [
+        {
+          label: 'Betaling bouw',
+          values: ['Eenmalig', 'Eenmalig', 'Eenmalig'],
+        },
+        {
+          label: 'Opbouw',
+          values: [
+            '1 overzichtspagina',
+            'Meerdere losse pagina’s',
+            'Meerdere pagina’s + eigen functies',
+          ],
+        },
+        {
+          label: 'Contact & aanvragen',
+          values: [
+            'Bellen, e-mail en WhatsApp-knop',
+            'Offerte-, contact- of reserveringsformulier',
+            'Uitgebreide planning of boekingssysteem',
+          ],
+        },
+        {
+          label: 'Inloggen & betalen',
+          values: [
+            'Niet inbegrepen',
+            'Niet inbegrepen',
+            'Klantportaal en online betalingen mogelijk',
+          ],
+        },
+        {
+          label: 'Doorlooptijd',
+          values: ['1 tot 3 dagen', '1 tot 2 weken', '2 tot 4 weken'],
+        },
+        {
+          label: 'Richtprijs (bouw)',
+          values: ['€200 – €250 eenmalig', '€400 – €450 eenmalig', 'vanaf €600 eenmalig'],
+        },
+      ] satisfies PricingComparisonRow[],
+    },
+    caveatsHeading: 'Voorbehouden en eventuele extra kosten',
+    transparencyNotes: [
+      {
+        id: 'optional-service',
+        title: 'Geen verplichte abonnementen',
+        description:
+          'Website Service (€35 – €40 per maand) is helemaal vrijwillig. Je kiest vooraf tussen maandelijks gemak of eenmalige oplevering zonder maandkosten.',
+      },
+      {
+        id: 'external-costs',
+        title: 'Domeinnaam & externe diensten apart',
+        description:
+          'Kosten van externe partijen — zoals een eigen domeinnaam, zakelijke e-mail of betaalprovider (bijvoorbeeld iDEAL) — vallen buiten het pakket en benoemen we vooraf.',
+      },
+      {
+        id: 'clear-quote',
+        title: 'Richtprijzen en meerwerk vooraf afgesproken',
+        description:
+          'De genoemde bedragen zijn richtprijzen. De vaste prijs spreken we af in de offerte. Grote extra wensen achteraf bouwen we nooit zonder nieuw overleg.',
+      },
+    ] satisfies PricingTransparencyNote[],
     // TODO: Vul in of de richtprijzen inclusief of exclusief btw zijn
     vatNote: '[invullen: prijzen incl. of excl. btw]',
+    advisor: {
+      id: 'keuzehulp',
+      eyebrow: 'Keuzehulp',
+      title: 'Twijfel je welk pakket past?',
+      subtitle:
+        'Beantwoord 4 korte vragen over jouw zaak en wensen. Je ziet direct welk pakket als richtlijn het beste aansluit.',
+      progressLabel: 'Beantwoord alle 4 vragen voor een persoonlijk advies',
+      completedLabel: 'Advies op basis van jouw antwoorden',
+      emptyTitle: 'Jouw pakketadvies verschijnt hier',
+      emptyDescription:
+        'Kies links bij alle vier de vragen het antwoord dat het beste bij jouw bedrijf past.',
+      resultBadge: 'Vrijblijvend advies',
+      ctaLabel: 'Neem contact op over dit advies',
+      resetLabel: 'Antwoorden wissen',
+      questions: [
+        {
+          id: 'scope' as const,
+          number: '01',
+          prompt: 'Hoeveel informatie wil je op de website kwijt?',
+          options: [
+            {
+              value: 'single' as const,
+              label: 'Alles overzichtelijk op één pagina',
+              hint: 'Wie je bent, diensten, foto’s, tijden en contact bij elkaar.',
+            },
+            {
+              value: 'multi' as const,
+              label: 'Meerdere losse pagina’s voor mijn diensten',
+              hint: 'Bijvoorbeeld aparte pagina’s voor aanbod, voorbeelden en over ons.',
+            },
+            {
+              value: 'custom' as const,
+              label: 'Een uitgebreide site met eigen bedrijfsfuncties',
+              hint: 'Speciaal gebouwd rond hoe jouw bedrijf werkt.',
+            },
+          ],
+        },
+        {
+          id: 'interaction' as const,
+          number: '02',
+          prompt: 'Wat moeten klanten op de website kunnen doen?',
+          options: [
+            {
+              value: 'contact' as const,
+              label: 'Direct bellen, appen of de route bekijken',
+              hint: 'Duidelijke knoppen naar telefoon, WhatsApp en Google Maps.',
+            },
+            {
+              value: 'forms' as const,
+              label: 'Een offerte aanvragen of afspraak/reservering sturen',
+              hint: 'Formulieren die overzichtelijk in je e-mail binnenkomen.',
+            },
+            {
+              value: 'portal' as const,
+              label: 'Inloggen in een eigen account, portaal of online betalen',
+              hint: 'Klantportaal, gebruikersaccounts of iDEAL-betalingen.',
+            },
+          ],
+        },
+        {
+          id: 'maintenance' as const,
+          number: '03',
+          prompt: 'Hoe wil je het onderhoud na oplevering regelen?',
+          options: [
+            {
+              value: 'self' as const,
+              label: 'Eén keer betalen en daarna zelf regelen',
+              hint: 'Geen vast maandbedrag bij ZoGebouwd na livegang.',
+            },
+            {
+              value: 'service' as const,
+              label: 'Ontzorgen met hosting en kleine aanpassingen',
+              hint: 'Via Website Service (€35 – €40 per maand, maandelijks opzegbaar).',
+            },
+            {
+              value: 'unsure' as const,
+              label: 'Weet ik nog niet, wil ik graag bespreken',
+              hint: 'We kijken in het gesprek wat het handigst en voordeligst is.',
+            },
+          ],
+        },
+        {
+          id: 'timeline' as const,
+          number: '04',
+          prompt: 'Wanneer wil je ongeveer met de site live gaan?',
+          options: [
+            {
+              value: 'fast' as const,
+              label: 'Zo snel mogelijk (binnen enkele dagen)',
+              hint: 'Snel online met de belangrijkste informatie.',
+            },
+            {
+              value: 'normal' as const,
+              label: 'Binnen één tot twee weken',
+              hint: 'Tijd voor meerdere pagina’s en formulieren.',
+            },
+            {
+              value: 'flexible' as const,
+              label: 'Ik heb ruimte voor maatwerk (twee tot vier weken)',
+              hint: 'Meer bouwtijd voor eigen functies en uitgebreid testen.',
+            },
+          ],
+        },
+      ],
+    },
   },
   why: {
     id: 'waarom',

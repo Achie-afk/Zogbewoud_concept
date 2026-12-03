@@ -224,9 +224,25 @@ html[data-theme="warm-minimalism"] {
     scroll-margin-top: var(--scroll-margin-header);
   }
 
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
+  }
+
+  .zg-on-dark :focus-visible,
+  .zg-on-dark:focus-visible {
+    outline-color: var(--ink-on-dark);
   }
 
   [tabindex='-1']:focus:not(:focus-visible) {
@@ -299,6 +315,137 @@ html[data-theme="warm-minimalism"] {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Interactieve states (hover, focus, active en touch) */
+.zg-control {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.zg-control:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.zg-control-accent:hover:not(:disabled) {
+  background-color: var(--accent-hover) !important;
+  transform: translateY(-1px);
+}
+
+.zg-control-accent:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  opacity: 0.94;
+}
+
+.zg-control-outline:hover:not(:disabled) {
+  background-color: var(--accent-soft) !important;
+  transform: translateY(-1px);
+}
+
+.zg-control-outline:active:not(:disabled) {
+  background-color: var(--bg-surface) !important;
+  transform: translateY(0) scale(0.985);
+}
+
+.zg-control-featured:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.zg-control-featured:active:not(:disabled) {
+  opacity: 0.86;
+  transform: translateY(0) scale(0.985);
+}
+
+.zg-control-ghost:hover:not(:disabled) {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.zg-control-ghost:active:not(:disabled) {
+  background-color: var(--accent-soft) !important;
+  border-color: var(--accent-border) !important;
+  transform: scale(0.98);
+}
+
+.zg-control-segment[data-active="false"]:hover:not(:disabled) {
+  background-color: var(--accent-soft) !important;
+}
+
+.zg-control-segment:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.zg-control-link:hover {
+  color: var(--accent) !important;
+}
+
+.zg-control-link:active {
+  opacity: 0.7;
+}
+
+.zg-nav-link {
+  transition: color 150ms ease, opacity 150ms ease;
+}
+
+.zg-nav-link:hover {
+  color: var(--accent) !important;
+}
+
+.zg-nav-link:active {
+  opacity: 0.72;
+}
+
+.zg-drawer-link {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zg-drawer-link:hover {
+  background-color: var(--bg-surface) !important;
+}
+
+.zg-drawer-link:active {
+  background-color: var(--accent-soft) !important;
+  transform: scale(0.99);
+}
+
+.zg-faq-trigger {
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.zg-faq-trigger:hover {
+  background-color: var(--bg-surface);
+}
+
+.zg-faq-trigger:active {
+  background-color: var(--accent-soft);
+}
+
+.zg-faq-trigger[aria-expanded="true"] .zg-faq-chevron {
+  color: var(--accent) !important;
+}
+
+.zg-advisor-option {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zg-advisor-option[aria-checked="false"]:hover {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.zg-advisor-option:active {
+  transform: scale(0.99);
 }
 
 /* Zachte aurora / mesh beweging in de hero (alleen transform & opacity) */
@@ -400,6 +547,17 @@ html[data-theme="warm-minimalism"] {
     transform: none !important;
   }
 
+  .zg-control:active:not(:disabled),
+  .zg-control-accent:hover:not(:disabled),
+  .zg-control-accent:active:not(:disabled),
+  .zg-control-outline:hover:not(:disabled),
+  .zg-control-outline:active:not(:disabled),
+  .zg-control-featured:hover:not(:disabled),
+  .zg-control-featured:active:not(:disabled),
+  .zg-control-ghost:active:not(:disabled),
+  .zg-control-segment:active:not(:disabled),
+  .zg-drawer-link:active,
+  .zg-advisor-option:active,
   .hover\:-translate-y-0\.5:hover {
     transform: none !important;
   }

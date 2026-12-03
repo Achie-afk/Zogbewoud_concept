@@ -165,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
                     })
                   }
                   aria-current={isActive ? 'location' : undefined}
-                  className="group relative py-1.5 text-[0.9375rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150"
+                  className="zg-nav-link group relative py-1.5 text-[0.9375rem] font-medium whitespace-nowrap shrink-0"
                   style={{
                     color: isActive ? 'var(--accent)' : 'var(--ink)',
                   }}
@@ -295,7 +295,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
                       href={item.href}
                       onClick={(e) => handleDrawerNavClick(e, item.href)}
                       aria-current={isActive ? 'location' : undefined}
-                      className="flex min-h-[56px] items-center justify-between px-4 py-3.5 text-xl font-semibold transition-colors"
+                      className="zg-drawer-link group flex min-h-[56px] items-center justify-between px-4 py-3.5 text-xl font-semibold"
                       style={{
                         borderRadius: 'var(--radius-lg)',
                         backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
@@ -304,7 +304,10 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
                       }}
                     >
                       <span>{item.label}</span>
-                      <ArrowRight className="h-5 w-5 opacity-60" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-5 w-5 opacity-60 transition-transform duration-150 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
                     </a>
                   );
                 })}
