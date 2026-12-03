@@ -837,25 +837,43 @@ export const siteContent = {
         id: 'social-media',
         question: 'Ik heb al Instagram en Google Maps. Heb ik echt een website nodig?',
         answer:
-          'Niet altijd. Soms is een goed ingevuld Google-profiel genoeg. Een website helpt als je meer wilt uitleggen, je prijzen wilt laten zien of klanten iets wilt laten aanvragen. Dat bespreken we eerlijk in het eerste gesprek.',
+          'Niet altijd. Soms volstaat een goed Google-profiel. Een website is handig als je je aanbod wilt uitleggen, prijzen wilt tonen of aanvragen wilt ontvangen.',
       },
       {
         id: 'aanleveren',
         question: 'Wat moet ik zelf aanleveren?',
         answer:
-          'Je teksten of de informatie daarvoor, je logo en foto’s. Heb je die niet, dan denken we mee. Bij het bedrijfsbezoek kunnen we met jouw toestemming ook foto’s maken.',
+          'Lever je teksten of informatie, logo en foto’s aan. Ontbreekt iets, dan denken we mee. Foto’s maken we alleen met jouw toestemming.',
+      },
+      {
+        id: 'kosten',
+        question: 'Wat kost een website?',
+        answer:
+          'Richtprijzen: Start €200–€250, Business €400–€450 en maatwerk vanaf €600 (eenmalig). De vaste prijs en eventuele externe kosten staan vooraf in de offerte.',
+      },
+      {
+        id: 'doorlooptijd',
+        question: 'Hoe lang duurt het bouwen?',
+        answer:
+          'Richtlijnen: Start 1–3 dagen, Business 1–2 weken en maatwerk 2–4 weken. De definitieve planning bespreken we vooraf.',
+      },
+      {
+        id: 'onderhoud',
+        question: 'Is onderhoud verplicht?',
+        answer:
+          'Nee. Website Service kost €35–€40 per maand en is optioneel. Je kunt je website ook zelf beheren; domein- en andere externe kosten zijn apart.',
       },
       {
         id: 'resultaat',
         question: 'Beloven jullie meer klanten of een plek bovenaan in Google?',
         answer:
-          'Nee. Dat kan niemand eerlijk beloven. Wel bouwen we een snelle, duidelijke site die goed werkt op telefoons, en testen we formulieren, links en snelheid voordat hij online gaat.',
+          'Nee. We beloven geen extra klanten of hoge Google-positie. We bouwen een snelle site die goed werkt op mobiel en testen links en formulieren.',
       },
       {
         id: 'ai',
         question: 'Gebruiken jullie AI?',
         answer:
-          'Ja, als hulpmiddel bij het programmeren. Maar wij maken de keuzes en controleren alles zelf voordat het bij jou online komt.',
+          'Ja, als programmeerhulpmiddel. Wij maken de keuzes en controleren het resultaat zelf voordat het live gaat.',
       },
       {
         id: 'eigendom',
@@ -867,7 +885,7 @@ export const siteContent = {
         id: 'buiten-zeeland',
         question: 'Werken jullie ook buiten Zeeland?',
         answer:
-          'Ja, maar onze focus ligt op Zeeland, omdat we daar langs kunnen komen. Buiten Zeeland doen we de kennismaking via videobellen.',
+          'Ja. Onze focus ligt op Zeeland; voor een kennismaking buiten Zeeland gebruiken we videobellen.',
       },
     ] satisfies FaqItem[],
   },
