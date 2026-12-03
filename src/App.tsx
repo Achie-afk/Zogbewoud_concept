@@ -6,6 +6,7 @@ import {
   handleInPageAnchorClick,
   isScrolledToBottom,
   resolveTheme,
+  syncScrollToHash,
   ThemeId,
 } from './utils/zogebouwd';
 import { Header } from './components/Header';
@@ -28,6 +29,16 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      syncScrollToHash(window.location.hash, {
+        prefersReduced: Boolean(prefersReduced),
+      });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [prefersReduced]);
 
   useEffect(() => {
     const updateActiveSection = () => {

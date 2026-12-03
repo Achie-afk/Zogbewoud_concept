@@ -1,7 +1,7 @@
 import React from 'react';
 import { Palette } from 'lucide-react';
 import { THEME_OPTIONS, ThemeId } from '../utils/zogebouwd';
-import { Button, Label } from './ui';
+import { Button } from './ui';
 
 interface ThemeSwitcherProps {
   theme: ThemeId;
@@ -16,7 +16,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange })
   return (
     <aside
       aria-label="Huisstijl vergelijken (intern)"
-      className="fixed bottom-3 right-3 z-30 border p-1.5 backdrop-blur-md"
+      className="fixed bottom-3 right-3 z-30 flex items-center gap-1.5 border p-1 backdrop-blur-md"
       style={{
         borderRadius: 'var(--radius-md)',
         backgroundColor: 'var(--header-glass)',
@@ -25,12 +25,11 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onChange })
         color: 'var(--ink)',
       }}
     >
-      <div className="flex items-center gap-2 px-1.5 pb-1">
-        <Palette className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--ink-muted)' }} aria-hidden="true" />
-        <Label variant="muted" size="sm" className="whitespace-nowrap">
-          Huisstijl vergelijken (intern)
-        </Label>
-      </div>
+      <Palette
+        className="ml-1.5 h-3.5 w-3.5 shrink-0 hidden sm:block"
+        style={{ color: 'var(--ink-muted)' }}
+        aria-hidden="true"
+      />
       <div className="flex items-center gap-1" role="group" aria-label="Kies kleurthema">
         {THEME_OPTIONS.map((option) => {
           const active = theme === option.id;

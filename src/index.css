@@ -9,8 +9,8 @@
   /* Typografie */
   --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --text-h1: clamp(2.25rem, 3.75vw, 3.375rem);
-  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --text-h1: clamp(1.9375rem, 3.75vw, 3.375rem);
+  --text-h2: clamp(1.625rem, 3vw, 2.5rem);
   --text-h3: clamp(1.125rem, 1.4vw, 1.375rem);
   --text-lead: clamp(1rem, 1.15vw, 1.125rem);
   --text-body: clamp(0.9375rem, 0.98vw, 1rem);
@@ -72,7 +72,8 @@ html[data-theme="modern-blue"] {
   --light-gray: #f1f5f9;
   --dark: #0b0d12;
   --blue: #2563eb;
-  --slate: #64748b;
+  /* WCAG AA (>= 5.8:1) op zowel wit als lichtgrijs (--bg-surface) */
+  --slate: #505e73;
 
   /* Semantische kleuren (verwijzen naar basispalet) */
   --bg-base: var(--white);
@@ -157,9 +158,9 @@ html[data-theme="warm-minimalism"] {
   --shadow-elevated: 0 22px 48px -20px rgba(37, 37, 37, 0.14);
   --shadow-floating: 0 14px 32px -10px rgba(37, 37, 37, 0.18);
 
-  /* Logo & uitgelichte knop */
+  /* Logo & uitgelichte knop (grafisch contrast >= 3.5:1 op cream) */
   --logo-primary: var(--charcoal);
-  --logo-accent: var(--taupe);
+  --logo-accent: #7a6d5d;
   --logo-wordmark-start: var(--charcoal);
   --logo-wordmark-end: var(--charcoal);
   --logo-on-dark-primary: var(--cream);
@@ -353,6 +354,7 @@ html[data-theme="warm-minimalism"] {
   will-change: transform;
 }
 
+.animate-marquee[data-paused="true"],
 .marquee-wrapper:hover .animate-marquee,
 .marquee-wrapper:focus-within .animate-marquee {
   animation-play-state: paused;

@@ -13,6 +13,7 @@ import {
   resolveNavigationTargetId,
   resolveHeroPreview,
   shouldHandleInPageAnchor,
+  shouldPushHistoryState,
   getRevealMotionConfig,
   getPanelMotionConfig,
   MOTION_DURATION,
@@ -373,9 +374,9 @@ test('ZG-10 HeroShowcase delivers sharp, theme-matched, responsive website previ
   );
   assert.equal(showcaseSource.includes('border-dashed'), false);
   assert.ok(showcaseSource.includes('aspect-[16/9]'));
-  assert.ok(showcaseSource.includes('aspect-[16/7]'));
+  assert.ok(showcaseSource.includes('aspect-[16/6]'));
   assert.ok(showcaseSource.includes('sm:pr-44'));
-  assert.ok(showcaseSource.includes('lg:pr-48'));
+  assert.ok(showcaseSource.includes('xl:pr-48'));
   assert.ok(showcaseSource.includes('var(--bg-card)'));
   assert.ok(showcaseSource.includes('var(--bg-dark)'));
 });
@@ -454,3 +455,66 @@ test('ZG-12 page composition enforces unified container alignment, eyebrows, and
   const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
   assert.ok(contactSrc.includes('lg:border-l'));
 });
+
+test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
+  // 1. Browser history state push vs replace logic
+  assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
+  assert.equal(shouldPushHistoryState('#werkwijze', '#aanbod'), true);
+  assert.equal(shouldPushHistoryState('#aanbod', '#aanbod'), false);
+  assert.equal(shouldPushHistoryState('#aanbod', ''), false);
+
+  const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSrc.includes('popstate'));
+  assert.ok(appSrc.includes('syncScrollToHash'));
+
+  // 2. Keyboard-accessible marquee pause/resume control
+  const marqueeSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Marquee.tsx'), 'utf8');
+  assert.ok(marqueeSrc.includes('marquee-toggle-btn'));
+  assert.ok(marqueeSrc.includes('ariaPressed'));
+  assert.ok(marqueeSrc.includes('Pauzeer'));
+  assert.ok(marqueeSrc.includes('Hervat'));
+
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  assert.ok(css.includes('.animate-marquee[data-paused="true"]'));
+
+  // 3. WCAG 2.1 contrast helper over actual token colors in both themes
+  const channelLum = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const hexLum = (hex: string) => {
+    const h = hex.replace('#', '');
+    return (
+      0.2126 * channelLum(parseInt(h.slice(0, 2), 16)) +
+      0.7152 * channelLum(parseInt(h.slice(2, 4), 16)) +
+      0.0722 * channelLum(parseInt(h.slice(4, 6), 16))
+    );
+  };
+  const contrastRatio = (fg: string, bg: string) => {
+    const l1 = hexLum(fg);
+    const l2 = hexLum(bg);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+
+  assert.ok(css.includes('--slate: #505e73;'));
+  assert.ok(css.includes('--logo-accent: #7a6d5d;'));
+
+  const aaTextPairs: Array<[string, string, string]> = [
+    ['modern-blue ink / bg-base', '#0b0d12', '#ffffff'],
+    ['modern-blue ink-muted / bg-base', '#505e73', '#ffffff'],
+    ['modern-blue ink-muted / bg-surface', '#505e73', '#f1f5f9'],
+    ['modern-blue accent / bg-surface', '#2563eb', '#f1f5f9'],
+    ['modern-blue accent-contrast / accent', '#ffffff', '#2563eb'],
+    ['modern-blue ink-on-dark-muted / bg-dark', '#cbd5e1', '#0b0d12'],
+    ['warm ink / bg-base', '#252525', '#f3f0e9'],
+    ['warm ink-muted / bg-base', '#55514b', '#f3f0e9'],
+    ['warm ink-muted / bg-surface', '#55514b', '#ddd7cc'],
+    ['warm accent-contrast / accent', '#f3f0e9', '#252525'],
+    ['warm ink-on-dark-muted / bg-dark', '#ddd7cc', '#252525'],
+  ];
+  for (const [label, fg, bg] of aaTextPairs) {
+    assert.ok(contrastRatio(fg, bg) >= 4.5, `${label} contrast must be >= 4.5:1`);
+  }
+  assert.ok(contrastRatio('#7a6d5d', '#f3f0e9') >= 3.0, 'warm logo accent graphic >= 3.0:1');
+});
+

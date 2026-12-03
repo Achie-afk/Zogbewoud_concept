@@ -12,7 +12,6 @@ export const Hero: React.FC = () => {
     siteContent.hero.previews[0]?.id ?? 'kapsalon'
   );
 
-  const headlineWords = siteContent.hero.title.split(' ');
   const activePreview = resolveHeroPreview(siteContent.hero.previews, selectedPreviewId);
 
   if (!activePreview) {
@@ -23,10 +22,10 @@ export const Hero: React.FC = () => {
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden pt-24 pb-12 sm:pt-32 sm:pb-16 lg:pt-32 lg:pb-20"
+      className="relative overflow-hidden pt-20 pb-10 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20"
       style={{ backgroundColor: 'var(--bg-base)' }}
     >
-      {/* Zachte bewegende aurora / mesh achtergrond */}
+      {/* Zachte subtiele achtergrondgloed */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -59,48 +58,33 @@ export const Hero: React.FC = () => {
               </Label>
             </motion.div>
 
-            <h1
+            <motion.h1
               id="hero-heading"
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.34, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
               className="max-w-xl"
               style={{ color: 'var(--ink)' }}
             >
-              {headlineWords.map((word, index) => (
-                <span
-                  key={`${word}-${index}`}
-                  className="inline-block overflow-hidden align-bottom mr-[0.25em]"
-                >
-                  <motion.span
-                    className="inline-block"
-                    initial={prefersReduced ? false : { y: '35%', opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{
-                      duration: 0.35,
-                      delay: 0.03 + index * 0.03,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              ))}
-            </h1>
+              {siteContent.hero.title}
+            </motion.h1>
 
             <motion.p
-              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="zg-lead mt-5"
+              transition={{ duration: 0.34, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              className="zg-lead mt-4 sm:mt-5"
             >
               {siteContent.hero.subtitle}
             </motion.p>
 
             <motion.div
-              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7"
+              transition={{ duration: 0.34, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-6 sm:mt-7"
             >
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
                 <Button
                   href={siteContent.hero.primaryCta.href}
                   onClick={(e) =>
@@ -111,6 +95,7 @@ export const Hero: React.FC = () => {
                   variant="primary"
                   size="lg"
                   magnetic
+                  className="w-full sm:w-auto"
                 >
                   <span>{siteContent.hero.primaryCta.label}</span>
                   <ArrowRight
@@ -129,6 +114,7 @@ export const Hero: React.FC = () => {
                   variant="secondary"
                   size="lg"
                   magnetic
+                  className="w-full sm:w-auto"
                 >
                   <span>{siteContent.hero.secondaryCta.label}</span>
                 </Button>

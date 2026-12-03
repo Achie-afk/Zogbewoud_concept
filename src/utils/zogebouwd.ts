@@ -155,6 +155,16 @@ export function resolveHeroPreview<T extends { id: string }>(
 export interface AnchorNavigationOptions {
   prefersReduced?: boolean;
   fallbackFocusId?: string;
+  pushHistory?: boolean;
+}
+
+/**
+ * Bepaalt of een interne ankerklik een nieuwe browsergeschiedenis-stap moet toevoegen
+ * zodat de knoppen Vorige en Volgende tussen bezochte secties blijven werken.
+ */
+export function shouldPushHistoryState(currentHash: string, targetHref: string): boolean {
+  if (!resolveNavigationTargetId(targetHref)) return false;
+  return currentHash !== targetHref;
 }
 
 /**
@@ -173,7 +183,15 @@ export function navigateToAnchor(
   if (!targetId) return false;
 
   const behavior: ScrollBehavior = options.prefersReduced ? 'auto' : 'smooth';
-  window.history.replaceState(null, '', href);
+  const shouldPush =
+    options.pushHistory !== false &&
+    shouldPushHistoryState(window.location.hash, href);
+
+  if (shouldPush) {
+    window.history.pushState({ anchor: targetId }, '', href);
+  } else if (window.location.hash !== href) {
+    window.history.replaceState({ anchor: targetId }, '', href);
+  }
 
   if (targetId === 'top') {
     window.scrollTo({ top: 0, behavior });
@@ -196,6 +214,20 @@ export function navigateToAnchor(
   }
   focusTarget.focus({ preventScroll: true });
   return true;
+}
+
+/**
+ * Synchroniseert scrollpositie en toetsenbordfocus bij browser Vorige/Volgende (popstate).
+ */
+export function syncScrollToHash(
+  hash: string,
+  options: Pick<AnchorNavigationOptions, 'prefersReduced'> = {}
+): boolean {
+  const targetHref = hash && hash.startsWith('#') && hash.length > 1 ? hash : '#top';
+  return navigateToAnchor(targetHref, {
+    prefersReduced: options.prefersReduced,
+    pushHistory: false,
+  });
 }
 
 export interface AnchorClickEventLike {

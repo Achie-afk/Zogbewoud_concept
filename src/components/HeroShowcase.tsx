@@ -67,7 +67,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 active={isActive}
                 ariaPressed={isActive}
                 onClick={() => onSelectPreview(item.id)}
-                className="min-h-[44px] sm:min-h-[38px] !px-3.5"
+                className="min-h-[44px] sm:min-h-[38px] !px-3 sm:!px-3.5"
               >
                 {item.tabLabel}
               </Button>
@@ -81,7 +81,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
       </div>
 
       {/* Gecombineerde desktop- en mobielweergave */}
-      <div className="relative sm:pb-9 sm:pr-5">
+      <div className="relative sm:pb-12 sm:pr-4">
         {/* Desktop browsermockup */}
         <div
           className="border overflow-hidden"
@@ -204,8 +204,8 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
               )}
             </div>
 
-            {/* Tekstblok en actie van het voorbeeld; op sm+ ruimte gereserveerd voor telefoonmockup */}
-            <div className="sm:pr-44 lg:pr-48 space-y-2.5 pb-0.5 sm:pb-0">
+            {/* Tekstblok en actie van het voorbeeld; op sm+ is onderhoek gereserveerd voor telefoonmockup */}
+            <div className="sm:min-h-[178px] sm:pr-44 xl:pr-48 space-y-2.5 pb-0.5 sm:pb-0">
               <p
                 className="text-sm sm:text-base font-semibold leading-snug"
                 style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}
@@ -266,7 +266,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
         {/* Gesynchroniseerde mobiele weergave (onder op kleine schermen, rechtsonder zwevend op tablet/desktop) */}
         <div
           aria-hidden="true"
-          className="animate-float-gentle relative z-10 mt-4 mx-auto w-[240px] sm:mt-0 sm:mx-0 sm:absolute sm:bottom-0 sm:right-0 sm:w-48 lg:w-52 border p-2.5"
+          className="animate-float-gentle relative z-10 mt-4 mx-auto w-[236px] sm:mt-0 sm:mx-0 sm:absolute sm:bottom-0 sm:right-0 sm:w-44 xl:w-48 border p-2"
           style={{
             borderRadius: 'var(--radius-device)',
             backgroundColor: 'var(--bg-dark)',
@@ -275,11 +275,11 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
           }}
         >
           <div
-            className="mx-auto mb-2 h-1 w-10 rounded-full opacity-35"
+            className="mx-auto mb-1.5 h-1 w-9 rounded-full opacity-35"
             style={{ backgroundColor: 'var(--ink-on-dark)' }}
           />
           <div
-            className="p-3 overflow-hidden"
+            className="p-2.5 overflow-hidden"
             style={{
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'var(--bg-card)',
@@ -309,7 +309,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
 
             {/* Miniatuurfoto in mobiele weergave voor directe herkenning */}
             <div
-              className="mt-2 aspect-[16/7] w-full overflow-hidden border"
+              className="mt-2 aspect-[16/6] w-full overflow-hidden border"
               style={{
                 borderRadius: 'var(--radius-xs)',
                 borderColor: 'var(--border-hairline)',

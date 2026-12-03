@@ -61,6 +61,12 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   if (magnetic) {
+    const responsiveWrapper = fullWidth
+      ? 'block w-full'
+      : className.includes('w-full sm:w-auto')
+        ? 'block w-full sm:inline-block sm:w-auto'
+        : 'inline-block';
+
     return (
       <MagneticButton
         id={id}
@@ -77,7 +83,7 @@ export const Button: React.FC<ButtonProps> = ({
         type={type}
         className={presentation.className}
         style={mergedStyle}
-        wrapperClassName={fullWidth ? 'block w-full' : 'inline-block'}
+        wrapperClassName={responsiveWrapper}
       >
         {children}
       </MagneticButton>
