@@ -371,8 +371,8 @@ test('ZG-09 scroll tracking, bottom activation, scroll progress, and anchor inte
 
 test('ZG-10 HeroShowcase delivers sharp, theme-matched, responsive website previews', () => {
   for (const preview of siteContent.hero.previews) {
-    assert.equal(preview.navLinks.length, 3);
-    assert.ok(preview.subline.length > 10);
+    assert.equal(preview.pages.length, 3);
+    assert.ok(preview.pages[0].subline.length > 10);
     assert.ok(preview.secondaryLinkLabel.length > 0);
   }
 
@@ -387,6 +387,32 @@ test('ZG-10 HeroShowcase delivers sharp, theme-matched, responsive website previ
   assert.ok(showcaseSource.includes('xl:pr-48'));
   assert.ok(showcaseSource.includes('var(--bg-card)'));
   assert.ok(showcaseSource.includes('var(--bg-dark)'));
+});
+
+test('ZG-20 hero demos provide usable responsive navigation and simulated actions without sending data', () => {
+  const { hero } = siteContent;
+  assert.ok(hero.showcaseCaption.toLowerCase().includes('interactieve demo'));
+  assert.ok(hero.showcaseCaption.toLowerCase().includes('niet verstuurd'));
+
+  for (const preview of hero.previews) {
+    assert.equal(preview.badge, 'Voorbeeld');
+    for (const page of preview.pages) {
+      assert.ok(page.label.length > 0);
+      assert.ok(page.headline.length > 0);
+      assert.ok(page.subline.length > 0);
+    }
+  }
+
+  const showcaseSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'),
+    'utf8'
+  );
+  assert.ok(showcaseSource.includes('handlePageKeyDown'));
+  assert.ok(showcaseSource.includes('ariaCurrent='));
+  assert.ok(showcaseSource.includes('aria-live="polite"'));
+  assert.ok(showcaseSource.includes('role="status"'));
+  assert.ok(showcaseSource.includes('er wordt niets verstuurd of opgeslagen'));
+  assert.ok(showcaseSource.includes('min-h-10'));
 });
 
 test('ZG-11 subtle animations support content, clamp motion, and respect reduced-motion', () => {
