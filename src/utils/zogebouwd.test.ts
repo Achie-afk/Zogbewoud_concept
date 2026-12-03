@@ -733,6 +733,17 @@ test('ZG-29 mobile controls meet touch target size and the navigation drawer can
   assert.match(headerSrc, /id="mobile-nav-drawer"[\s\S]*?overflow-y-auto overscroll-contain/);
 });
 
+test('ZG-30 tablet widths keep the compact navigation until the desktop header breakpoint', () => {
+  const headerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf8'
+  );
+  assert.ok(headerSrc.includes("window.matchMedia('(min-width: 1024px)')"));
+  assert.ok(headerSrc.includes('hidden lg:flex'));
+  assert.ok(headerSrc.includes('lg:hidden !px-0 h-11 w-11'));
+  assert.ok(headerSrc.includes('fixed inset-0 z-50 lg:hidden'));
+});
+
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);

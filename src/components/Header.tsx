@@ -40,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
   }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
+    const mq = window.matchMedia('(min-width: 1024px)');
     const onChange = (e: MediaQueryListEvent) => {
       if (e.matches) {
         document.body.style.overflow = '';
@@ -151,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
           {/* Zone 2: 4 single-line nav links */}
           <nav
             aria-label="Hoofdnavigatie"
-            className="hidden md:flex items-center gap-5 lg:gap-7"
+            className="hidden lg:flex items-center gap-5 lg:gap-7"
           >
             {siteContent.navigation.map((item) => {
               const isActive = activeSection === item.id;
@@ -211,7 +211,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
               ariaLabel="Open navigatiemenu"
               ariaExpanded={mobileOpen}
               ariaControls="mobile-nav-drawer"
-              className="md:hidden !px-0 h-11 w-11"
+              className="lg:hidden !px-0 h-11 w-11"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -233,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
       {/* Mobile navigation drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden">
+          <div className="fixed inset-0 z-50 lg:hidden">
             <motion.div
               aria-hidden="true"
               initial={prefersReduced ? false : { opacity: 0 }}
