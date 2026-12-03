@@ -122,7 +122,7 @@ export const siteContent = {
     { id: 'vragen', label: 'Vragen', href: '#vragen' },
   ] satisfies NavItem[],
   headerCta: {
-    label: 'Kennismaken',
+    label: 'Bekijk contactmogelijkheden',
     href: '#contact',
   },
   hero: {
@@ -131,7 +131,7 @@ export const siteContent = {
     subtitle:
       'Persoonlijk gebouwd door Ahmad en Abdulkarim. Voor kappers, horeca, garages, bouwbedrijven en winkels die zonder gedoe een snelle, overzichtelijke site nodig hebben.',
     primaryCta: {
-      label: 'Plan een kennismaking',
+      label: 'Bekijk contactmogelijkheden',
       href: '#contact',
     },
     secondaryCta: {
@@ -685,7 +685,7 @@ export const siteContent = {
       emptyDescription:
         'Kies links bij alle vier de vragen het antwoord dat het beste bij jouw bedrijf past.',
       resultBadge: 'Vrijblijvend advies',
-      ctaLabel: 'Neem contact op over dit advies',
+      ctaLabel: 'Bespreek mijn advies',
       resetLabel: 'Antwoorden wissen',
       questions: [
         {
