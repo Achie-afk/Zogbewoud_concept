@@ -690,6 +690,33 @@ test('ZG-27 contact form marks only necessary fields required and keeps validati
   assert.ok(errors.replyTo);
 });
 
+test('ZG-28 contact is described as no-obligation, mobile-reachable, and clear about next steps', () => {
+  const { contact, headerCta } = siteContent;
+  assert.ok(contact.subtitle.toLowerCase().includes('gratis'));
+  assert.ok(contact.subtitle.toLowerCase().includes('zonder verplichting'));
+  assert.ok(contact.expectations.some((item) => item.includes('videobellen')));
+  assert.ok(contact.expectations.some((item) => item.includes('eerlijk advies')));
+  assert.ok(contact.expectations.some((item) => item.includes('richtprijs')));
+  assert.equal(headerCta.href, '#contact');
+
+  const headerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf8'
+  );
+  assert.ok(headerSrc.includes('id="mobile-menu-trigger"'));
+  assert.ok(headerSrc.includes('id="mobile-nav-drawer"'));
+  assert.ok(headerSrc.includes('href={siteContent.headerCta.href}'));
+  assert.ok(headerSrc.includes('handleDrawerNavClick(e, siteContent.headerCta.href)'));
+
+  const contactSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ContactSection.tsx'),
+    'utf8'
+  );
+  assert.ok(contactSrc.includes('href={emailHref}'));
+  assert.ok(contactSrc.includes('id="contact-form"'));
+  assert.equal(contactSrc.includes('responseTimePlaceholder'), false);
+});
+
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
