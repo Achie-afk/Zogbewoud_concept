@@ -226,7 +226,7 @@ test('header navigation links, contact CTA, and anchor scroll offset are properl
     assert.ok(item.label.length > 0);
   }
   assert.equal(siteContent.headerCta.href, '#contact');
-  assert.ok(siteContent.headerCta.label.length > 0);
+  assert.equal(siteContent.headerCta.label, 'Bekijk contactmogelijkheden');
 
   const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
   assert.ok(css.includes('scroll-margin-top: var(--scroll-margin-header)'));
@@ -294,6 +294,7 @@ test('ZG-08 Hero section clearly communicates offer, audience, CTAs, and interac
   assert.ok(titleLower.includes('ondernemers'));
   assert.ok(siteContent.hero.label.toLowerCase().includes('zeeland'));
   assert.equal(siteContent.hero.primaryCta.href, '#contact');
+  assert.equal(siteContent.hero.primaryCta.label, 'Bekijk contactmogelijkheden');
   assert.equal(siteContent.hero.secondaryCta.href, '#aanbod');
   assert.equal(siteContent.hero.highlights.length, 3);
   assert.ok(siteContent.hero.previews.length >= 3);
@@ -605,6 +606,35 @@ test('ZG-24 FAQ answers stay concise and disclose their panels accessibly', () =
   assert.equal(getArrowNavigationIndex('ArrowUp', 0, items.length, 'vertical'), items.length - 1);
   assert.equal(getArrowNavigationIndex('Home', items.length - 1, items.length, 'vertical'), 0);
   assert.equal(getArrowNavigationIndex('End', 0, items.length, 'vertical'), items.length - 1);
+});
+
+test('ZG-25 CTA labels describe their destinations and preserve contact context', () => {
+  assert.equal(siteContent.headerCta.href, '#contact');
+  assert.equal(siteContent.headerCta.label, 'Bekijk contactmogelijkheden');
+  assert.equal(siteContent.hero.primaryCta.href, '#contact');
+  assert.equal(siteContent.hero.primaryCta.label, 'Bekijk contactmogelijkheden');
+  assert.equal(siteContent.hero.secondaryCta.href, '#aanbod');
+  assert.match(siteContent.hero.secondaryCta.label.toLowerCase(), /prijzen/);
+  assert.equal(siteContent.pricing.advisor.ctaLabel, 'Bespreek mijn advies');
+
+  const pricingSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PricingSection.tsx'),
+    'utf8'
+  );
+  assert.ok(pricingSrc.includes('<span>Bespreek dit pakket</span>'));
+  assert.ok(pricingSrc.includes('onSelectPackage?.('));
+  assert.ok(pricingSrc.includes('href="#contact"'));
+
+  const advisorSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PackageAdvisor.tsx'),
+    'utf8'
+  );
+  assert.ok(advisorSrc.includes('{advisor.ctaLabel}'));
+  assert.ok(advisorSrc.includes('onContactWithAdvice(recommendation)'));
+
+  const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSrc.includes('setAttachedAdvice(recommendation)'));
+  assert.ok(appSrc.includes("navigateToAnchor('#contact'"));
 });
 
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {

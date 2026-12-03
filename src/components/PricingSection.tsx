@@ -293,7 +293,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                             fullWidth
                             magnetic
                           >
-                            <span>Plan een kennismaking</span>
+                            <span>Bespreek dit pakket</span>
                             <ArrowRight
                               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                               aria-hidden="true"
@@ -313,7 +313,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                             variant="link"
                             size="sm"
                           >
-                            <span>Vrijblijvend bespreken</span>
+                            <span>Bespreek dit pakket</span>
                             <ArrowRight
                               className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
                               aria-hidden="true"
