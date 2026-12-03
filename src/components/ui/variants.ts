@@ -39,7 +39,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
   if (variant === 'link') {
     const linkSize =
       size === 'xs'
-        ? 'min-h-[40px] sm:min-h-[36px] text-xs'
+        ? 'min-h-[44px] sm:min-h-[36px] text-xs'
         : size === 'sm'
           ? 'min-h-[44px] sm:min-h-[40px] text-xs'
           : size === 'lg'
@@ -62,7 +62,7 @@ export function getButtonPresentation(options: ButtonConfigOptions = {}): {
   }
 
   const sizeClassMap: Record<ButtonSize, string> = {
-    xs: 'min-h-[38px] sm:min-h-[32px] px-2.5 py-1.5 text-xs',
+    xs: 'min-h-[44px] sm:min-h-[32px] px-2.5 py-1.5 text-xs',
     sm: 'min-h-[44px] sm:min-h-[40px] px-4 py-2 text-xs sm:text-sm',
     md: 'min-h-[44px] sm:min-h-[48px] px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base',
     lg: 'min-h-[48px] sm:min-h-[52px] px-6 py-3 sm:px-7 sm:py-3.5 text-sm sm:text-base',
