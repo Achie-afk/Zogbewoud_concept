@@ -96,6 +96,12 @@ export interface ValueBlock {
   description: string;
 }
 
+export interface TeamMember {
+  name: string;
+  role: string;
+  description: string;
+}
+
 export interface FaqItem {
   id: string;
   question: string;
@@ -776,8 +782,24 @@ export const siteContent = {
   why: {
     id: 'waarom',
     eyebrow: 'Over ZoGebouwd',
-    title: 'Waarom ZoGebouwd',
-    subtitle: 'Geen groot bureau met tussenpersonen, maar rechtstreeks contact met de bouwers.',
+    title: 'De mensen achter ZoGebouwd',
+    subtitle:
+      'Ahmad en Abdulkarim zijn de medeoprichters en developers van ZoGebouwd. Je hebt rechtstreeks contact met de mensen die je website ontwerpen, bouwen en testen.',
+    teamMembers: [
+      {
+        name: 'Ahmad',
+        role: 'Medeoprichter en developer',
+        description:
+          'Werkt samen met Abdulkarim aan websites die aansluiten op de wensen en zaak van de ondernemer.',
+      },
+      {
+        name: 'Abdulkarim',
+        role: 'Medeoprichter en developer',
+        description:
+          'Werkt samen met Ahmad aan websites die aansluiten op de wensen en zaak van de ondernemer.',
+      },
+    ] satisfies TeamMember[],
+    approachTitle: 'Zo werken wij samen',
     items: [
       {
         id: 'contact',

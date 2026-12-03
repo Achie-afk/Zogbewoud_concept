@@ -515,6 +515,27 @@ test('ZG-21 process explains all collaboration stages, customer actions, and fee
   assert.ok(processSrc.includes('min-w-0 flex-1'));
 });
 
+test('ZG-22 about section introduces both founders with supported roles and their shared approach', () => {
+  const { why } = siteContent;
+  assert.equal(why.teamMembers.length, 2);
+  assert.deepEqual(
+    why.teamMembers.map((member) => member.name),
+    ['Ahmad', 'Abdulkarim']
+  );
+  assert.ok(why.teamMembers.every((member) => member.role === 'Medeoprichter en developer'));
+  assert.ok(why.teamMembers.every((member) => member.description.toLowerCase().includes('werkt samen')));
+  assert.equal(why.approachTitle, 'Zo werken wij samen');
+
+  const aboutSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/WhySection.tsx'),
+    'utf8'
+  );
+  assert.ok(aboutSrc.includes('teamMembers.map'));
+  assert.ok(aboutSrc.includes('Medeoprichters van ZoGebouwd'));
+  assert.ok(aboutSrc.includes('approachTitle'));
+  assert.ok(aboutSrc.includes('md:grid-cols-2'));
+});
+
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
