@@ -17,6 +17,7 @@
   --text-label: 0.875rem;
   --text-caption: 0.8125rem;
   --measure-prose: 62ch;
+  --control-border: #767676;
 
   /* Lay-out & Containers */
   --container-max: 72rem;
@@ -460,7 +461,7 @@ html[data-theme="warm-minimalism"] {
 
 .zg-input {
   width: 100%;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-md);
   background-color: var(--bg-base);
   color: var(--ink);
@@ -468,6 +469,11 @@ html[data-theme="warm-minimalism"] {
   font-size: 0.9375rem;
   line-height: 1.5;
   transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.zg-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
 }
 
 .zg-input:hover {
