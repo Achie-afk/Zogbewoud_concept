@@ -860,8 +860,8 @@ export const siteContent = {
       {
         id: 'eigendom',
         question: 'Wie is eigenaar van de website?',
-        // TODO: Vul de definitieve afspraak over eigenaarschap, domeinnaam en broncode-overdracht in
-        answer: '[invullen: afspraak over eigenaarschap en overdracht]',
+        answer:
+          'De afspraken over domeinnaam, bestanden en broncode zijn nog niet op de website vastgelegd. Vraag hiernaar voordat je akkoord gaat met een opdracht.',
       },
       {
         id: 'buiten-zeeland',
@@ -875,10 +875,8 @@ export const siteContent = {
     id: 'contact',
     eyebrow: 'Kennismaken',
     title: 'Zullen we een keer bij je langskomen?',
-    // TODO: Vul het werkelijke aantal werkdagen reactietijd in
-    subtitlePrefix: 'Het eerste gesprek is gratis en zonder verplichting. We reageren binnen ',
-    responseTimePlaceholder: '[invullen]',
-    subtitleSuffix: ' werkdagen.',
+    subtitle:
+      'Het eerste gesprek is gratis en zonder verplichting. Je ontvangt vooraf een heldere richtprijs.',
     expectationsTitle: 'Wat je van het gesprek mag verwachten',
     expectations: [
       'We komen bij je langs in Zeeland, of spreken elkaar via videobellen.',

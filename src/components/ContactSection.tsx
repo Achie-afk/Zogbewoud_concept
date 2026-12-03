@@ -51,7 +51,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'fallback'>('idle');
   const [messageCopyStatus, setMessageCopyStatus] = useState<'idle' | 'copied' | 'fallback'>('idle');
-  const [whatsappPlaceholderOpen, setWhatsappPlaceholderOpen] = useState(false);
   const emailTextRef = React.useRef<HTMLSpanElement>(null);
   const messagePreviewRef = React.useRef<HTMLPreElement>(null);
 
@@ -304,14 +303,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                     {contact.title}
                   </h2>
 
-                  {/* TODO: Vul de echte reactietijd in werkdagen in */}
-                  <p className="zg-lead mt-4">
-                    {contact.subtitlePrefix}
-                    <span className="font-medium" style={{ color: 'var(--ink)' }}>
-                      {contact.responseTimePlaceholder}
-                    </span>
-                    {contact.subtitleSuffix}
-                  </p>
+                  <p className="zg-lead mt-4">{contact.subtitle}</p>
 
                   <div className="mt-6 flex flex-wrap items-center gap-3.5">
                     <Button
@@ -324,7 +316,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       <span>{contact.email.label}</span>
                     </Button>
 
-                    {hasRealWhatsApp ? (
+                    {hasRealWhatsApp && (
                       <Button
                         href={whatsappHref}
                         target="_blank"
@@ -340,36 +332,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                           aria-hidden="true"
                         />
                       </Button>
-                    ) : (
-                      <Button
-                        id="whatsapp-placeholder-btn"
-                        variant="secondary"
-                        size="md"
-                        ariaExpanded={whatsappPlaceholderOpen}
-                        onClick={() => setWhatsappPlaceholderOpen((prev) => !prev)}
-                      >
-                        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>WhatsApp {contact.whatsapp.displayPlaceholder}</span>
-                      </Button>
                     )}
                   </div>
-
-                  {!hasRealWhatsApp && whatsappPlaceholderOpen && (
-                    <p
-                      role="status"
-                      aria-live="polite"
-                      className="mt-3 zg-caption border p-3"
-                      style={{
-                        borderRadius: 'var(--radius-sm)',
-                        backgroundColor: 'var(--bg-surface)',
-                        borderColor: 'var(--border-hairline)',
-                        color: 'var(--ink-secondary)',
-                      }}
-                    >
-                      Het zakelijke WhatsApp-nummer moet nog ingevuld worden. Gebruik tot die tijd
-                      e-mail ({contact.email.address}) of het formulier hiernaast.
-                    </p>
-                  )}
 
                   <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <Label
@@ -413,15 +377,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       </span>
                     </Button>
 
-                    <span aria-hidden="true" className="text-sm" style={{ color: 'var(--ink-muted)' }}>
-                      ·
-                    </span>
-
-                    {/* TODO: Vervang de WhatsApp-plaatshouder door het echte 06-nummer */}
-                    <Label variant="muted">
-                      WhatsApp: {contact.whatsapp.displayPlaceholder}
-                    </Label>
-
                     <span className="sr-only" aria-live="polite">
                       {copied
                         ? `${contact.email.address} gekopieerd naar het klembord.`
@@ -453,6 +408,22 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                    <a
+                      href="#werkwijze"
+                      className="font-medium underline underline-offset-4"
+                      style={{ color: 'var(--ink)' }}
+                    >
+                      Bekijk onze werkwijze
+                    </a>
+                    <a
+                      href="#aanbod"
+                      className="font-medium underline underline-offset-4"
+                      style={{ color: 'var(--ink)' }}
+                    >
+                      Bekijk prijzen en voorbehouden
+                    </a>
+                  </div>
                 </div>
               </div>
 
