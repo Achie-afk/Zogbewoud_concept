@@ -74,7 +74,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
         <div
           role="group"
           aria-label={showcaseLabel}
-          className="inline-flex items-center gap-1 border p-1"
+          className="inline-flex max-w-full flex-wrap items-center gap-1 border p-1"
           style={{
             borderRadius: 'var(--radius-md)',
             backgroundColor: 'var(--bg-surface)',
@@ -212,6 +212,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                   src={imageSrc}
                   alt={activePreview.imageAlt}
                   referrerPolicy="no-referrer"
+                  decoding="async"
                   onError={markImageFailed}
                   className="h-full w-full object-cover"
                 />
@@ -350,6 +351,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                   src={imageSrc}
                   alt=""
                   referrerPolicy="no-referrer"
+                  decoding="async"
                   onError={markImageFailed}
                   className="h-full w-full object-cover"
                 />

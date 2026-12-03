@@ -19,7 +19,7 @@ export const Reveal: React.FC<RevealProps> = ({
   const motionConfig = getRevealMotionConfig(Boolean(prefersReduced), delay, y);
 
   if (!motionConfig.enabled) {
-    return <div className={className}>{children}</div>;
+    return <div className={`min-w-0 ${className}`}>{children}</div>;
   }
 
   return (
@@ -28,7 +28,7 @@ export const Reveal: React.FC<RevealProps> = ({
       whileInView={motionConfig.whileInView}
       viewport={motionConfig.viewport}
       transition={motionConfig.transition}
-      className={className}
+      className={`min-w-0 ${className}`}
     >
       {children}
     </motion.div>
@@ -193,7 +193,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden transition-transform duration-200 ease-out ${className}`}
+      className={`relative min-w-0 overflow-hidden transition-transform duration-200 ease-out ${className}`}
       style={{
         ...style,
         transform: prefersReduced ? undefined : transformStyle,
@@ -209,7 +209,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
           }}
         />
       )}
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full min-w-0">{children}</div>
     </div>
   );
 };

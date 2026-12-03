@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
+  BedDouble,
   Bike,
   Calendar,
   Clock,
@@ -10,6 +11,7 @@ import {
   Flower2,
   Info,
   MapPin,
+  Paintbrush,
   ShoppingBag,
   Store,
 } from 'lucide-react';
@@ -21,12 +23,16 @@ import coffeeDemoImg from '../assets/images/demo_coffee_bar_1796288492421.jpg';
 import floralDemoImg from '../assets/images/demo_flower_shop_1796288493589.jpg';
 import bakeryDemoImg from '../assets/images/hero_bakery_preview_1796244703007.jpg';
 import workshopDemoImg from '../assets/images/hero_workshop_preview_1796244704024.jpg';
+import craftDemoImg from '../assets/images/demo_painter_craft_1796288872175.jpg';
+import stayDemoImg from '../assets/images/demo_coastal_guesthouse_1796288871506.jpg';
 
 const PROJECT_IMAGES: Record<DemoProject['accentHue'], string> = {
   coffee: coffeeDemoImg,
   floral: floralDemoImg,
   bakery: bakeryDemoImg,
   bike: workshopDemoImg,
+  craft: craftDemoImg,
+  stay: stayDemoImg,
 };
 
 const ACCENT_TOKENS: Record<
@@ -53,6 +59,16 @@ const ACCENT_TOKENS: Record<
     bar: 'var(--demo-bike-bar)',
     ink: 'var(--demo-bike-ink)',
   },
+  craft: {
+    surface: 'var(--demo-craft-surface)',
+    bar: 'var(--demo-craft-bar)',
+    ink: 'var(--demo-craft-ink)',
+  },
+  stay: {
+    surface: 'var(--demo-stay-surface)',
+    bar: 'var(--demo-stay-bar)',
+    ink: 'var(--demo-stay-ink)',
+  },
 };
 
 const ProjectIcon: React.FC<{ hue: DemoProject['accentHue']; color: string }> = ({
@@ -73,6 +89,10 @@ const ProjectIcon: React.FC<{ hue: DemoProject['accentHue']; color: string }> = 
       return <Croissant {...props} />;
     case 'bike':
       return <Bike {...props} />;
+    case 'craft':
+      return <Paintbrush {...props} />;
+    case 'stay':
+      return <BedDouble {...props} />;
   }
 };
 
@@ -187,10 +207,10 @@ export const ExamplesSection: React.FC = () => {
                   interactive
                   variant="default"
                   padding="md"
-                  className="h-full"
+                  className="h-full min-w-0"
                 >
-                  <article className="flex h-full flex-col justify-between gap-5">
-                    <div>
+                  <article className="flex h-full min-w-0 flex-col justify-between gap-5">
+                    <div className="min-w-0">
                       {/* Rustige onomlijnde status- en type-aanduiding */}
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="inline-flex flex-wrap items-center gap-2">
@@ -222,7 +242,7 @@ export const ExamplesSection: React.FC = () => {
 
                       {/* Miniatuur-website om stijl en mogelijkheden te beoordelen */}
                       <div
-                        className="mt-4 overflow-hidden border"
+                        className="mt-4 min-w-0 overflow-hidden border"
                         style={{
                           borderRadius: 'var(--radius-md)',
                           borderColor: 'var(--border-hairline)',
@@ -231,13 +251,13 @@ export const ExamplesSection: React.FC = () => {
                       >
                         {/* Mini browserbalk met duidelijke concept-aanduiding */}
                         <div
-                          className="flex items-center justify-between gap-2 border-b px-3.5 py-2"
+                          className="flex min-w-0 items-center justify-between gap-2 border-b px-3.5 py-2"
                           style={{
                             borderColor: 'var(--border-hairline)',
                             backgroundColor: 'var(--bg-card)',
                           }}
                         >
-                          <div className="flex items-center gap-1" aria-hidden="true">
+                          <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
                             <span
                               className="h-2 w-2 rounded-full opacity-30"
                               style={{ backgroundColor: 'var(--ink)' }}
@@ -252,7 +272,7 @@ export const ExamplesSection: React.FC = () => {
                             />
                           </div>
                           <span
-                            className="text-xs font-medium truncate"
+                            className="min-w-0 flex-1 text-center text-xs font-medium truncate"
                             style={{ color: 'var(--ink-muted)' }}
                           >
                             Concept: {project.domain}
@@ -260,10 +280,10 @@ export const ExamplesSection: React.FC = () => {
                           <ProjectIcon hue={project.accentHue} color={palette.bar} />
                         </div>
 
-                        {/* Miniatuur pagina-opbouw */}
+                        {/* Miniatuur pagina-opbouw: op mobiel foto eerst op volle breedte voor maximale scherpte */}
                         <div className="p-4 sm:p-5">
-                          <div className="grid grid-cols-12 gap-3.5 items-stretch">
-                            <div className="col-span-7 flex flex-col justify-between">
+                          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12 sm:items-stretch">
+                            <div className="order-2 min-w-0 sm:order-1 sm:col-span-7 flex flex-col justify-between">
                               <div>
                                 <p
                                   className="text-xs font-semibold tracking-tight"
@@ -303,14 +323,16 @@ export const ExamplesSection: React.FC = () => {
                                     aria-hidden="true"
                                   />
                                 )}
-                                {project.accentHue === 'bakery' && (
+                                {(project.accentHue === 'bakery' ||
+                                  project.accentHue === 'stay') && (
                                   <Calendar
                                     className="h-3.5 w-3.5 shrink-0"
                                     style={{ color: palette.bar }}
                                     aria-hidden="true"
                                   />
                                 )}
-                                {project.accentHue === 'bike' && (
+                                {(project.accentHue === 'bike' ||
+                                  project.accentHue === 'craft') && (
                                   <MapPin
                                     className="h-3.5 w-3.5 shrink-0"
                                     style={{ color: palette.bar }}
@@ -325,7 +347,7 @@ export const ExamplesSection: React.FC = () => {
 
                             {/* Scherpe conceptfoto met nette terugvalcontainer */}
                             <div
-                              className="col-span-5 aspect-[4/3] overflow-hidden border"
+                              className="order-1 sm:order-2 sm:col-span-5 aspect-[4/3] overflow-hidden border"
                               style={{
                                 borderRadius: 'var(--radius-sm)',
                                 borderColor: 'var(--border-hairline)',
@@ -337,6 +359,8 @@ export const ExamplesSection: React.FC = () => {
                                   src={imageSrc}
                                   alt={project.imageAlt}
                                   referrerPolicy="no-referrer"
+                                  loading="lazy"
+                                  decoding="async"
                                   onError={() =>
                                     setFailedImages((prev) => ({
                                       ...prev,

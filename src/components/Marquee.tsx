@@ -88,7 +88,7 @@ export const Marquee: React.FC = () => {
                   ? 'Hervat bewegende branchebalk'
                   : 'Pauzeer bewegende branchebalk'
               }
-              className="min-h-[40px] sm:min-h-[38px] !px-3"
+              className="min-h-[44px] sm:min-h-[38px] !px-3"
             >
               {paused ? (
                 <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

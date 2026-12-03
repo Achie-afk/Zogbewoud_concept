@@ -45,7 +45,7 @@ export interface DemoProject {
   tierId: 'start' | 'business' | 'maatwerk';
   tier: string;
   summary: string;
-  accentHue: 'coffee' | 'floral' | 'bakery' | 'bike';
+  accentHue: 'coffee' | 'floral' | 'bakery' | 'bike' | 'craft' | 'stay';
   domain: string;
   tagline: string;
   highlightLabel: string;
@@ -338,6 +338,42 @@ export const siteContent = {
         imageAlt: 'Conceptfoto van een opgeruimde fietswerkplaats met gereedschap en montagestandaard',
         conceptNote: 'Fictieve zaak · Stijlvoorbeeld (concept)',
       },
+      {
+        id: 'schildersbedrijf-de-schelde',
+        projectKind: 'concept',
+        badge: 'Demo-concept',
+        name: 'Schildersbedrijf De Schelde',
+        industry: 'Bouw & vakwerk',
+        tierId: 'start',
+        tier: 'Start-website',
+        summary: 'Duidelijke éénpagina-site met uitgevoerd buitenschilderwerk, werkgebied in Zeeland en snelle bel- of offerteknop.',
+        accentHue: 'craft',
+        domain: 'schildersbedrijfdeschelde.nl',
+        tagline: 'Binnen- en buitenschilderwerk voor woningen en monumenten in Zeeland.',
+        highlightLabel: 'Werkgebied',
+        highlightValue: 'Walcheren & De Bevelanden',
+        features: ['Projectfoto’s op 1 pagina', 'Werkgebied & diensten', 'Direct bellen of appen'],
+        imageAlt: 'Conceptfoto van strak geschilderde kozijnen en schilderwerk aan een Zeeuwse gevel',
+        conceptNote: 'Fictieve zaak · Stijlvoorbeeld (concept)',
+      },
+      {
+        id: 'kustverblijf-duinzicht',
+        projectKind: 'concept',
+        badge: 'Demo-concept',
+        name: 'Kustverblijf Duinzicht',
+        industry: 'Verblijf & verhuur',
+        tierId: 'maatwerk',
+        tier: 'Maatwerk',
+        summary: 'Directe kamerboeking op een eigen site met beschikbaarheidskalender, gastomgeving en iDEAL-aanbetaling.',
+        accentHue: 'stay',
+        domain: 'kustverblijfduinzicht.nl',
+        tagline: 'Kleinschalig overnachten achter de duinen, direct geboekt zonder tussenplatform.',
+        highlightLabel: 'Beschikbaarheid',
+        highlightValue: 'Kies aankomst & vertrek',
+        features: ['Eigen boekingskalender', 'Gastomgeving', 'Online aanbetaling'],
+        imageAlt: 'Conceptfoto van een lichte gastenverblijfkamer met uitzicht op de duinen',
+        conceptNote: 'Fictieve zaak · Stijlvoorbeeld (concept)',
+      },
     ] satisfies DemoProject[],
   },
   pricing: {
@@ -493,6 +529,22 @@ export const siteContent = {
             'Niet inbegrepen',
             'Niet inbegrepen',
             'Klantportaal en online betalingen mogelijk',
+          ],
+        },
+        {
+          label: 'Onderhoud & hosting daarna',
+          values: [
+            'Zelf regelen of optioneel Website Service (€35 – €40/mnd)',
+            'Zelf regelen of optioneel Website Service (€35 – €40/mnd)',
+            'Zelf regelen of optioneel Website Service (€35 – €40/mnd)',
+          ],
+        },
+        {
+          label: 'Domein & externe kosten',
+          values: [
+            'Eigen domeinnaam & hosting apart',
+            'Eigen domeinnaam & hosting apart',
+            'Domein & betaalprovider (zoals iDEAL) apart',
           ],
         },
         {
@@ -735,6 +787,28 @@ export const siteContent = {
       phoneNumber: '31600000000',
       displayPlaceholder: '[invullen: 06-nummer]',
       href: 'https://wa.me/31600000000',
+    },
+    form: {
+      title: 'Stuur je aanvraag direct mee',
+      subtitle:
+        'Vul hieronder je gegevens in. Het gekozen pakket of keuzehulp-advies wordt automatisch meegenomen.',
+      nameLabel: 'Naam of bedrijfsnaam',
+      namePlaceholder: 'Bijv. Bakkerij Het Ovenhuis',
+      replyToLabel: 'E-mailadres of telefoonnummer',
+      replyToPlaceholder: 'bijv. naam@bedrijf.nl of 06-12345678',
+      packageLabel: 'Onderwerp of pakketinteresse',
+      packageOptions: [
+        'Algemene kennismaking (nog geen voorkeur)',
+        'Start-website (€200 – €250 eenmalig)',
+        'Business-website (€400 – €450 eenmalig)',
+        'Maatwerk (vanaf €600 eenmalig)',
+        'Website Service (€35 – €40 per maand, optioneel)',
+      ],
+      messageLabel: 'Korte toelichting (optioneel)',
+      messagePlaceholder: 'Vertel kort wat voor bedrijf je hebt of wat de site moet kunnen.',
+      submitLabel: 'Aanvraag klaarzetten',
+      directNotice:
+        'Na controle staat jouw bericht meteen klaar om via je eigen e-mail, WhatsApp of klembord te versturen.',
     },
   },
   footer: {

@@ -12,10 +12,12 @@ import { Button, Card, Label, SectionHeader } from './ui';
 
 interface PricingSectionProps {
   onContactWithAdvice?: (recommendation: PackageRecommendation) => void;
+  onSelectPackage?: (packageOptionLabel: string) => void;
 }
 
 export const PricingSection: React.FC<PricingSectionProps> = ({
   onContactWithAdvice,
+  onSelectPackage,
 }) => {
   const prefersReduced = useReducedMotion();
   const {
@@ -295,11 +297,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                         {isFeatured ? (
                           <Button
                             href="#contact"
-                            onClick={(e) =>
+                            onClick={(e) => {
+                              onSelectPackage?.(
+                                `${tier.name} (${tier.price} eenmalig)`
+                              );
                               handleInPageAnchorClick(e, '#contact', {
                                 prefersReduced: Boolean(prefersReduced),
-                              })
-                            }
+                              });
+                            }}
                             variant="featured"
                             size="md"
                             fullWidth
@@ -314,11 +319,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                         ) : (
                           <Button
                             href="#contact"
-                            onClick={(e) =>
+                            onClick={(e) => {
+                              onSelectPackage?.(
+                                `${tier.name} (${tier.price} eenmalig)`
+                              );
                               handleInPageAnchorClick(e, '#contact', {
                                 prefersReduced: Boolean(prefersReduced),
-                              })
-                            }
+                              });
+                            }}
                             variant="link"
                             size="sm"
                           >
@@ -397,11 +405,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     <div className="mt-5">
                       <Button
                         href="#contact"
-                        onClick={(e) =>
+                        onClick={(e) => {
+                          onSelectPackage?.(
+                            `${serviceTier.name} (${serviceTier.price}, optioneel)`
+                          );
                           handleInPageAnchorClick(e, '#contact', {
                             prefersReduced: Boolean(prefersReduced),
-                          })
-                        }
+                          });
+                        }}
                         variant="link"
                         size="sm"
                       >

@@ -19,6 +19,8 @@ import {
   MOTION_DURATION,
   recommendWebsitePackage,
   buildAdvisorContactLinks,
+  validateContactInquiry,
+  buildContactInquiryMessage,
 } from './zogebouwd';
 import { siteContent } from '../data/siteContent';
 import {
@@ -113,7 +115,7 @@ test('reusable UI component variants produce consistent token-backed styles and 
   assert.equal(getButtonPresentation({ variant: 'segment', active: true }).style.backgroundColor, 'var(--accent)');
   assert.equal(getButtonPresentation({ variant: 'segment', active: false }).style.backgroundColor, 'transparent');
   assert.equal(getButtonPresentation({ variant: 'segment' }).style.borderRadius, 'var(--radius-sm)');
-  assert.ok(getButtonPresentation({ variant: 'segment', size: 'xs' }).className.includes('min-h-[32px]'));
+  assert.ok(getButtonPresentation({ variant: 'segment', size: 'xs' }).className.includes('min-h-[38px]'));
 
   for (const variant of CARD_VARIANTS) {
     for (const padding of CARD_PADDINGS) {
@@ -653,8 +655,20 @@ test('ZG-17 Keuzehulp asks understandable questions, derives non-binding advice 
   });
   assert.equal(startRec?.tierId, 'start');
   assert.equal(startRec?.timelineCaveat, null);
+  assert.ok(startRec?.summary.length > 20);
+  assert.equal(startRec?.answerSummary.length, 4);
   assert.ok(startRec?.maintenanceLabel.toLowerCase().includes('geen maandabonnement'));
   assert.ok(startRec?.disclaimer.toLowerCase().includes('geen bindende offerte'));
+
+  // Multi-page without forms on fast timeline should not mention forms in caveat
+  const multiNoFormFast = recommendWebsitePackage({
+    scope: 'multi',
+    interaction: 'contact',
+    maintenance: 'self',
+    timeline: 'fast',
+  });
+  assert.equal(multiNoFormFast?.tierId, 'business');
+  assert.equal(multiNoFormFast?.timelineCaveat?.includes('formulieren'), false);
 
   // Business-website recommendation + honest fast timeline caveat
   const businessRec = recommendWebsitePackage({
@@ -686,19 +700,56 @@ test('ZG-17 Keuzehulp asks understandable questions, derives non-binding advice 
   assert.ok(prefilledLinks.emailHref.includes('Business-website'));
   assert.ok(decodeURIComponent(prefilledLinks.whatsappHref).includes('vrijblijvende richtlijn'));
 
+  // Contact form validation and advisor summary transfer
+  const invalidErrors = validateContactInquiry({ name: 'A', replyTo: 'geen-adres' });
+  assert.ok(invalidErrors.name);
+  assert.ok(invalidErrors.replyTo);
+
+  assert.deepEqual(validateContactInquiry({ name: 'Bakkerij Piet', replyTo: 'piet@bakkerij.nl' }), {});
+  assert.deepEqual(validateContactInquiry({ name: 'Schilder Jan', replyTo: '06-12345678' }), {});
+
+  const preparedMsg = buildContactInquiryMessage(
+    {
+      name: 'Bakkerij Piet',
+      replyTo: 'piet@bakkerij.nl',
+      packageChoice: 'Business-website (€400 – €450 eenmalig)',
+      message: 'Graag kennismaken.',
+    },
+    businessRec
+  );
+  assert.ok(preparedMsg.body.includes('Bakkerij Piet'));
+  assert.ok(preparedMsg.body.includes('Business-website'));
+  assert.ok(preparedMsg.emailHref.startsWith('mailto:info@zogebouwd.nl'));
+  assert.ok(preparedMsg.whatsappHref.startsWith('https://wa.me/31600000000'));
+
   const advisorSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PackageAdvisor.tsx'), 'utf8');
   assert.ok(advisorSrc.includes("from './ui'"));
   assert.ok(advisorSrc.includes('role="radiogroup"'));
   assert.ok(advisorSrc.includes('advisor-contact-btn'));
+  assert.ok(advisorSrc.includes('recommendation.summary'));
   assert.ok(advisorSrc.includes('recommendation.disclaimer'));
   assert.equal(advisorSrc.includes('uppercase'), false);
+
+  const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
+  assert.ok(contactSrc.includes('contact-form'));
+  assert.ok(contactSrc.includes('contact-attached-advice'));
+  assert.ok(contactSrc.includes('validateContactInquiry'));
+  assert.ok(contactSrc.includes('buildContactInquiryMessage'));
 });
 
-test('ZG-18 portfolio clearly marks demo concepts, filters by package, and avoids fabricated results or reviews', () => {
+test('ZG-18 portfolio clearly marks demo concepts, includes 6 varied examples, filters by package, and avoids fabricated results or reviews', () => {
   const { examples } = siteContent;
-  assert.ok(examples.projects.length >= 4);
+  assert.equal(examples.projects.length, 6);
   assert.ok(examples.honestyNotice.toLowerCase().includes('geen verzonnen reviews'));
   assert.equal(examples.filterOptions.length, 4);
+
+  for (const tierId of ['start', 'business', 'maatwerk'] as const) {
+    assert.equal(
+      examples.projects.filter((p) => p.tierId === tierId).length,
+      2,
+      `Expected 2 demo examples for tier ${tierId}`
+    );
+  }
 
   const serializedProjects = JSON.stringify(examples.projects).toLowerCase();
   assert.equal(serializedProjects.includes('%'), false);
@@ -719,6 +770,7 @@ test('ZG-18 portfolio clearly marks demo concepts, filters by package, and avoid
   assert.ok(examplesSrc.includes('examples-filter-'));
   assert.ok(examplesSrc.includes('handleFilterKeyDown'));
   assert.ok(examplesSrc.includes('referrerPolicy="no-referrer"'));
+  assert.ok(examplesSrc.includes('loading="lazy"'));
   assert.ok(examplesSrc.includes('Concept: {project.domain}'));
   assert.ok(examplesSrc.includes('handleInPageAnchorClick'));
 });

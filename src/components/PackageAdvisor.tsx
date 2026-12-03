@@ -267,8 +267,18 @@ export const PackageAdvisor: React.FC<PackageAdvisorProps> = ({
                     {recommendation.maintenanceLabel}
                   </p>
 
+                  <p
+                    className="zg-body mt-3 border-t pt-3"
+                    style={{
+                      borderColor: 'var(--border-hairline)',
+                      color: 'var(--ink-secondary)',
+                    }}
+                  >
+                    {recommendation.summary}
+                  </p>
+
                   <div
-                    className="mt-5 border-t pt-5"
+                    className="mt-4 border-t pt-4"
                     style={{ borderColor: 'var(--border-hairline)' }}
                   >
                     <p

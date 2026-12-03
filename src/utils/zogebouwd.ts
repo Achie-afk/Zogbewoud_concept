@@ -361,6 +361,8 @@ export interface PackageRecommendation {
   durationIndication: string;
   maintenanceLabel: string;
   maintenanceNote: string;
+  summary: string;
+  answerSummary: string[];
   reasons: string[];
   timelineCaveat: string | null;
   disclaimer: string;
@@ -368,23 +370,53 @@ export interface PackageRecommendation {
 
 const PACKAGE_META: Record<
   RecommendedTierId,
-  { name: string; price: string; duration: string }
+  { name: string; price: string; duration: string; scopeSummary: string }
 > = {
   start: {
     name: 'Start-website',
     price: '€200 – €250 eenmalig',
     duration: '1 tot 3 dagen',
+    scopeSummary:
+      'Eén overzichtspagina met jouw aanbod, foto’s, openingstijden en directe contactknoppen (bellen, appen en Google Maps).',
   },
   business: {
     name: 'Business-website',
     price: '€400 – €450 eenmalig',
     duration: '1 tot 2 weken',
+    scopeSummary:
+      'Meerdere aparte pagina’s voor jouw diensten en bedrijf, inclusief contact-, offerte- of reserveringsformulieren.',
   },
   maatwerk: {
     name: 'Maatwerk',
     price: 'vanaf €600 eenmalig',
     duration: '2 tot 4 weken',
+    scopeSummary:
+      'Speciaal gebouwde onderdelen op maat, zoals een klantportaal, afsprakenplanner, eigen gegevensopslag of online betalingen.',
   },
+};
+
+const SCOPE_ANSWER_LABEL: Record<AdvisorScopeAnswer, string> = {
+  single: 'Opbouw: alles overzichtelijk op één pagina',
+  multi: 'Opbouw: meerdere losse pagina’s',
+  custom: 'Opbouw: uitgebreide site met eigen bedrijfsfuncties',
+};
+
+const INTERACTION_ANSWER_LABEL: Record<AdvisorInteractionAnswer, string> = {
+  contact: 'Actie: direct bellen, appen en route bekijken',
+  forms: 'Actie: offerte- of reserveringsformulier',
+  portal: 'Actie: klantportaal, inloggen of online betalen',
+};
+
+const MAINTENANCE_ANSWER_LABEL: Record<AdvisorMaintenanceAnswer, string> = {
+  self: 'Onderhoud: na oplevering zelf regelen (eenmalig)',
+  service: 'Onderhoud: Website Service (€35 – €40/mnd, optioneel)',
+  unsure: 'Onderhoud: voorkeur bespreken tijdens kennismaking',
+};
+
+const TIMELINE_ANSWER_LABEL: Record<AdvisorTimelineAnswer, string> = {
+  fast: 'Planning: zo snel mogelijk (enkele dagen)',
+  normal: 'Planning: binnen 1 tot 2 weken',
+  flexible: 'Planning: ruimte voor maatwerk (2 tot 4 weken)',
 };
 
 /**
@@ -449,12 +481,21 @@ export function recommendWebsitePackage(
       'Planning: voor maatwerk functies zoals een portaal of betalingen is doorgaans 2 tot 4 weken bouwtijd nodig.';
   } else if (tierId === 'business' && timeline === 'fast') {
     timelineCaveat =
-      'Planning: meerdere pagina’s en formulieren vragen meestal 1 tot 2 weken om zorgvuldig op te leveren en te testen.';
+      interaction === 'forms'
+        ? 'Planning: meerdere pagina’s en formulieren vragen meestal 1 tot 2 weken om zorgvuldig op te leveren en te testen.'
+        : 'Planning: meerdere losse pagina’s vragen meestal 1 tot 2 weken om zorgvuldig op te leveren en te testen.';
   } else {
     reasons.push(
       `De verwachte bouwtijd van ${meta.duration} past goed bij jouw gewenste planning.`
     );
   }
+
+  const answerSummary = [
+    SCOPE_ANSWER_LABEL[scope],
+    INTERACTION_ANSWER_LABEL[interaction],
+    MAINTENANCE_ANSWER_LABEL[maintenance],
+    TIMELINE_ANSWER_LABEL[timeline],
+  ];
 
   return {
     tierId,
@@ -463,6 +504,8 @@ export function recommendWebsitePackage(
     durationIndication: meta.duration,
     maintenanceLabel,
     maintenanceNote,
+    summary: meta.scopeSummary,
+    answerSummary,
     reasons,
     timelineCaveat,
     disclaimer:
@@ -488,6 +531,7 @@ export function buildAdvisorContactLinks(
     '',
     `Ik heb de keuzehulp ingevuld en kwam uit op: ${recommendation.packageName} (${recommendation.priceIndication}, vrijblijvende richtlijn).`,
     `Voorkeur voor onderhoud: ${recommendation.maintenanceLabel}.`,
+    ...recommendation.answerSummary.map((line) => `- ${line}`),
     '',
     'Ik wil graag vrijblijvend bespreken wat bij mijn bedrijf past.',
   ].join('\n');
@@ -500,4 +544,89 @@ export function buildAdvisorContactLinks(
     whatsappHref: `${whatsappHref}${waSeparator}text=${encodeURIComponent(summaryLines)}`,
   };
 }
+
+export interface ContactInquiryInput {
+  name: string;
+  replyTo: string;
+  packageChoice: string;
+  message: string;
+}
+
+export interface ContactInquiryErrors {
+  name?: string;
+  replyTo?: string;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Controleert invoer van het contactformulier op geldige naam en e-mailadres of telefoonnummer.
+ */
+export function validateContactInquiry(
+  input: Pick<ContactInquiryInput, 'name' | 'replyTo'>
+): ContactInquiryErrors {
+  const errors: ContactInquiryErrors = {};
+  const trimmedName = input.name.trim();
+  const trimmedReplyTo = input.replyTo.trim();
+
+  if (trimmedName.length < 2) {
+    errors.name = 'Vul je naam of bedrijfsnaam in (minimaal 2 tekens).';
+  }
+
+  const digitCount = trimmedReplyTo.replace(/\D/g, '').length;
+  const looksLikePhone =
+    digitCount >= 8 && /^[+\d\s()-]+$/.test(trimmedReplyTo);
+  const looksLikeEmail = EMAIL_PATTERN.test(trimmedReplyTo);
+
+  if (!trimmedReplyTo) {
+    errors.replyTo = 'Vul een e-mailadres of telefoonnummer in zodat we kunnen reageren.';
+  } else if (!looksLikeEmail && !looksLikePhone) {
+    errors.replyTo =
+      'Vul een geldig e-mailadres (bijv. naam@bedrijf.nl) of telefoonnummer in.';
+  }
+
+  return errors;
+}
+
+/**
+ * Stelt een compleet, leesbaar bericht samen uit het contactformulier en een eventueel keuzehulp-advies.
+ */
+export function buildContactInquiryMessage(
+  input: ContactInquiryInput,
+  recommendation: PackageRecommendation | null
+): { subject: string; body: string; emailHref: string; whatsappHref: string } {
+  const cleanName = input.name.trim() || 'Ondernemer';
+  const cleanReplyTo = input.replyTo.trim();
+  const cleanPackage = input.packageChoice.trim() || 'Algemene kennismaking';
+  const cleanMessage = input.message.trim();
+
+  const subject = `Kennismaking ZoGebouwd – ${cleanPackage} (${cleanName})`;
+  const lines = [
+    'Hallo Ahmad en Abdulkarim,',
+    '',
+    `Naam / bedrijf: ${cleanName}`,
+    `Bereikbaar via: ${cleanReplyTo || 'zie afzender'}`,
+    `Interesse / pakket: ${cleanPackage}`,
+  ];
+
+  if (recommendation) {
+    lines.push(
+      `Keuzehulp-indicatie: ${recommendation.packageName} (${recommendation.priceIndication}, vrijblijvende richtlijn)`,
+      `Onderhoudsvoorkeur: ${recommendation.maintenanceLabel}`
+    );
+  }
+
+  if (cleanMessage) {
+    lines.push('', 'Toelichting:', cleanMessage);
+  }
+
+  const body = lines.join('\n');
+  return {
+    subject,
+    body,
+    emailHref: `mailto:info@zogebouwd.nl?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    whatsappHref: `https://wa.me/31600000000?text=${encodeURIComponent(body)}`,
+  };
+}
+
 

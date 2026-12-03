@@ -27,6 +27,7 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeId>('modern-blue');
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [attachedAdvice, setAttachedAdvice] = useState<PackageRecommendation | null>(null);
+  const [selectedPackageChoice, setSelectedPackageChoice] = useState<string | null>(null);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -83,9 +84,16 @@ export default function App() {
 
   const handleContactWithAdvice = (recommendation: PackageRecommendation) => {
     setAttachedAdvice(recommendation);
+    setSelectedPackageChoice(
+      `${recommendation.packageName} (${recommendation.priceIndication})`
+    );
     navigateToAnchor('#contact', {
       prefersReduced: Boolean(prefersReduced),
     });
+  };
+
+  const handleSelectPackage = (packageLabel: string) => {
+    setSelectedPackageChoice(packageLabel);
   };
 
   return (
@@ -110,11 +118,15 @@ export default function App() {
           <Marquee />
           <ProcessSection />
           <ExamplesSection />
-          <PricingSection onContactWithAdvice={handleContactWithAdvice} />
+          <PricingSection
+            onContactWithAdvice={handleContactWithAdvice}
+            onSelectPackage={handleSelectPackage}
+          />
           <WhySection />
           <FaqSection />
           <ContactSection
             attachedAdvice={attachedAdvice}
+            selectedPackageChoice={selectedPackageChoice}
             onClearAttachedAdvice={() => setAttachedAdvice(null)}
           />
         </main>
