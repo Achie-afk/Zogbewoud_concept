@@ -20,12 +20,12 @@ import { siteContent, DemoProject } from '../data/siteContent';
 import { getArrowNavigationIndex, handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
 import { Button, Card, Label, SectionHeader } from './ui';
-import coffeeDemoImg from '../assets/images/demo_coffee_bar_1796288492421.jpg';
-import floralDemoImg from '../assets/images/demo_flower_shop_1796288493589.jpg';
-import bakeryDemoImg from '../assets/images/hero_bakery_preview_1796244703007.jpg';
-import workshopDemoImg from '../assets/images/hero_workshop_preview_1796244704024.jpg';
-import craftDemoImg from '../assets/images/demo_painter_craft_1796288872175.jpg';
-import stayDemoImg from '../assets/images/demo_coastal_guesthouse_1796288871506.jpg';
+import coffeeDemoImg from '../assets/images/demo_coffee_bar_1796288492421.webp';
+import floralDemoImg from '../assets/images/demo_flower_shop_1796288493589.webp';
+import bakeryDemoImg from '../assets/images/hero_bakery_preview_1796244703007.webp';
+import workshopDemoImg from '../assets/images/hero_workshop_preview_1796244704024.webp';
+import craftDemoImg from '../assets/images/demo_painter_craft_1796288872175.webp';
+import stayDemoImg from '../assets/images/demo_coastal_guesthouse_1796288871506.webp';
 
 const PROJECT_IMAGES: Record<DemoProject['accentHue'], string> = {
   coffee: coffeeDemoImg,
