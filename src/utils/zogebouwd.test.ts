@@ -660,6 +660,36 @@ test('ZG-26 contact details provide working email links without unverified conta
   assert.ok(footerSrc.includes('href={contact.email.href}'));
 });
 
+test('ZG-27 contact form marks only necessary fields required and keeps validation and privacy feedback', () => {
+  const { form } = siteContent.contact;
+  assert.ok(form.nameLabel.endsWith('(verplicht)'));
+  assert.ok(form.replyToLabel.endsWith('(verplicht)'));
+  assert.ok(form.messageLabel.toLowerCase().includes('optioneel'));
+  assert.ok(form.privacyNotice.length > 0);
+
+  const contactSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ContactSection.tsx'),
+    'utf8'
+  );
+  for (const id of ['contact-name', 'contact-reply-to']) {
+    const input = contactSrc.match(new RegExp(`<input\\s+id="${id}"[\\s\\S]*?\\/>`))?.[0];
+    assert.ok(input?.match(/\brequired\b/), `${id} should be marked required`);
+  }
+  assert.ok(contactSrc.includes('noValidate'));
+  assert.ok(contactSrc.includes('validateContactInquiry'));
+  assert.ok(contactSrc.includes('aria-invalid={errors.name ?'));
+  assert.ok(contactSrc.includes('aria-describedby={errors.replyTo ?'));
+  assert.ok(contactSrc.includes('role="alert"'));
+  assert.ok(contactSrc.includes('{contact.form.privacyNotice}'));
+  assert.ok(contactSrc.includes('contact-form-confirmation'));
+  assert.ok(contactSrc.includes('Alleen klaargezet — nog niet verzonden'));
+  assert.ok(contactSrc.includes('Rechtstreeks verzonden'));
+
+  const errors = validateContactInquiry({ name: '', replyTo: '' });
+  assert.ok(errors.name);
+  assert.ok(errors.replyTo);
+});
+
 test('ZG-09/ZG-11/ZG-12 audit checks: browser history navigation, marquee pause toggle, and WCAG AA contrast tokens', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);

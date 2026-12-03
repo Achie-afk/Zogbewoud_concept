@@ -917,9 +917,9 @@ export const siteContent = {
       title: 'Stuur je aanvraag direct mee',
       subtitle:
         'Vul hieronder je gegevens in. Het gekozen pakket of keuzehulp-advies wordt automatisch meegenomen.',
-      nameLabel: 'Naam of bedrijfsnaam',
+      nameLabel: 'Naam of bedrijfsnaam (verplicht)',
       namePlaceholder: 'Bijv. Bakkerij Het Ovenhuis',
-      replyToLabel: 'E-mailadres of telefoonnummer',
+      replyToLabel: 'E-mailadres of telefoonnummer (verplicht)',
       replyToPlaceholder: 'bijv. naam@bedrijf.nl of 06-12345678',
       packageLabel: 'Onderwerp of pakketinteresse',
       packageOptions: [
