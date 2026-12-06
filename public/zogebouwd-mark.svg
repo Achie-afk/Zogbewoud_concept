@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 72" role="img" aria-label="ZoGebouwd beeldmerk">
-  <path d="M28 10H96C102.5 10 106.5 14.5 105.5 21L101 41H91L95 22C95.5 19.5 93.5 17.5 91 17.5H22L28 10Z" fill="#2563EB"/>
-  <circle cx="72" cy="23.5" r="2.6" fill="#2563EB"/>
-  <circle cx="80" cy="23.5" r="2.6" fill="#2563EB"/>
-  <circle cx="88" cy="23.5" r="2.6" fill="#2563EB"/>
-  <path d="M15 31H63L31 61H3L42 39H8L15 31Z" fill="#0B0D12"/>
-  <path d="M72 31H108L96 48H57L78 31Z M57 48H96L88 61H40L57 48Z" fill="#2563EB"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="ZoGebouwd beeldmerk">
+  <rect width="1024" height="1024" rx="64" fill="#050B30"/>
+  <path d="M203 50H790C884 50 953 112 958 205C961 249 948 324 935 391M935 391L856 817C847 869 814 904 766 904" fill="none" stroke="#FFFFFF" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="672" cy="154" r="36" fill="#FFFFFF"/>
+  <circle cx="792" cy="154" r="36" fill="#FFFFFF"/>
+  <circle cx="912" cy="154" r="36" fill="#FFFFFF"/>
+  <path d="M112 294H416L351 350H48L112 294Z M48 350H351L162 498H32L48 350Z" fill="#FFFFFF"/>
+  <path d="M487 190H821L716 294H470L487 190Z M470 294H716L430 421H300L470 294Z M300 421H645L575 499H32L300 421Z" fill="#2563EB"/>
 </svg>
