@@ -186,14 +186,48 @@ export const ExamplesSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-8 grid gap-7 md:grid-cols-2">
-          {visibleProjects.map((project, index) => {
-            const palette = ACCENT_TOKENS[project.accentHue];
-            const imageSrc = PROJECT_IMAGES[project.accentHue];
-            const imageFailed = Boolean(failedImages[project.id]);
+        {visibleProjects.length === 0 ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-8 flex flex-col items-center gap-4 border p-6 text-center sm:p-8"
+            style={{
+              borderRadius: 'var(--radius-lg)',
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-hairline)',
+            }}
+          >
+            <Info
+              className="h-6 w-6"
+              style={{ color: 'var(--accent)' }}
+              aria-hidden="true"
+            />
+            <div>
+              <h3 style={{ color: 'var(--ink)' }}>Geen demo-concepten gevonden</h3>
+              <p className="zg-body mt-2" style={{ color: 'var(--ink-secondary)' }}>
+                Er zijn momenteel geen voorbeelden voor dit pakkettype. Kies een ander
+                pakkettype of bekijk alle demo-concepten.
+              </p>
+            </div>
+            <Button
+              id="examples-show-all"
+              variant="secondary"
+              size="sm"
+              onClick={() => setActiveFilter('all')}
+              className="min-h-[44px]"
+            >
+              Bekijk alle demo-concepten
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-8 grid gap-7 md:grid-cols-2">
+            {visibleProjects.map((project, index) => {
+              const palette = ACCENT_TOKENS[project.accentHue];
+              const imageSrc = PROJECT_IMAGES[project.accentHue];
+              const imageFailed = Boolean(failedImages[project.id]);
 
-            return (
-              <Reveal key={project.id} delay={index * 0.06}>
+              return (
+                <Reveal key={project.id} delay={index * 0.06}>
                 <Card
                   interactive
                   variant="default"
@@ -363,7 +397,11 @@ export const ExamplesSection: React.FC = () => {
                                   className="h-full w-full object-cover"
                                 />
                               ) : (
-                                <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center">
+                                <div
+                                  role="img"
+                                  aria-label={`Afbeelding niet beschikbaar: ${project.industry}`}
+                                  className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center"
+                                >
                                   <Store
                                     className="h-4 w-4 opacity-55"
                                     style={{ color: palette.bar }}
@@ -371,6 +409,12 @@ export const ExamplesSection: React.FC = () => {
                                   />
                                   <span
                                     className="text-xs font-medium leading-tight"
+                                    style={{ color: 'var(--ink-muted)' }}
+                                  >
+                                    Afbeelding niet beschikbaar
+                                  </span>
+                                  <span
+                                    className="text-xs leading-tight"
                                     style={{ color: 'var(--ink-muted)' }}
                                   >
                                     {project.industry}
@@ -501,10 +545,11 @@ export const ExamplesSection: React.FC = () => {
                     </div>
                   </article>
                 </Card>
-              </Reveal>
-            );
-          })}
-        </div>
+                </Reveal>
+              );
+            })}
+          </div>
+        )}
 
         {/* Eerlijke verklaring onder het portfolio: geen verzonnen resultaten of reviews */}
         <div

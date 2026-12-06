@@ -247,12 +247,22 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
+                <div
+                  role="img"
+                  aria-label={`Voorbeeldafbeelding niet beschikbaar: ${activePreview.businessName}`}
+                  className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center"
+                >
                   <Store
                     className="h-6 w-6 opacity-60"
                     style={{ color: 'var(--ink-muted)' }}
                     aria-hidden="true"
                   />
+                  <span
+                    className="text-xs font-medium"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    Voorbeeldafbeelding niet beschikbaar
+                  </span>
                   <span
                     className="text-xs font-medium"
                     style={{ color: 'var(--ink-muted)' }}

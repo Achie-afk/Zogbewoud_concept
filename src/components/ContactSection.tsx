@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  CircleAlert,
   Mail,
   MessageCircle,
   ArrowUpRight,
@@ -526,10 +527,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       <p
                         id="contact-name-error"
                         role="alert"
-                        className="mt-1.5 text-xs font-medium"
-                        style={{ color: 'var(--accent)' }}
+                        className="mt-1.5 flex items-start gap-2 border-l-2 px-3 py-2 text-xs font-medium"
+                        style={{
+                          color: 'var(--ink)',
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--accent)',
+                        }}
                       >
-                        {errors.name}
+                        <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{errors.name}</span>
                       </p>
                     )}
                   </div>
@@ -566,10 +572,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       <p
                         id="contact-reply-to-error"
                         role="alert"
-                        className="mt-1.5 text-xs font-medium"
-                        style={{ color: 'var(--accent)' }}
+                        className="mt-1.5 flex items-start gap-2 border-l-2 px-3 py-2 text-xs font-medium"
+                        style={{
+                          color: 'var(--ink)',
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--accent)',
+                        }}
                       >
-                        {errors.replyTo}
+                        <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{errors.replyTo}</span>
                       </p>
                     )}
                   </div>
@@ -642,10 +653,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   {submitError && (
                     <p
                       role="alert"
-                      className="text-sm font-medium"
-                      style={{ color: 'var(--accent)' }}
+                      className="flex items-start gap-2 border-l-2 px-3 py-2 text-sm font-medium"
+                      style={{
+                        color: 'var(--ink)',
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--accent)',
+                      }}
                     >
-                      {submitError}
+                      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{submitError}</span>
                     </p>
                   )}
 
