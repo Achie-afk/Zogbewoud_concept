@@ -60,6 +60,17 @@ test('resolveTheme defaults safely to modern-blue', () => {
   assert.equal(resolveTheme(null), 'modern-blue');
 });
 
+test('ZG-01 final brand direction uses Modern Blue consistently', () => {
+  const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSrc.includes("const theme: ThemeId = 'modern-blue'"));
+  assert.equal(appSrc.includes('<ThemeSwitcher'), false);
+  assert.equal(appSrc.includes('handleThemeChange'), false);
+
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  assert.ok(css.includes('Definitieve huisstijl: Modern Blue'));
+  assert.ok(css.includes('html[data-theme="modern-blue"]'));
+});
+
 test('getOppositeTheme toggles between the two themes', () => {
   assert.equal(getOppositeTheme('modern-blue'), 'warm-minimalism');
   assert.equal(getOppositeTheme('warm-minimalism'), 'modern-blue');

@@ -7,7 +7,6 @@ import {
   isScrolledToBottom,
   navigateToAnchor,
   type PackageRecommendation,
-  resolveTheme,
   syncScrollToHash,
   type ThemeId,
 } from './utils/zogebouwd';
@@ -21,11 +20,10 @@ import { WhySection } from './components/WhySection';
 import { FaqSection } from './components/FaqSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { PrivacyDialog } from './components/PrivacyDialog';
 
 export default function App() {
-  const [theme, setTheme] = useState<ThemeId>('modern-blue');
+  const theme: ThemeId = 'modern-blue';
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [attachedAdvice, setAttachedAdvice] = useState<PackageRecommendation | null>(null);
   const [selectedPackageChoice, setSelectedPackageChoice] = useState<string | null>(null);
@@ -54,7 +52,7 @@ export default function App() {
     };
     const frame = requestAnimationFrame(syncMetaTheme);
     return () => cancelAnimationFrame(frame);
-  }, [theme]);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -99,10 +97,6 @@ export default function App() {
       window.removeEventListener('resize', updateActiveSection);
     };
   }, []);
-
-  const handleThemeChange = (next: ThemeId) => {
-    setTheme(resolveTheme(next));
-  };
 
   const handleContactWithAdvice = (recommendation: PackageRecommendation) => {
     setAttachedAdvice(recommendation);
@@ -160,9 +154,6 @@ export default function App() {
         </main>
 
         <Footer theme={theme} onOpenPrivacy={handleOpenPrivacy} />
-
-        {/* Verwijder deze ene regel om de interne huisstijl-wisselaar weg te halen */}
-        <ThemeSwitcher theme={theme} onChange={handleThemeChange} />
 
         <PrivacyDialog
           open={privacyOpen}
