@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 72" role="img" aria-label="ZoGebouwd">
+  <g>
+    <path d="M31 10H96C101.5 10 105 13.8 103.5 19.2L93.5 55.2C92.4 59.1 89.2 61.5 85.2 61.5H77L79.5 53.5H85.8C87 53.5 87.9 52.7 88.2 51.6L96.6 20.6C97.2 18.2 95.6 16.5 93.2 16.5H25.5L31 10Z" fill="#2563EB"/>
+    <circle cx="72" cy="23.5" r="2.6" fill="#2563EB"/>
+    <circle cx="80" cy="23.5" r="2.6" fill="#2563EB"/>
+    <circle cx="88" cy="23.5" r="2.6" fill="#2563EB"/>
+    <path d="M17.5 21H59.5L26.5 61.5H9.5L36.8 29H11L17.5 21Z" fill="#0B0D12"/>
+    <path d="M64.5 29H82L79 35.5H68.8L49.5 53.5H74.5L70.5 61.5H33.5L64.5 29Z" fill="#2563EB"/>
+  </g>
+  <text x="112" y="48" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="-1">
+    <tspan fill="#0B0D12">Zo</tspan><tspan fill="#2563EB">Gebouwd</tspan>
+  </text>
+</svg>

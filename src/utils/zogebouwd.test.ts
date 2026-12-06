@@ -60,6 +60,25 @@ test('resolveTheme defaults safely to modern-blue', () => {
   assert.equal(resolveTheme(null), 'modern-blue');
 });
 
+test('ZG-05 logo assets provide full, compact, and favicon SVG variants', () => {
+  for (const file of ['favicon.svg', 'zogebouwd-mark.svg', 'zogebouwd-logo.svg']) {
+    const svg = fs.readFileSync(path.resolve(process.cwd(), 'public', file), 'utf8');
+    assert.ok(svg.includes('<svg'));
+    assert.ok(svg.includes('viewBox'));
+  }
+
+  const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+  assert.ok(html.includes('href="/favicon.svg"'));
+  assert.ok(html.includes('href="/zogebouwd-mark.svg"'));
+
+  const logoSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Logo.tsx'),
+    'utf8'
+  );
+  assert.ok(logoSrc.includes("variant === 'compact'"));
+  assert.ok(logoSrc.includes('aria-label'));
+});
+
 test('ZG-01 final brand direction uses Modern Blue consistently', () => {
   const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
   assert.ok(appSrc.includes("const theme: ThemeId = 'modern-blue'"));
