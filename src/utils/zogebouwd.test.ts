@@ -75,6 +75,13 @@ test('ZG-05 logo uses the uploaded PNG unchanged with responsive sizing', () => 
   assert.ok(logoSrc.includes('src="/zogebouwd-mark.png"'));
   assert.ok(logoSrc.includes('draggable={false}'));
   assert.ok(logoSrc.includes('object-contain'));
+
+  const headerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf8'
+  );
+  assert.ok(headerSrc.includes('backgroundColor: \'var(--bg-dark)\''));
+  assert.ok(headerSrc.includes('surface="dark"'));
 });
 
 test('ZG-01 final brand direction uses Modern Blue consistently', () => {
