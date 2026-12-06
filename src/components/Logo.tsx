@@ -50,7 +50,7 @@ export const Logo: React.FC<LogoProps> = ({
     >
       {/* Browservenster-omlijsting (schuine bovenrand, afgeronde rechterbovenhoek, schuine rechterzijde) */}
       <path
-        d="M31 10H96C101.5 10 105 13.8 103.5 19.2L93.5 55.2C92.4 59.1 89.2 61.5 85.2 61.5H77L79.5 53.5H85.8C87 53.5 87.9 52.7 88.2 51.6L96.6 20.6C97.2 18.2 95.6 16.5 93.2 16.5H25.5L31 10Z"
+        d="M28 10H96C102.5 10 106.5 14.5 105.5 21L101 41H91L95 22C95.5 19.5 93.5 17.5 91 17.5H22L28 10Z"
         fill={frameColor}
       />
 
@@ -61,13 +61,13 @@ export const Logo: React.FC<LogoProps> = ({
 
       {/* Linker schuine Z-vorm */}
       <path
-        d="M17.5 21H59.5L26.5 61.5H9.5L36.8 29H11L17.5 21Z"
+        d="M15 31H63L31 61H3L42 39H8L15 31Z"
         fill={primaryColor}
       />
 
       {/* Rechter schuine G-vorm binnen het browservenster */}
       <path
-        d="M64.5 29H82L79 35.5H68.8L49.5 53.5H74.5L70.5 61.5H33.5L64.5 29Z"
+        d="M72 31H108L96 48H57L78 31Z M57 48H96L88 61H40L57 48Z"
         fill={accentColor}
       />
     </svg>
