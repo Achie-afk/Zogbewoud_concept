@@ -1,9 +1,11 @@
 import type React from 'react';
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
+import { handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
-import { Card, Label, SectionHeader } from './ui';
+import { Card, Label, SectionHeader, Button } from './ui';
 
 export const ProcessSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -36,6 +38,45 @@ export const ProcessSection: React.FC = () => {
               subtitle={siteContent.process.intro}
               className="max-w-lg"
             />
+            <nav
+              aria-label="Volgende stappen in de gebruikersreis"
+              className="mt-6 flex flex-col gap-2"
+            >
+              {[
+                { number: '1', label: 'Bekijk het aanbod', href: '#aanbod' },
+                { number: '2', label: 'Bekijk voorbeelden', href: '#voorbeelden' },
+                { number: '3', label: 'Neem contact op', href: '#contact' },
+              ].map((step) => (
+                <Button
+                  key={step.href}
+                  href={step.href}
+                  onClick={(event) =>
+                    handleInPageAnchorClick(event, step.href, {
+                      prefersReduced: Boolean(prefersReduced),
+                    })
+                  }
+                  variant="link"
+                  size="sm"
+                  className="justify-start self-start"
+                >
+                  <span
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                    }}
+                    aria-hidden="true"
+                  >
+                    {step.number}
+                  </span>
+                  <span>{step.label}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Button>
+              ))}
+            </nav>
           </div>
 
           {/* Rechterkolom: vier stappen met klantacties en feedbackmomenten */}
