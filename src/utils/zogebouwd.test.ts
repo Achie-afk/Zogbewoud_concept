@@ -1253,6 +1253,29 @@ test('ZG-19 project presentations explain each concept goal, approach, and inten
   assert.ok(examplesSrc.includes('{examples.detailDisclaimer}'));
 });
 
+test('ZG-48 final quality audit verifies release-critical links and application structure', () => {
+  const appSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  assert.ok(appSrc.includes('id="inhoud"'));
+  assert.ok(appSrc.includes('<Header'));
+  assert.ok(appSrc.includes('<main'));
+  assert.ok(appSrc.includes('<Footer'));
+
+  const requiredSectionIds = ['#werkwijze', '#voorbeelden', '#aanbod', '#vragen', '#contact'];
+  const configuredTargets = new Set([
+    ...siteContent.navigation.map((item) => item.href),
+    `#${siteContent.contact.id}`,
+  ]);
+  for (const id of requiredSectionIds) {
+    assert.ok(configuredTargets.has(id), `Missing configured section target ${id}`);
+  }
+
+  const serverSrc = fs.readFileSync(path.resolve(process.cwd(), 'server.ts'), 'utf8');
+  assert.ok(serverSrc.includes("app.get('/api/health'"));
+  assert.ok(serverSrc.includes("app.post('/api/contact'"));
+  assert.ok(serverSrc.includes('X-Content-Type-Options'));
+  assert.ok(serverSrc.includes('Content-Security-Policy'));
+});
+
 test('pre-launch checks: shared keyboard nav helper, single-line sanitization, server /api/contact endpoint, and accessibility polish', () => {
   assert.equal(getArrowNavigationIndex('ArrowRight', 0, 3, 'horizontal'), 1);
   assert.equal(getArrowNavigationIndex('ArrowLeft', 0, 3, 'horizontal'), 2);
