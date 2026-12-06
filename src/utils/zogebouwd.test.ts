@@ -744,6 +744,27 @@ test('ZG-30 tablet widths keep the compact navigation until the desktop header b
   assert.ok(headerSrc.includes('fixed inset-0 z-50 lg:hidden'));
 });
 
+test('ZG-47 responsive checks cover mobile, tablet, desktop, and wide layouts', () => {
+  const headerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf8'
+  );
+  assert.ok(headerSrc.includes('sm:inline-flex'));
+  assert.ok(headerSrc.includes('lg:hidden'));
+  assert.ok(headerSrc.includes('lg:flex'));
+
+  const pricingSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PricingSection.tsx'),
+    'utf8'
+  );
+  assert.ok(pricingSrc.includes('md:grid-cols-2'));
+  assert.ok(pricingSrc.includes('lg:grid-cols-3'));
+
+  const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+  assert.ok(css.includes('overflow-x: clip'));
+  assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'));
+});
+
 test('ZG-46 functional smoke coverage verifies navigation, forms, and interactive controls', () => {
   assert.ok(siteContent.navigation.every((item) => item.href.startsWith('#')));
   assert.equal(siteContent.hero.primaryCta.href, '#contact');
