@@ -3,7 +3,7 @@
 /*
  * ZoGebouwd Centrale Design Tokens
  * Alle schaal-, spacing-, radius-, schaduw- en kleurwaarden staan op één centrale plek.
- * Thema wisselbaar via data-theme op <html>: "modern-blue" (standaard) of "warm-minimalism".
+ * Definitieve huisstijl: Modern Blue via data-theme="modern-blue".
  */
 :root {
   /* Typografie */
