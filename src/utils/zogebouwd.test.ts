@@ -744,6 +744,20 @@ test('ZG-30 tablet widths keep the compact navigation until the desktop header b
   assert.ok(headerSrc.includes('fixed inset-0 z-50 lg:hidden'));
 });
 
+test('ZG-44 footer redesign provides a clear contact CTA and professional information hierarchy', () => {
+  const footerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Footer.tsx'),
+    'utf8'
+  );
+  assert.ok(footerSrc.includes('footer-contact-cta'));
+  assert.ok(footerSrc.includes('Klaar om jouw volgende website stap te zetten?'));
+  assert.ok(footerSrc.includes('Bespreek jouw website'));
+  assert.ok(footerSrc.includes("handleInPageAnchorClick(e, '#contact'"));
+  assert.ok(footerSrc.includes('grid gap-10 md:grid-cols-12'));
+  assert.ok(footerSrc.includes('footer-back-to-top'));
+  assert.ok(footerSrc.includes('var(--featured-cta-bg'));
+});
+
 test('ZG-36 image payload stays optimized and below-the-fold examples load lazily', () => {
   const imageDir = path.resolve(process.cwd(), 'src/assets/images');
   const imageFiles = fs.readdirSync(imageDir).filter((file) => /\.(webp|jpe?g)$/i.test(file));

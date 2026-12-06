@@ -18,13 +18,51 @@ export const Footer: React.FC<FooterProps> = ({ theme, onOpenPrivacy }) => {
 
   return (
     <footer
-      className="zg-on-dark pt-14 pb-12 sm:pt-16 sm:pb-24"
+      className="zg-on-dark pt-12 pb-10 sm:pt-16 sm:pb-16"
       style={{
         backgroundColor: 'var(--bg-dark)',
         color: 'var(--ink-on-dark)',
       }}
     >
       <div className="zg-container">
+        <div
+          className="mb-10 flex flex-col items-start justify-between gap-5 border-b pb-8 sm:flex-row sm:items-end sm:gap-8"
+          style={{ borderColor: 'var(--border-on-dark)' }}
+        >
+          <div className="max-w-2xl">
+            <Label as="p" variant="on-dark" size="sm">
+              Vrijblijvend kennismaken
+            </Label>
+            <p
+              className="mt-2 font-semibold leading-tight"
+              style={{
+                color: 'var(--ink-on-dark)',
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(1.25rem, 2.5vw, 2rem)',
+              }}
+            >
+              Klaar om jouw volgende website stap te zetten?
+            </p>
+          </div>
+          <a
+            id="footer-contact-cta"
+            href="#contact"
+            onClick={(e) =>
+              handleInPageAnchorClick(e, '#contact', {
+                prefersReduced: Boolean(prefersReduced),
+              })
+            }
+            className="zg-control inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold"
+            style={{
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--featured-cta-bg)',
+              color: 'var(--featured-cta-ink)',
+            }}
+          >
+            Bespreek jouw website
+          </a>
+        </div>
+
         <div className="grid gap-10 md:grid-cols-12">
           {/* Merk en slogan */}
           <div className="md:col-span-5 space-y-4">
