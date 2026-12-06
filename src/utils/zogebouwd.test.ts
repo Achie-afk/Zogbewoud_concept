@@ -1087,6 +1087,24 @@ test('ZG-14 services clearly explain target audience, package differences, and i
   assert.equal(pricingSrc.includes('uppercase'), false);
 });
 
+test('ZG-16 package comparison highlights differences and remains mobile-safe', () => {
+  const pricingSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PricingSection.tsx'),
+    'utf8'
+  );
+  assert.ok(pricingSrc.includes('Verschilt per pakket'));
+  assert.ok(pricingSrc.includes('Verschilt'));
+  assert.ok(pricingSrc.includes('new Set(row.values).size > 1'));
+  assert.ok(pricingSrc.includes('md:hidden'));
+  assert.ok(pricingSrc.includes('hidden md:block'));
+  assert.ok(pricingSrc.includes('overflow-x-auto'));
+
+  const { comparison } = siteContent.pricing;
+  assert.equal(comparison.columns.length, 3);
+  assert.ok(comparison.rows.length >= 6);
+  assert.ok(comparison.rows.every((row) => row.values.length === 3));
+});
+
 test('ZG-15 pricing cards clearly separate one-time build vs optional monthly service and state caveats', () => {
   const { pricing } = siteContent;
   assert.ok(pricing.oneTimeGroup.title.toLowerCase().includes('eenmalig'));
