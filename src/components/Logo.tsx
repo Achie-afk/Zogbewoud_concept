@@ -20,14 +20,6 @@ export const Logo: React.FC<LogoProps> = ({
 }) => {
   const isDarkSurface = surface === 'dark';
 
-  const primaryColor = isDarkSurface
-    ? 'var(--logo-on-dark-primary)'
-    : 'var(--logo-primary)';
-  const accentColor = isDarkSurface
-    ? 'var(--logo-on-dark-accent)'
-    : 'var(--logo-accent)';
-
-  const frameColor = variant === 'compact' ? primaryColor : accentColor;
   const wordmarkStartColor = isDarkSurface
     ? 'var(--logo-on-dark-primary)'
     : 'var(--logo-wordmark-start)';
@@ -39,7 +31,7 @@ export const Logo: React.FC<LogoProps> = ({
 
   const iconSvg = (
     <svg
-      viewBox="0 0 112 72"
+      viewBox="0 0 1024 1024"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       preserveAspectRatio="xMidYMid meet"
@@ -48,27 +40,31 @@ export const Logo: React.FC<LogoProps> = ({
       role={variant === 'compact' ? 'img' : undefined}
       aria-label={variant === 'compact' ? 'ZoGebouwd ZG beeldmerk' : undefined}
     >
-      {/* Browservenster-omlijsting (schuine bovenrand, afgeronde rechterbovenhoek, schuine rechterzijde) */}
+      <rect width="1024" height="1024" rx="64" fill="var(--logo-mark-bg)" />
       <path
-        d="M28 10H96C102.5 10 106.5 14.5 105.5 21L101 41H91L95 22C95.5 19.5 93.5 17.5 91 17.5H22L28 10Z"
-        fill={frameColor}
+        d="M203 50H790C884 50 953 112 958 205C961 249 948 324 935 391"
+        stroke="var(--logo-mark-frame)"
+        strokeWidth="68"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-
-      {/* Drie kleine browser-puntjes rechtsboven */}
-      <circle cx="72" cy="23.5" r="2.6" fill={accentColor} />
-      <circle cx="80" cy="23.5" r="2.6" fill={accentColor} />
-      <circle cx="88" cy="23.5" r="2.6" fill={accentColor} />
-
-      {/* Linker schuine Z-vorm */}
       <path
-        d="M15 31H63L31 61H3L42 39H8L15 31Z"
-        fill={primaryColor}
+        d="M935 391L856 817C847 869 814 904 766 904"
+        stroke="var(--logo-mark-frame)"
+        strokeWidth="68"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-
-      {/* Rechter schuine G-vorm binnen het browservenster */}
+      <circle cx="672" cy="154" r="36" fill="var(--logo-mark-frame)" />
+      <circle cx="792" cy="154" r="36" fill="var(--logo-mark-frame)" />
+      <circle cx="912" cy="154" r="36" fill="var(--logo-mark-frame)" />
       <path
-        d="M72 31H108L96 48H57L78 31Z M57 48H96L88 61H40L57 48Z"
-        fill={accentColor}
+        d="M112 294H416L351 350H48L112 294Z M48 350H351L162 498H32L48 350Z"
+        fill="var(--logo-mark-frame)"
+      />
+      <path
+        d="M487 190H821L716 294H470L487 190Z M470 294H716L430 421H300L470 294Z M300 421H645L575 499H32L300 421Z"
+        fill="var(--accent)"
       />
     </svg>
   );

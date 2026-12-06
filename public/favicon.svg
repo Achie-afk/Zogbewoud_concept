@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="13" fill="#0B0D12"/>
-  <path d="M15 31H46L31 48H6L22 39H9L15 31Z" fill="#FFFFFF"/>
-  <path d="M39 31H59L51 42H29L39 31ZM29 42H51L44 51H23L29 42Z" fill="#2563EB"/>
-  <path d="M20 11H54C58 11 61 14 60 18L58 29H53L55 19C55.5 17 54 15.5 52 15.5H16Z" fill="#FFFFFF"/>
-  <circle cx="43" cy="20" r="2.2" fill="#FFFFFF"/>
-  <circle cx="49" cy="20" r="2.2" fill="#FFFFFF"/>
-  <circle cx="55" cy="20" r="2.2" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="64" fill="#050B30"/>
+  <path d="M203 50H790C884 50 953 112 958 205C961 249 948 324 935 391M935 391L856 817C847 869 814 904 766 904" fill="none" stroke="#FFFFFF" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="672" cy="154" r="36" fill="#FFFFFF"/>
+  <circle cx="792" cy="154" r="36" fill="#FFFFFF"/>
+  <circle cx="912" cy="154" r="36" fill="#FFFFFF"/>
+  <path d="M112 294H416L351 350H48L112 294Z M48 350H351L162 498H32L48 350Z" fill="#FFFFFF"/>
+  <path d="M487 190H821L716 294H470L487 190Z M470 294H716L430 421H300L470 294Z M300 421H645L575 499H32L300 421Z" fill="#2563EB"/>
 </svg>

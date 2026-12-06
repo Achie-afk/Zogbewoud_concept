@@ -122,6 +122,8 @@ html[data-theme="modern-blue"] {
   --logo-wordmark-end: var(--blue);
   --logo-on-dark-primary: var(--white);
   --logo-on-dark-accent: #60a5fa;
+  --logo-mark-bg: #050b30;
+  --logo-mark-frame: #ffffff;
   --featured-cta-bg: var(--blue);
   --featured-cta-ink: var(--white);
 }
