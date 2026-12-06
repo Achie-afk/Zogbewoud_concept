@@ -575,8 +575,22 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       className="py-3 first:pt-0 last:pb-0"
                       style={{ borderColor: 'var(--border-hairline)' }}
                     >
-                      <dt className="zg-caption font-medium" style={{ color: 'var(--ink-muted)' }}>
-                        {row.label}
+                      <dt
+                        className="flex items-center justify-between gap-3 zg-caption font-medium"
+                        style={{ color: 'var(--ink-muted)' }}
+                      >
+                        <span>{row.label}</span>
+                        {new Set(row.values).size > 1 && (
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"
+                            style={{
+                              backgroundColor: 'var(--accent-soft)',
+                              color: 'var(--accent)',
+                            }}
+                          >
+                            Verschilt per pakket
+                          </span>
+                        )}
                       </dt>
                       <dd
                         className="mt-0.5 text-sm font-medium tabular-nums"
@@ -634,7 +648,20 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                         className="py-3.5 px-6 font-medium align-top"
                         style={{ color: 'var(--ink)' }}
                       >
-                        {row.label}
+                        <span className="flex items-center gap-2">
+                          <span>{row.label}</span>
+                          {new Set(row.values).size > 1 && (
+                            <span
+                              className="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"
+                              style={{
+                                backgroundColor: 'var(--accent-soft)',
+                                color: 'var(--accent)',
+                              }}
+                            >
+                              Verschilt
+                            </span>
+                          )}
+                        </span>
                       </th>
                       {row.values.map((val, valIdx) => (
                         <td
