@@ -142,14 +142,11 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
                 prefersReduced: Boolean(prefersReduced),
               })
             }
-            className="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-1.5 focus-visible:outline-2"
-            style={{
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--bg-dark)',
-            }}
+            className="inline-flex items-center whitespace-nowrap shrink-0 py-1 focus-visible:outline-2"
+            style={{ borderRadius: 'var(--radius-sm)' }}
             aria-label="ZoGebouwd, terug naar boven"
           >
-            <Logo variant="full" surface="dark" theme={theme} />
+            <Logo variant="full" surface="light" theme={theme} />
           </a>
 
           {/* Zone 2: 4 single-line nav links */}

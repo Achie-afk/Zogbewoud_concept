@@ -60,7 +60,7 @@ test('resolveTheme defaults safely to modern-blue', () => {
   assert.equal(resolveTheme(null), 'modern-blue');
 });
 
-test('ZG-05 logo uses the uploaded PNG unchanged with responsive sizing', () => {
+test('ZG-05 logo uses the PNG mark with white areas changed to black', () => {
   const pngPath = path.resolve(process.cwd(), 'public/zogebouwd-mark.png');
   assert.ok(fs.existsSync(pngPath));
   assert.ok(fs.statSync(pngPath).size > 1000);
@@ -80,8 +80,8 @@ test('ZG-05 logo uses the uploaded PNG unchanged with responsive sizing', () => 
     path.resolve(process.cwd(), 'src/components/Header.tsx'),
     'utf8'
   );
-  assert.ok(headerSrc.includes('backgroundColor: \'var(--bg-dark)\''));
-  assert.ok(headerSrc.includes('surface="dark"'));
+  assert.ok(headerSrc.includes('surface="light"'));
+  assert.equal(headerSrc.includes('backgroundColor: \'var(--bg-dark)\''), false);
 });
 
 test('ZG-01 final brand direction uses Modern Blue consistently', () => {
