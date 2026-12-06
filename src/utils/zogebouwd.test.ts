@@ -771,6 +771,38 @@ test('ZG-36 image payload stays optimized and below-the-fold examples load lazil
   assert.ok(heroSrc.includes('fetchPriority="high"'));
 });
 
+test('ZG-43 errors and empty states are understandable, accessible, and actionable', () => {
+  const examplesSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'),
+    'utf8'
+  );
+  assert.ok(examplesSrc.includes('role="status"'));
+  assert.ok(examplesSrc.includes('aria-live="polite"'));
+  assert.ok(examplesSrc.includes('Geen demo-concepten gevonden'));
+  assert.ok(examplesSrc.includes("onClick={() => setActiveFilter('all')}"));
+  assert.ok(examplesSrc.includes('Afbeelding niet beschikbaar'));
+  assert.ok(examplesSrc.includes(
+    'aria-label={`Afbeelding niet beschikbaar: ${project.industry}`}'
+  ));
+
+  const heroSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'),
+    'utf8'
+  );
+  assert.ok(heroSrc.includes('Voorbeeldafbeelding niet beschikbaar'));
+  assert.ok(heroSrc.includes(
+    'aria-label={`Voorbeeldafbeelding niet beschikbaar: ${activePreview.businessName}`}'
+  ));
+
+  const contactSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ContactSection.tsx'),
+    'utf8'
+  );
+  assert.ok(contactSrc.includes('role="alert"'));
+  assert.ok(contactSrc.includes('CircleAlert'));
+  assert.ok(contactSrc.includes("backgroundColor: 'var(--bg-surface)'"));
+});
+
 test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee pause toggle, and contrast', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
