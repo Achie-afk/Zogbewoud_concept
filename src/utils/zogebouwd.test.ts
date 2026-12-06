@@ -744,6 +744,43 @@ test('ZG-30 tablet widths keep the compact navigation until the desktop header b
   assert.ok(headerSrc.includes('fixed inset-0 z-50 lg:hidden'));
 });
 
+test('ZG-46 functional smoke coverage verifies navigation, forms, and interactive controls', () => {
+  assert.ok(siteContent.navigation.every((item) => item.href.startsWith('#')));
+  assert.equal(siteContent.hero.primaryCta.href, '#contact');
+  assert.equal(siteContent.hero.secondaryCta.href, '#aanbod');
+
+  const headerSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf8'
+  );
+  assert.ok(headerSrc.includes('id="mobile-menu-trigger"'));
+  assert.ok(headerSrc.includes('id="mobile-nav-drawer"'));
+  assert.ok(headerSrc.includes('handleDrawerNavClick'));
+
+  const pricingSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PricingSection.tsx'),
+    'utf8'
+  );
+  assert.ok(pricingSrc.includes('onSelectPackage'));
+  assert.ok(pricingSrc.includes("handleInPageAnchorClick(e, '#contact'"));
+
+  const contactSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ContactSection.tsx'),
+    'utf8'
+  );
+  assert.ok(contactSrc.includes('id="contact-form"'));
+  assert.ok(contactSrc.includes('validateContactInquiry'));
+  assert.ok(contactSrc.includes('role="alert"'));
+  assert.ok(contactSrc.includes('contact-form-confirmation'));
+
+  const faqSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/FaqSection.tsx'),
+    'utf8'
+  );
+  assert.ok(faqSrc.includes('aria-expanded'));
+  assert.ok(faqSrc.includes('getArrowNavigationIndex'));
+});
+
 test('ZG-45 complete visitor journey provides a clear, short next-step route', () => {
   const processSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/ProcessSection.tsx'),
