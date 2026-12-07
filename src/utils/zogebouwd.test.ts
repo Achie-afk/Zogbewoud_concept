@@ -1399,12 +1399,14 @@ test('contact API validates input, blocks bots via honeypot, returns honest prep
     assert.equal(healthRes.status, 200);
     assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
-    assert.equal(healthRes.headers.get('x-frame-options'), 'DENY');
-    assert.equal(healthRes.headers.get('content-security-policy'), "frame-ancestors 'none'");
+    assert.equal(healthRes.headers.get('x-frame-options'), null);
+    assert.equal(healthRes.headers.get('content-security-policy'), null);
     assert.equal(
       healthRes.headers.get('permissions-policy'),
       'camera=(), microphone=(), geolocation=()'
     );
+    const viteCfg = fs.readFileSync(path.resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+    assert.ok(viteCfg.includes('allowedHosts: true'));
     const healthJson = (await healthRes.json()) as { ok: boolean; directDeliveryConfigured: boolean };
     assert.equal(healthJson.ok, true);
     assert.equal(typeof healthJson.directDeliveryConfigured, 'boolean');

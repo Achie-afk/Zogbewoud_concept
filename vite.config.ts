@@ -38,6 +38,8 @@ export default defineConfig(() => {
       include: ['react', 'react-dom', 'react-dom/client', 'motion/react', 'lucide-react'],
     },
     server: {
+      // Allow AI Studio preview proxy hosts (ais-dev-*.run.app) in Vite 8+
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
