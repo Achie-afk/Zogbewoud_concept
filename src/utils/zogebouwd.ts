@@ -642,13 +642,17 @@ export function buildContactInquiryMessage(
   };
 }
 
-export type ContactSubmissionStatus = 'sent' | 'prepared';
+export type ContactSubmissionStatus =
+  | 'sent'
+  | 'prepared'
+  | 'not_configured'
+  | 'failed';
 
 export interface ContactSubmissionResponse {
   ok: boolean;
   status: ContactSubmissionStatus;
   channel?: 'email' | 'webhook';
-  reason?: 'no_transport_configured' | 'delivery_fallback' | 'ignored';
+  reason?: 'no_transport_configured' | 'delivery_fallback' | 'rate_limited' | 'ignored';
   message?: string;
   errors?: ContactInquiryErrors;
   inquiry?: {

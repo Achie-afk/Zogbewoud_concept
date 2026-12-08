@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import compression from 'compression';
 import express from 'express';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -15,7 +16,8 @@ import {
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const IS_COMPILED_SERVER = path.basename(path.dirname(import.meta.filename)) === 'dist';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 10;
@@ -57,7 +59,7 @@ function isPrivateOrLoopbackHost(hostname: string): boolean {
 function validateOutboundWebhookUrl(rawUrl: string): URL | null {
   try {
     const parsed = new URL(rawUrl.trim());
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    if (parsed.protocol !== 'https:') {
       return null;
     }
     if (!parsed.hostname || isPrivateOrLoopbackHost(parsed.hostname)) {
@@ -70,11 +72,34 @@ function validateOutboundWebhookUrl(rawUrl: string): URL | null {
 }
 
 function hasResendTransport(): boolean {
+  const toEmail = process.env.CONTACT_TO_EMAIL?.trim() ?? '';
+  const fromEmail = process.env.CONTACT_FROM_EMAIL?.trim() ?? '';
   return Boolean(
     process.env.RESEND_API_KEY?.trim() &&
-      process.env.CONTACT_TO_EMAIL?.trim() &&
-      process.env.CONTACT_FROM_EMAIL?.trim()
+      EMAIL_PATTERN.test(toEmail) &&
+      EMAIL_PATTERN.test(fromEmail)
   );
+}
+
+function getPublicSiteUrl(): URL | null {
+  try {
+    const raw = process.env.PUBLIC_SITE_URL?.trim();
+    if (!raw) return null;
+    const parsed = new URL(raw);
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.username ||
+      parsed.password ||
+      parsed.pathname !== '/' ||
+      parsed.search ||
+      parsed.hash
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 function getSafeWebhookUrl(): URL | null {
@@ -85,6 +110,19 @@ function getSafeWebhookUrl(): URL | null {
 
 function isDirectDeliveryConfigured(): boolean {
   return hasResendTransport() || getSafeWebhookUrl() !== null;
+}
+
+function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === 'production' || IS_COMPILED_SERVER;
+}
+
+function getMissingProductionConfiguration(): string[] {
+  const missing: string[] = [];
+  if (!getPublicSiteUrl()) missing.push('PUBLIC_SITE_URL');
+  if (!isDirectDeliveryConfigured()) {
+    missing.push('RESEND_API_KEY + CONTACT_TO_EMAIL + CONTACT_FROM_EMAIL or CONTACT_WEBHOOK_URL');
+  }
+  return missing;
 }
 
 function checkRateLimit(clientKey: string): boolean {
@@ -206,12 +244,27 @@ export async function createApp(options: CreateAppOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use(compression());
 
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    if (IS_PRODUCTION && _req.secure) {
+    res.setHeader(
+      'Content-Security-Policy',
+      [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: https:",
+        `connect-src 'self'${isProductionRuntime() ? '' : ' ws: wss:'}`,
+      ].join('; ')
+    );
+    if (isProductionRuntime() && _req.secure) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     }
     next();
@@ -220,9 +273,16 @@ export async function createApp(options: CreateAppOptions = {}) {
   app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({
-      ok: true,
-      directDeliveryConfigured: isDirectDeliveryConfigured(),
+    const directDeliveryConfigured = isDirectDeliveryConfigured();
+    const missingConfiguration = isProductionRuntime()
+      ? getMissingProductionConfiguration()
+      : [];
+    const ready = missingConfiguration.length === 0;
+    res.status(ready ? 200 : 503).json({
+      ok: ready,
+      ready,
+      directDeliveryConfigured,
+      missingConfiguration,
     });
   });
 
@@ -231,7 +291,8 @@ export async function createApp(options: CreateAppOptions = {}) {
     if (!checkRateLimit(clientIp)) {
       const rateLimitResponse: ContactSubmissionResponse = {
         ok: false,
-        status: 'prepared',
+        status: 'failed',
+        reason: 'rate_limited',
         message:
           'Te veel aanvragen achter elkaar. Wacht enkele minuten of stuur direct een e-mail naar info@zogebouwd.nl.',
       };
@@ -271,7 +332,7 @@ export async function createApp(options: CreateAppOptions = {}) {
     if (Object.keys(validationErrors).length > 0) {
       res.status(400).json({
         ok: false,
-        status: 'prepared',
+        status: 'failed',
         errors: validationErrors,
         message: 'Controleer de gemarkeerde velden voordat je het bericht verstuurt.',
       } satisfies ContactSubmissionResponse);
@@ -295,17 +356,16 @@ export async function createApp(options: CreateAppOptions = {}) {
             channel: 'email',
             message:
               'Je aanvraag is rechtstreeks verstuurd naar Ahmad en Abdulkarim.',
-            inquiry: built,
           } satisfies ContactSubmissionResponse);
           return;
         }
         console.error('Contact email transport returned non-OK status.');
-        res.status(200).json({
-          ok: true,
-          status: 'prepared',
+        res.status(502).json({
+          ok: false,
+          status: 'failed',
           reason: 'delivery_fallback',
           message:
-            'Rechtstreeks versturen lukte niet meteen. Je bericht staat hieronder wel direct klaar om zelf te versturen.',
+            'Je aanvraag is niet verzonden. Gebruik een van de alternatieve contactmogelijkheden hieronder.',
           inquiry: built,
         } satisfies ContactSubmissionResponse);
         return;
@@ -328,49 +388,54 @@ export async function createApp(options: CreateAppOptions = {}) {
             channel: 'webhook',
             message:
               'Je aanvraag is rechtstreeks verstuurd naar Ahmad en Abdulkarim.',
-            inquiry: built,
           } satisfies ContactSubmissionResponse);
           return;
         }
         console.error('Contact webhook transport returned non-OK status.');
-        res.status(200).json({
-          ok: true,
-          status: 'prepared',
+        res.status(502).json({
+          ok: false,
+          status: 'failed',
           reason: 'delivery_fallback',
           message:
-            'Rechtstreeks versturen lukte niet meteen. Je bericht staat hieronder wel direct klaar om zelf te versturen.',
+            'Je aanvraag is niet verzonden. Gebruik een van de alternatieve contactmogelijkheden hieronder.',
           inquiry: built,
         } satisfies ContactSubmissionResponse);
         return;
       }
 
-      res.status(200).json({
-        ok: true,
-        status: 'prepared',
+      res.status(503).json({
+        ok: false,
+        status: 'not_configured',
         reason: 'no_transport_configured',
         message:
-          'Je bericht is gecontroleerd en klaargezet. Omdat er nog geen automatische e-mailkoppeling actief is, moet je het bericht hieronder nog zelf verzenden.',
+          'Je aanvraag is niet verzonden omdat automatische verzending niet is ingesteld. Gebruik een van de alternatieve contactmogelijkheden hieronder.',
         inquiry: built,
       } satisfies ContactSubmissionResponse);
     } catch {
       console.error('Contact delivery encountered a network or timeout error.');
-      res.status(200).json({
-        ok: true,
-        status: 'prepared',
+      res.status(502).json({
+        ok: false,
+        status: 'failed',
         reason: 'delivery_fallback',
         message:
-          'Rechtstreeks versturen lukte niet meteen. Je bericht staat hieronder wel direct klaar om zelf te versturen.',
+          'Je aanvraag is niet verzonden. Gebruik een van de alternatieve contactmogelijkheden hieronder.',
         inquiry: built,
       } satisfies ContactSubmissionResponse);
     }
   });
 
   if (serveFrontend) {
-    if (IS_PRODUCTION) {
-      const distDir = path.resolve(import.meta.dirname, 'dist');
+    if (isProductionRuntime()) {
+      const distDir = IS_COMPILED_SERVER
+        ? path.dirname(import.meta.filename)
+        : path.resolve(import.meta.dirname, 'dist');
       if (fs.existsSync(distDir)) {
         app.use(express.static(distDir, { index: false }));
-        app.get('*', (_req: Request, res: Response) => {
+        app.get('*', (req: Request, res: Response) => {
+          if (req.path.startsWith('/api/') || path.extname(req.path)) {
+            res.sendStatus(404);
+            return;
+          }
           res.sendFile(path.join(distDir, 'index.html'));
         });
       }

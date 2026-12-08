@@ -1382,7 +1382,20 @@ test('pre-launch checks: shared keyboard nav helper, single-line sanitization, s
   assert.equal(css.includes('--container-narrow'), false);
 });
 
-test('contact API validates input, blocks bots via honeypot, returns honest prepared status, and enforces rate limits', async () => {
+test('contact API validates input, blocks bots, reports unconfigured delivery honestly, and enforces rate limits', async () => {
+  const originalEnvironment = {
+    NODE_ENV: process.env.NODE_ENV,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    CONTACT_TO_EMAIL: process.env.CONTACT_TO_EMAIL,
+    CONTACT_FROM_EMAIL: process.env.CONTACT_FROM_EMAIL,
+    CONTACT_WEBHOOK_URL: process.env.CONTACT_WEBHOOK_URL,
+  };
+  process.env.NODE_ENV = 'test';
+  delete process.env.RESEND_API_KEY;
+  delete process.env.CONTACT_TO_EMAIL;
+  delete process.env.CONTACT_FROM_EMAIL;
+  delete process.env.CONTACT_WEBHOOK_URL;
+
   const app = await createApp({ serveFrontend: false });
   const server = await new Promise<import('node:http').Server>((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
@@ -1400,7 +1413,10 @@ test('contact API validates input, blocks bots via honeypot, returns honest prep
     assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
     assert.equal(healthRes.headers.get('x-frame-options'), null);
-    assert.equal(healthRes.headers.get('content-security-policy'), null);
+    assert.match(
+      healthRes.headers.get('content-security-policy') ?? '',
+      /default-src 'self'/
+    );
     assert.equal(
       healthRes.headers.get('permissions-policy'),
       'camera=(), microphone=(), geolocation=()'
@@ -1446,15 +1462,15 @@ test('contact API validates input, blocks bots via honeypot, returns honest prep
         message: 'Graag kennismaken volgende week.',
       }),
     });
-    assert.equal(validRes.status, 200);
+    assert.equal(validRes.status, 503);
     const validJson = (await validRes.json()) as {
       ok: boolean;
       status: string;
       reason?: string;
       inquiry?: { subject: string; body: string; emailHref: string };
     };
-    assert.equal(validJson.ok, true);
-    assert.equal(validJson.status, 'prepared');
+    assert.equal(validJson.ok, false);
+    assert.equal(validJson.status, 'not_configured');
     assert.equal(validJson.reason, 'no_transport_configured');
     assert.ok(validJson.inquiry?.body.includes('Bakkerij De Zeeland'));
     assert.ok(validJson.inquiry?.emailHref.startsWith('mailto:info@zogebouwd.nl'));
@@ -1476,6 +1492,105 @@ test('contact API validates input, blocks bots via honeypot, returns honest prep
     await new Promise<void>((resolve, reject) => {
       server.close((err) => (err ? reject(err) : resolve()));
     });
+    for (const [key, value] of Object.entries(originalEnvironment)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test('contact API only reports sent after provider confirmation and distinguishes production readiness', async () => {
+  const originalEnvironment = {
+    NODE_ENV: process.env.NODE_ENV,
+    PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    CONTACT_TO_EMAIL: process.env.CONTACT_TO_EMAIL,
+    CONTACT_FROM_EMAIL: process.env.CONTACT_FROM_EMAIL,
+    CONTACT_WEBHOOK_URL: process.env.CONTACT_WEBHOOK_URL,
+  };
+  const originalFetch = globalThis.fetch;
+  process.env.NODE_ENV = 'production';
+  process.env.PUBLIC_SITE_URL = 'https://website.example';
+  process.env.RESEND_API_KEY = 'test-api-key';
+  process.env.CONTACT_TO_EMAIL = 'inbox@example.nl';
+  process.env.CONTACT_FROM_EMAIL = 'website@example.nl';
+  delete process.env.CONTACT_WEBHOOK_URL;
+
+  const app = await createApp({ serveFrontend: false });
+  const server = await new Promise<import('node:http').Server>((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+
+  try {
+    const address = server.address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Expected ephemeral TCP port');
+    }
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    globalThis.fetch = async (input, init) =>
+      String(input).startsWith(baseUrl)
+        ? originalFetch(input, init)
+        : new Response(null, { status: 202 });
+    const successResponse = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '198.51.100.10',
+      },
+      body: JSON.stringify({ name: 'Test Bezoeker', replyTo: 'test@example.nl' }),
+    });
+    const successJson = (await successResponse.json()) as {
+      ok: boolean;
+      status: string;
+      inquiry?: unknown;
+    };
+    assert.equal(successResponse.status, 200);
+    assert.equal(successJson.ok, true);
+    assert.equal(successJson.status, 'sent');
+    assert.equal(successJson.inquiry, undefined);
+
+    globalThis.fetch = async (input, init) =>
+      String(input).startsWith(baseUrl)
+        ? originalFetch(input, init)
+        : new Response(null, { status: 503 });
+    const failedResponse = await fetch(`${baseUrl}/api/contact`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '198.51.100.10',
+      },
+      body: JSON.stringify({ name: 'Test Bezoeker', replyTo: 'test@example.nl' }),
+    });
+    const failedJson = (await failedResponse.json()) as {
+      ok: boolean;
+      status: string;
+      reason?: string;
+    };
+    assert.equal(failedResponse.status, 502);
+    assert.equal(failedJson.ok, false);
+    assert.equal(failedJson.status, 'failed');
+    assert.equal(failedJson.reason, 'delivery_fallback');
+
+    delete process.env.PUBLIC_SITE_URL;
+    const healthResponse = await fetch(`${baseUrl}/api/health`);
+    const healthJson = (await healthResponse.json()) as {
+      ready: boolean;
+      missingConfiguration: string[];
+    };
+    assert.equal(healthResponse.status, 503);
+    assert.equal(healthJson.ready, false);
+    assert.ok(healthJson.missingConfiguration.includes('PUBLIC_SITE_URL'));
+    assert.equal(JSON.stringify(healthJson).includes('test-api-key'), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    await new Promise<void>((resolve, reject) => {
+      server.close((err) => (err ? reject(err) : resolve()));
+    });
+    for (const [key, value] of Object.entries(originalEnvironment)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   }
 });
 

@@ -9,10 +9,27 @@ import salonPreviewImg from '../assets/images/hero_salon_preview_1796244703107.w
 import bakeryPreviewImg from '../assets/images/hero_bakery_preview_1796244703007.webp';
 import workshopPreviewImg from '../assets/images/hero_workshop_preview_1796244704024.webp';
 
-const PREVIEW_IMAGES: Record<HeroPreviewImageKey, string> = {
-  salon: salonPreviewImg,
-  bakery: bakeryPreviewImg,
-  workshop: workshopPreviewImg,
+interface ResponsivePreviewImage {
+  src: string;
+  srcSet: string;
+}
+
+const PREVIEW_IMAGES: Record<HeroPreviewImageKey, ResponsivePreviewImage> = {
+  salon: {
+    src: salonPreviewImg,
+    srcSet:
+      '/images/responsive/hero_salon_preview_1796244703107-480.webp 480w, /images/responsive/hero_salon_preview_1796244703107-768.webp 768w, /images/responsive/hero_salon_preview_1796244703107-1024.webp 1024w, /images/responsive/hero_salon_preview_1796244703107-1100.webp 1100w',
+  },
+  bakery: {
+    src: bakeryPreviewImg,
+    srcSet:
+      '/images/responsive/hero_bakery_preview_1796244703007-480.webp 480w, /images/responsive/hero_bakery_preview_1796244703007-768.webp 768w, /images/responsive/hero_bakery_preview_1796244703007-1024.webp 1024w, /images/responsive/hero_bakery_preview_1796244703007-1100.webp 1100w',
+  },
+  workshop: {
+    src: workshopPreviewImg,
+    srcSet:
+      '/images/responsive/hero_workshop_preview_1796244704024-480.webp 480w, /images/responsive/hero_workshop_preview_1796244704024-768.webp 768w, /images/responsive/hero_workshop_preview_1796244704024-1024.webp 1024w, /images/responsive/hero_workshop_preview_1796244704024-1100.webp 1100w',
+  },
 };
 
 interface HeroShowcaseProps {
@@ -35,7 +52,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
   const [ctaFeedback, setCtaFeedback] = useState(false);
   const prefersReduced = useReducedMotion();
   const panelMotion = getPanelMotionConfig(Boolean(prefersReduced));
-  const imageSrc = PREVIEW_IMAGES[activePreview.imageKey];
+  const image = PREVIEW_IMAGES[activePreview.imageKey];
   const imageFailed = Boolean(failedImages[activePreview.imageKey]);
   const activePage = activePreview.pages[activePageIndex] ?? activePreview.pages[0];
 
@@ -236,7 +253,9 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             >
               {!imageFailed ? (
                 <img
-                  src={imageSrc}
+                  src={image.src}
+                  srcSet={image.srcSet}
+                  sizes="(min-width: 1024px) 520px, (min-width: 640px) 90vw, 345px"
                   alt={activePreview.imageAlt}
                   width={1120}
                   height={625}
@@ -413,7 +432,9 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             >
               {!imageFailed ? (
                 <img
-                  src={imageSrc}
+                  src={image.src}
+                  srcSet={image.srcSet}
+                  sizes="(min-width: 640px) 90vw, 345px"
                   alt=""
                   referrerPolicy="no-referrer"
                   decoding="async"

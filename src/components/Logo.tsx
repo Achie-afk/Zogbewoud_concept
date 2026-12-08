@@ -31,6 +31,8 @@ export const Logo: React.FC<LogoProps> = ({
   const iconImage = (
     <img
       src="/zogebouwd-mark.png"
+      srcSet="/zogebouwd-mark-160.png 160w, /zogebouwd-mark.png 796w"
+      sizes={variant === 'compact' ? '40px' : '32px'}
       alt={variant === 'compact' ? 'ZoGebouwd ZG beeldmerk' : ''}
       aria-hidden={variant === 'full' ? 'true' : undefined}
       className={variant === 'compact' ? 'h-10 w-10 shrink-0 rounded-sm object-contain' : 'h-8 w-8 shrink-0 rounded-sm object-contain'}
