@@ -249,7 +249,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
         status: 'prepared',
         reason: 'delivery_fallback',
         notice:
-          'Er was geen directe verzendverbinding beschikbaar. Je bericht is wel bewaard en klaargezet om hieronder zelf te versturen.',
+          'Er was geen verbinding met de verzenddienst. Je aanvraag is niet verzonden; gebruik een van de alternatieve contactmogelijkheden hieronder.',
         inquiry: built,
       });
     } finally {
