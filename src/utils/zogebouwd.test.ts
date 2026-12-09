@@ -26,6 +26,7 @@ import {
   getArrowNavigationIndex,
 } from './zogebouwd';
 import { createApp } from '../../server';
+import { isPublicIpAddress, resolvePublicWebhookAddress } from './outboundWebhook';
 import { siteContent } from '../data/siteContent';
 import {
   BUTTON_VARIANTS,
@@ -52,6 +53,27 @@ function collectTsxFiles(dir: string): string[] {
   }
   return files;
 }
+
+test('outbound webhook destinations reject non-public and mixed DNS answers', async () => {
+  assert.equal(isPublicIpAddress('8.8.8.8'), true);
+  assert.equal(isPublicIpAddress('2606:4700:4700::1111'), true);
+  assert.equal(isPublicIpAddress('10.0.0.8'), false);
+  assert.equal(isPublicIpAddress('127.0.0.1'), false);
+  assert.equal(isPublicIpAddress('::ffff:127.0.0.1'), false);
+  assert.equal(isPublicIpAddress('2001:db8::1'), false);
+
+  const resolved = await resolvePublicWebhookAddress('webhook.example', async () => [
+    { address: '8.8.8.8', family: 4 },
+    { address: '2001:4860:4860::8888', family: 6 },
+  ]);
+  assert.deepEqual(resolved, { address: '8.8.8.8', family: 4 });
+
+  const mixed = await resolvePublicWebhookAddress('webhook.example', async () => [
+    { address: '8.8.8.8', family: 4 },
+    { address: '10.0.0.8', family: 4 },
+  ]);
+  assert.equal(mixed, null);
+});
 
 test('resolveTheme defaults safely to modern-blue', () => {
   assert.equal(resolveTheme('modern-blue'), 'modern-blue');
@@ -1417,6 +1439,10 @@ test('contact API validates input, blocks bots, reports unconfigured delivery ho
       healthRes.headers.get('content-security-policy') ?? '',
       /default-src 'self'/
     );
+    assert.match(
+      healthRes.headers.get('content-security-policy') ?? '',
+      /frame-ancestors 'self' https:\/\/aistudio\.google\.com/
+    );
     assert.equal(
       healthRes.headers.get('permissions-policy'),
       'camera=(), microphone=(), geolocation=()'
@@ -1479,7 +1505,10 @@ test('contact API validates input, blocks bots, reports unconfigured delivery ho
     for (let i = 0; i < 12; i++) {
       const burstRes = await fetch(`${baseUrl}/api/contact`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': `198.51.100.${i}`,
+        },
         body: JSON.stringify({ name: 'Test', replyTo: 'test@bedrijf.nl' }),
       });
       if (burstRes.status === 429) {
@@ -1507,6 +1536,7 @@ test('contact API only reports sent after provider confirmation and distinguishe
     CONTACT_TO_EMAIL: process.env.CONTACT_TO_EMAIL,
     CONTACT_FROM_EMAIL: process.env.CONTACT_FROM_EMAIL,
     CONTACT_WEBHOOK_URL: process.env.CONTACT_WEBHOOK_URL,
+    TRUST_PROXY_HOPS: process.env.TRUST_PROXY_HOPS,
   };
   const originalFetch = globalThis.fetch;
   process.env.NODE_ENV = 'production';
@@ -1514,6 +1544,7 @@ test('contact API only reports sent after provider confirmation and distinguishe
   process.env.RESEND_API_KEY = 'test-api-key';
   process.env.CONTACT_TO_EMAIL = 'inbox@example.nl';
   process.env.CONTACT_FROM_EMAIL = 'website@example.nl';
+  process.env.TRUST_PROXY_HOPS = '1';
   delete process.env.CONTACT_WEBHOOK_URL;
 
   const app = await createApp({ serveFrontend: false });
@@ -1527,6 +1558,15 @@ test('contact API only reports sent after provider confirmation and distinguishe
       throw new Error('Expected ephemeral TCP port');
     }
     const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    const readyResponse = await fetch(`${baseUrl}/api/health`);
+    const readyJson = (await readyResponse.json()) as {
+      ready: boolean;
+      missingConfiguration: string[];
+    };
+    assert.equal(readyResponse.status, 200);
+    assert.equal(readyJson.ready, true);
+    assert.deepEqual(readyJson.missingConfiguration, []);
 
     globalThis.fetch = async (input, init) =>
       String(input).startsWith(baseUrl)
@@ -1573,6 +1613,7 @@ test('contact API only reports sent after provider confirmation and distinguishe
     assert.equal(failedJson.reason, 'delivery_fallback');
 
     delete process.env.PUBLIC_SITE_URL;
+    delete process.env.TRUST_PROXY_HOPS;
     const healthResponse = await fetch(`${baseUrl}/api/health`);
     const healthJson = (await healthResponse.json()) as {
       ready: boolean;
@@ -1581,6 +1622,7 @@ test('contact API only reports sent after provider confirmation and distinguishe
     assert.equal(healthResponse.status, 503);
     assert.equal(healthJson.ready, false);
     assert.ok(healthJson.missingConfiguration.includes('PUBLIC_SITE_URL'));
+    assert.ok(healthJson.missingConfiguration.includes('TRUST_PROXY_HOPS'));
     assert.equal(JSON.stringify(healthJson).includes('test-api-key'), false);
   } finally {
     globalThis.fetch = originalFetch;

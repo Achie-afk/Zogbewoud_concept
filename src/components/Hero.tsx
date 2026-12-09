@@ -54,7 +54,11 @@ export const Hero: React.FC = () => {
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="mb-3"
             >
-              <Label as="p" variant="eyebrow">
+              <Label
+                as="p"
+                variant="eyebrow"
+                style={{ color: 'var(--accent-hover)' }}
+              >
                 {siteContent.hero.label}
               </Label>
             </motion.div>
