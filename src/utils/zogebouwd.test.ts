@@ -968,16 +968,29 @@ test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee 
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   };
 
+  const modernBlueCss = css.split('html[data-theme="warm-minimalism"]')[0];
+  assert.ok(modernBlueCss.includes('--light-gray: #f4f5f7;'));
+  assert.ok(modernBlueCss.includes('--dark: #171a21;'));
+  assert.ok(modernBlueCss.includes('--blue: #2563eb;'));
+  assert.ok(modernBlueCss.includes('--spotlight-color: rgba(23, 26, 33, 0.07);'));
+  assert.ok(modernBlueCss.includes('--hero-mesh-1: rgba(23, 26, 33, 0.12);'));
+  assert.ok(modernBlueCss.includes('--hero-mesh-2: rgba(23, 26, 33, 0.08);'));
   assert.ok(css.includes('--slate: #505e73;'));
   assert.ok(css.includes('--logo-accent: #7a6d5d;'));
 
   const aaTextPairs: Array<[string, string, string]> = [
-    ['modern-blue ink / bg-base', '#0b0d12', '#ffffff'],
+    ['modern-blue ink / bg-base', '#171a21', '#ffffff'],
+    ['modern-blue ink / bg-surface', '#171a21', '#f4f5f7'],
+    ['modern-blue ink-secondary / bg-base', '#334155', '#ffffff'],
+    ['modern-blue ink-secondary / bg-surface', '#334155', '#f4f5f7'],
     ['modern-blue ink-muted / bg-base', '#505e73', '#ffffff'],
-    ['modern-blue ink-muted / bg-surface', '#505e73', '#f1f5f9'],
-    ['modern-blue accent / bg-surface', '#2563eb', '#f1f5f9'],
+    ['modern-blue ink-muted / bg-surface', '#505e73', '#f4f5f7'],
+    ['modern-blue accent / bg-base', '#2563eb', '#ffffff'],
+    ['modern-blue accent / bg-surface', '#2563eb', '#f4f5f7'],
     ['modern-blue accent-contrast / accent', '#ffffff', '#2563eb'],
-    ['modern-blue ink-on-dark-muted / bg-dark', '#cbd5e1', '#0b0d12'],
+    ['modern-blue accent-hover / accent-contrast', '#ffffff', '#1d4ed8'],
+    ['modern-blue focus / bg-dark', '#ffffff', '#171a21'],
+    ['modern-blue ink-on-dark-muted / bg-dark', '#cbd5e1', '#171a21'],
     ['warm ink / bg-base', '#252525', '#f3f0e9'],
     ['warm ink-muted / bg-base', '#55514b', '#f3f0e9'],
     ['warm ink-muted / bg-surface', '#55514b', '#ddd7cc'],
@@ -987,13 +1000,17 @@ test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee 
   for (const [label, fg, bg] of aaTextPairs) {
     assert.ok(contrastRatio(fg, bg) >= 4.5, `${label} contrast must be >= 4.5:1`);
   }
+  assert.ok(
+    contrastRatio('#60a5fa', '#171a21') >= 3.0,
+    'modern-blue logo accent on dark surface must be >= 3:1'
+  );
   assert.ok(contrastRatio('#7a6d5d', '#f3f0e9') >= 3.0, 'warm logo accent graphic >= 3.0:1');
 
   const controlBorder = css.match(/--control-border:\s*(#[\da-f]{6});/i)?.[1];
   assert.ok(controlBorder, 'Missing explicit control border color');
   for (const [label, background] of [
     ['modern-blue base', '#ffffff'],
-    ['modern-blue surface', '#f1f5f9'],
+    ['modern-blue surface', '#f4f5f7'],
     ['warm-minimalism base', '#f3f0e9'],
     ['warm-minimalism surface', '#ddd7cc'],
   ]) {
