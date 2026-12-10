@@ -277,7 +277,7 @@ export async function createApp(options: CreateAppOptions = {}) {
         "form-action 'self'",
         "frame-ancestors 'self' https://aistudio.google.com",
         "object-src 'none'",
-        "script-src 'self'",
+        isProductionRuntime() ? "script-src 'self'" : "script-src 'self' 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' data: https:",
