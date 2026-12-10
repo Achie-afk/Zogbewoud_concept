@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useRef } from 'react';
+import { useRef, type RefObject } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
@@ -7,16 +7,30 @@ import { handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
 import { Card, Label, SectionHeader, Button } from './ui';
 
+const AnimatedProcessProgress: React.FC<{ target: RefObject<HTMLDivElement | null> }> = ({
+  target,
+}) => {
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ['start 72%', 'end 68%'],
+  });
+  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="absolute left-[19px] top-4 bottom-4 w-[2px] origin-top"
+      style={{
+        backgroundColor: 'var(--accent)',
+        scaleY: lineScaleY,
+      }}
+    />
+  );
+};
+
 export const ProcessSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 72%', 'end 68%'],
-  });
-
-  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
     <section
@@ -88,7 +102,7 @@ export const ProcessSection: React.FC = () => {
               style={{ backgroundColor: 'var(--border-hairline)' }}
             />
 
-            {/* Actieve scroll-lijn (statisch bij reduced motion) */}
+            {/* Alleen bij normale bewegingsvoorkeur volgt de lijn de scrollpositie. */}
             {prefersReduced ? (
               <div
                 aria-hidden="true"
@@ -96,14 +110,7 @@ export const ProcessSection: React.FC = () => {
                 style={{ backgroundColor: 'var(--accent)' }}
               />
             ) : (
-              <motion.div
-                aria-hidden="true"
-                className="absolute left-[19px] top-4 bottom-4 w-[2px] origin-top"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  scaleY: lineScaleY,
-                }}
-              />
+              <AnimatedProcessProgress target={containerRef} />
             )}
 
             <ol className="space-y-5 sm:space-y-7">

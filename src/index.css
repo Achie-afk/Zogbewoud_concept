@@ -493,65 +493,6 @@ html[data-theme="warm-minimalism"] {
   background-color: var(--bg-surface);
 }
 
-/* Zachte aurora / mesh beweging in de hero (alleen transform & opacity) */
-@keyframes meshDrift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, -3%, 0) scale(1.04);
-  }
-}
-
-@keyframes marqueeScroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes floatGentle {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -5px, 0);
-  }
-}
-
-.animate-mesh-slow {
-  animation: meshDrift 18s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-float-gentle {
-  animation: none;
-}
-
-@media (min-width: 640px) {
-  .animate-float-gentle {
-    animation: floatGentle 7s ease-in-out infinite;
-    will-change: transform;
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 34s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee[data-paused="true"],
-.marquee-wrapper:hover .animate-marquee,
-.marquee-wrapper:focus-within .animate-marquee {
-  animation-play-state: paused;
-}
-
 /* Skip link voor toetsenbordgebruikers */
 .skip-link {
   position: fixed;
@@ -583,13 +524,6 @@ html[data-theme="warm-minimalism"] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .animate-mesh-slow,
-  .animate-float-gentle,
-  .animate-marquee {
-    animation: none !important;
-    transform: none !important;
   }
 
   .zg-control:active:not(:disabled),
