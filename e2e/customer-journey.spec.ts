@@ -53,6 +53,10 @@ test('main customer journey works without browser errors', async ({ page, isMobi
   await page.goto('/');
   await expect(page).toHaveTitle(/ZoGebouwd/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('#werkwijze ol > li')).toHaveCount(4);
+  await expect(
+    page.getByRole('button', { name: /Privacyverklaring.*nog maken/i })
+  ).toBeVisible();
   await expect
     .poll(() =>
       page

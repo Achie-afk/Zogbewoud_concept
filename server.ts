@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import compression from 'compression';
 import express from 'express';
+import https from 'node:https';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -13,6 +14,7 @@ import {
   type ContactSubmissionResponse,
   type PackageRecommendation,
 } from './src/utils/zogebouwd.ts';
+import { isPublicIpAddress, resolvePublicWebhookAddress } from './src/utils/outboundWebhook.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
@@ -36,30 +38,18 @@ function isPrivateOrLoopbackHost(hostname: string): boolean {
   }
 
   const ipType = net.isIP(lower);
-  if (ipType === 4) {
-    const parts = lower.split('.').map(Number);
-    const [a, b] = parts;
-    if (a === 10 || a === 127 || a === 0) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    return false;
-  }
-
-  if (ipType === 6) {
-    if (lower === '::1' || lower === '::') return true;
-    if (lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('fe80')) {
-      return true;
-    }
-  }
-
-  return false;
+  return ipType !== 0 && !isPublicIpAddress(lower);
 }
 
 function validateOutboundWebhookUrl(rawUrl: string): URL | null {
   try {
     const parsed = new URL(rawUrl.trim());
-    if (parsed.protocol !== 'https:') {
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.username ||
+      parsed.password ||
+      (parsed.port !== '' && parsed.port !== '443')
+    ) {
       return null;
     }
     if (!parsed.hostname || isPrivateOrLoopbackHost(parsed.hostname)) {
@@ -79,6 +69,13 @@ function hasResendTransport(): boolean {
       EMAIL_PATTERN.test(toEmail) &&
       EMAIL_PATTERN.test(fromEmail)
   );
+}
+
+function getTrustedProxyHops(): number | null {
+  const raw = process.env.TRUST_PROXY_HOPS?.trim();
+  if (!raw || !/^\d+$/.test(raw)) return null;
+  const hops = Number(raw);
+  return Number.isSafeInteger(hops) ? hops : null;
 }
 
 function getPublicSiteUrl(): URL | null {
@@ -119,6 +116,7 @@ function isProductionRuntime(): boolean {
 function getMissingProductionConfiguration(): string[] {
   const missing: string[] = [];
   if (!getPublicSiteUrl()) missing.push('PUBLIC_SITE_URL');
+  if (getTrustedProxyHops() === null) missing.push('TRUST_PROXY_HOPS');
   if (!isDirectDeliveryConfigured()) {
     missing.push('RESEND_API_KEY + CONTACT_TO_EMAIL + CONTACT_FROM_EMAIL or CONTACT_WEBHOOK_URL');
   }
@@ -220,19 +218,40 @@ async function deliverViaWebhook(
     message: string;
   }
 ): Promise<boolean> {
-  const response = await fetch(webhookUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    redirect: 'error',
-    body: JSON.stringify({
-      source: 'zogebouwd-website',
-      submittedAt: new Date().toISOString(),
-      ...payload,
-    }),
-    signal: AbortSignal.timeout(8000),
+  const destination = await resolvePublicWebhookAddress(webhookUrl.hostname);
+  if (!destination) {
+    throw new Error('Webhook host did not resolve exclusively to public IP addresses.');
+  }
+
+  const body = JSON.stringify({
+    source: 'zogebouwd-website',
+    submittedAt: new Date().toISOString(),
+    ...payload,
   });
 
-  return response.ok;
+  return new Promise<boolean>((resolve, reject) => {
+    const request = https.request(
+      webhookUrl,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(body),
+        },
+        signal: AbortSignal.timeout(8000),
+        lookup: (_hostname, _options, callback) =>
+          callback(null, destination.address, destination.family),
+      },
+      (response) => {
+        response.resume();
+        response.once('end', () =>
+          resolve(response.statusCode !== undefined && response.statusCode >= 200 && response.statusCode < 300)
+        );
+      }
+    );
+    request.once('error', reject);
+    request.end(body);
+  });
 }
 
 export interface CreateAppOptions {
@@ -243,7 +262,7 @@ export async function createApp(options: CreateAppOptions = {}) {
   const { serveFrontend = true } = options;
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', getTrustedProxyHops() ?? false);
   app.use(compression());
 
   app.use((_req, res, next) => {
@@ -256,6 +275,7 @@ export async function createApp(options: CreateAppOptions = {}) {
         "default-src 'self'",
         "base-uri 'self'",
         "form-action 'self'",
+        "frame-ancestors 'self' https://aistudio.google.com",
         "object-src 'none'",
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",

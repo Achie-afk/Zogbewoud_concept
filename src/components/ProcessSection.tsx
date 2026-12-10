@@ -108,11 +108,9 @@ export const ProcessSection: React.FC = () => {
 
             <ol className="space-y-5 sm:space-y-7">
               {siteContent.process.steps.map((step, index) => (
-                <Reveal key={step.number} delay={index * 0.06}>
-                  <li className="relative flex items-start gap-4 sm:gap-6">
-                    <Label variant="step">
-                      {step.number}
-                    </Label>
+                <li key={step.number}>
+                  <Reveal delay={index * 0.06} className="flex items-start gap-4 sm:gap-6">
+                    <Label variant="step">{step.number}</Label>
 
                     <Card variant="surface" padding="md" className="min-w-0 flex-1">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -156,8 +154,8 @@ export const ProcessSection: React.FC = () => {
                         </div>
                       </div>
                     </Card>
-                  </li>
-                </Reveal>
+                  </Reveal>
+                </li>
               ))}
             </ol>
           </div>

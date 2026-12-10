@@ -187,7 +187,6 @@ export const Footer: React.FC<FooterProps> = ({ theme, onOpenPrivacy }) => {
                   onOpenPrivacy?.('footer-privacy-btn');
                 }}
                 aria-expanded={privacyNotice}
-                aria-label="Privacyverklaring, moet nog gemaakt worden"
                 className="underline underline-offset-4 transition-opacity hover:opacity-90 active:opacity-70 text-left"
                 style={{ color: 'var(--ink-on-dark-muted)' }}
               >
