@@ -1443,6 +1443,10 @@ test('contact API validates input, blocks bots, reports unconfigured delivery ho
       healthRes.headers.get('content-security-policy') ?? '',
       /frame-ancestors 'self' https:\/\/aistudio\.google\.com/
     );
+    assert.match(
+      healthRes.headers.get('content-security-policy') ?? '',
+      /script-src 'self' 'unsafe-inline'/
+    );
     assert.equal(
       healthRes.headers.get('permissions-policy'),
       'camera=(), microphone=(), geolocation=()'
@@ -1560,6 +1564,10 @@ test('contact API only reports sent after provider confirmation and distinguishe
     const baseUrl = `http://127.0.0.1:${address.port}`;
 
     const readyResponse = await fetch(`${baseUrl}/api/health`);
+    assert.match(
+      readyResponse.headers.get('content-security-policy') ?? '',
+      /script-src 'self'(?:;|$)/
+    );
     const readyJson = (await readyResponse.json()) as {
       ready: boolean;
       missingConfiguration: string[];
