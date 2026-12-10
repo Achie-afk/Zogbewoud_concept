@@ -373,7 +373,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
         {/* Gesynchroniseerde mobiele weergave (onder op kleine schermen, rechtsonder zwevend op tablet/desktop) */}
         <div
           aria-hidden="true"
-          className="animate-float-gentle relative z-10 mt-4 mx-auto w-[236px] sm:mt-0 sm:mx-0 sm:absolute sm:bottom-0 sm:right-0 sm:w-44 xl:w-48 border p-2"
+          className="relative z-10 mt-4 mx-auto w-[236px] sm:mt-0 sm:mx-0 sm:absolute sm:bottom-0 sm:right-0 sm:w-44 xl:w-48 border p-2"
           style={{
             borderRadius: 'var(--radius-device)',
             backgroundColor: 'var(--bg-dark)',

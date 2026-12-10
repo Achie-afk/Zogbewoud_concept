@@ -969,7 +969,7 @@ test('ZG-43 errors and empty states are understandable, accessible, and actionab
   assert.ok(contactSrc.includes("backgroundColor: 'var(--bg-surface)'"));
 });
 
-test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee pause toggle, and contrast', () => {
+test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation and contrast', () => {
   // 1. Browser history state push vs replace logic
   assert.equal(shouldPushHistoryState('', '#werkwijze'), true);
   assert.equal(shouldPushHistoryState('#werkwijze', '#aanbod'), true);
@@ -980,15 +980,36 @@ test('ZG-09/ZG-11/ZG-12/ZG-34 audit checks: browser history navigation, marquee 
   assert.ok(appSrc.includes('popstate'));
   assert.ok(appSrc.includes('syncScrollToHash'));
 
-  // 2. Keyboard-accessible marquee pause/resume control
+  // 2. Marquee is a static, responsive list without duplicated loop content.
   const marqueeSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Marquee.tsx'), 'utf8');
-  assert.ok(marqueeSrc.includes('marquee-toggle-btn'));
-  assert.ok(marqueeSrc.includes('ariaPressed'));
-  assert.ok(marqueeSrc.includes('Pauzeer'));
-  assert.ok(marqueeSrc.includes('Hervat'));
+  assert.ok(marqueeSrc.includes('<ul'));
+  assert.ok(marqueeSrc.includes('industries.map'));
+  assert.equal(marqueeSrc.includes('marquee-toggle-btn'), false);
+  assert.equal(marqueeSrc.includes('animate-marquee'), false);
+  assert.equal(marqueeSrc.includes('useState'), false);
+  assert.equal(marqueeSrc.includes('useReducedMotion'), false);
 
   const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
-  assert.ok(css.includes('.animate-marquee[data-paused="true"]'));
+  assert.equal(css.includes('@keyframes meshDrift'), false);
+  assert.equal(css.includes('@keyframes floatGentle'), false);
+  assert.equal(css.includes('@keyframes marqueeScroll'), false);
+  assert.equal(css.includes('.animate-mesh-slow'), false);
+  assert.equal(css.includes('.animate-float-gentle'), false);
+  assert.equal(css.includes('.animate-marquee'), false);
+  assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'));
+
+  const showcaseSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/HeroShowcase.tsx'),
+    'utf8'
+  );
+  assert.equal(showcaseSrc.includes('animate-float-gentle'), false);
+
+  const processSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ProcessSection.tsx'),
+    'utf8'
+  );
+  assert.ok(processSrc.includes('prefersReduced ? ('));
+  assert.ok(processSrc.includes('<AnimatedProcessProgress target={containerRef} />'));
 
   // 3. WCAG 2.1 contrast helper over actual token colors in both themes
   const channelLum = (v: number) => {
