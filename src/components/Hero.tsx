@@ -23,27 +23,9 @@ export const Hero: React.FC = () => {
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden pt-20 pb-10 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20"
+      className="relative overflow-hidden pt-20 pb-10 sm:pt-28 sm:pb-14 lg:pt-32 lg:pb-16"
       style={{ backgroundColor: 'var(--bg-base)' }}
     >
-      {/* Zachte subtiele achtergrondgloed */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div
-          className="animate-mesh-slow absolute -top-32 right-[-10%] h-[520px] w-[520px] rounded-full blur-3xl"
-          style={{ backgroundColor: 'var(--hero-mesh-1)' }}
-        />
-        <div
-          className="animate-mesh-slow absolute -bottom-40 left-[-8%] h-[460px] w-[460px] rounded-full blur-3xl"
-          style={{
-            backgroundColor: 'var(--hero-mesh-2)',
-            animationDelay: '-7s',
-          }}
-        />
-      </div>
-
       <div className="zg-container relative">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Linkerkolom: heldere hoofdboodschap, doelgroep & directe vervolgstap */}
@@ -133,31 +115,6 @@ export const Hero: React.FC = () => {
               </p>
             </motion.div>
 
-            {/* Overzichtelijke kernpunten zonder losse kaders of pillen */}
-            <dl
-              className="mt-6 sm:mt-8 grid grid-cols-3 gap-3 border-t pt-4 sm:pt-6 sm:gap-6"
-              style={{ borderColor: 'var(--border-hairline)' }}
-            >
-              {siteContent.hero.highlights.map((item) => (
-                <div key={item.label}>
-                  <dt
-                    className="zg-caption font-medium"
-                    style={{ color: 'var(--ink-muted)' }}
-                  >
-                    {item.label}
-                  </dt>
-                  <dd
-                    className="mt-1 text-sm font-semibold leading-snug"
-                    style={{
-                      color: 'var(--ink)',
-                      fontFamily: 'var(--font-display)',
-                    }}
-                  >
-                    {item.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           {/* Rechterkolom: interactieve branche-voorbeelden op desktop en mobiel */}

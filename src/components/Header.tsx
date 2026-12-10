@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import {
-  getScrollProgress,
   getWrappedFocusIndex,
   handleInPageAnchorClick,
   navigateToAnchor,
@@ -20,7 +19,6 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
@@ -28,8 +26,6 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      const maxScrollableY = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(getScrollProgress(window.scrollY, maxScrollableY));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -219,16 +215,6 @@ export const Header: React.FC<HeaderProps> = ({ activeSection, theme }) => {
           </div>
         </div>
 
-        {/* Subtiele leesvoortgangslijn langs onderrand van vaste header */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left"
-          style={{
-            backgroundColor: 'var(--accent)',
-            opacity: scrolled ? 0.85 : 0,
-            transform: `scaleX(${scrollProgress})`,
-          }}
-        />
       </header>
 
       {/* Mobile navigation drawer */}

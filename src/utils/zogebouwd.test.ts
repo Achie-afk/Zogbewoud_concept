@@ -303,6 +303,25 @@ test('header navigation links, contact CTA, and anchor scroll offset are properl
   assert.ok(headerSource.includes('handleInPageAnchorClick'));
 });
 
+test('ZG-55 hero and header keep a calm, uncluttered first impression', () => {
+  const headerSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Header.tsx'),
+    'utf8'
+  );
+  const heroSource = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/Hero.tsx'),
+    'utf8'
+  );
+
+  assert.equal(headerSource.includes('leesvoortgangslijn'), false);
+  assert.equal(headerSource.includes('scrollProgress'), false);
+  assert.equal(headerSource.includes('getScrollProgress'), false);
+  assert.equal(heroSource.includes('animate-mesh-slow'), false);
+  assert.equal(heroSource.includes('hero-mesh-1'), false);
+  assert.equal(heroSource.includes('hero-mesh-2'), false);
+  assert.equal(heroSource.includes('<dl'), false);
+});
+
 test('MagneticButton forwards id, disabled, and ARIA props cleanly', () => {
   const interactiveSource = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/InteractiveElements.tsx'),
