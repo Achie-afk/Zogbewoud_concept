@@ -77,8 +77,8 @@
 html[data-theme="modern-blue"] {
   /* Basispalet */
   --white: #ffffff;
-  --light-gray: #f1f5f9;
-  --dark: #0b0d12;
+  --light-gray: #f4f5f7;
+  --dark: #171a21;
   --blue: #2563eb;
   /* WCAG AA (>= 5.8:1) op zowel wit als lichtgrijs (--bg-surface) */
   --slate: #505e73;
@@ -100,20 +100,20 @@ html[data-theme="modern-blue"] {
   --accent-soft: rgba(37, 99, 235, 0.08);
   --accent-border: rgba(37, 99, 235, 0.28);
 
-  --border-hairline: rgba(11, 13, 18, 0.09);
-  --border-strong: rgba(11, 13, 18, 0.18);
+  --border-hairline: rgba(23, 26, 33, 0.09);
+  --border-strong: rgba(23, 26, 33, 0.18);
   --border-on-dark: rgba(255, 255, 255, 0.14);
 
   --header-glass: rgba(255, 255, 255, 0.9);
-  --backdrop-scrim: rgba(11, 13, 18, 0.42);
-  --spotlight-color: rgba(37, 99, 235, 0.07);
-  --hero-mesh-1: rgba(37, 99, 235, 0.12);
-  --hero-mesh-2: rgba(148, 163, 184, 0.16);
+  --backdrop-scrim: rgba(23, 26, 33, 0.42);
+  --spotlight-color: rgba(23, 26, 33, 0.07);
+  --hero-mesh-1: rgba(23, 26, 33, 0.12);
+  --hero-mesh-2: rgba(23, 26, 33, 0.08);
 
   /* Schaduwen */
-  --shadow-card: 0 10px 30px -14px rgba(11, 13, 18, 0.08);
-  --shadow-elevated: 0 22px 48px -20px rgba(11, 13, 18, 0.14);
-  --shadow-floating: 0 14px 32px -10px rgba(11, 13, 18, 0.16);
+  --shadow-card: 0 10px 30px -14px rgba(23, 26, 33, 0.08);
+  --shadow-elevated: 0 22px 48px -20px rgba(23, 26, 33, 0.14);
+  --shadow-floating: 0 14px 32px -10px rgba(23, 26, 33, 0.16);
 
   /* Logo & uitgelichte knop */
   --logo-primary: var(--dark);
