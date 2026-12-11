@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import { handleInPageAnchorClick } from '../utils/zogebouwd';
 import { Reveal } from './InteractiveElements';
-import { Card, Label, SectionHeader, Button } from './ui';
+import { SectionHeader, Button } from './ui';
 
 const AnimatedProcessProgress: React.FC<{ target: RefObject<HTMLDivElement | null> }> = ({
   target,
@@ -113,22 +113,23 @@ export const ProcessSection: React.FC = () => {
               <AnimatedProcessProgress target={containerRef} />
             )}
 
-            <ol className="space-y-5 sm:space-y-7">
+            <ol className="space-y-8 sm:space-y-10">
               {siteContent.process.steps.map((step, index) => (
                 <li key={step.number}>
-                  <Reveal delay={index * 0.06} className="flex items-start gap-4 sm:gap-6">
-                    <Label variant="step">{step.number}</Label>
+                  <Reveal
+                    delay={index * 0.06}
+                    className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-6"
+                  >
+                    <span
+                      className="zg-caption pt-1 font-semibold tabular-nums"
+                      style={{ color: 'var(--accent)' }}
+                      aria-hidden="true"
+                    >
+                      {step.number}
+                    </span>
 
-                    <Card variant="surface" padding="md" className="min-w-0 flex-1">
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <h3 style={{ color: 'var(--ink)' }}>{step.title}</h3>
-                        <span
-                          className="zg-caption font-medium sm:shrink-0"
-                          style={{ color: 'var(--accent)' }}
-                        >
-                          Stap {step.number} van {siteContent.process.steps.length}
-                        </span>
-                      </div>
+                    <div className="min-w-0">
+                      <h3 style={{ color: 'var(--ink)' }}>{step.title}</h3>
                       <p
                         className="zg-body mt-2"
                         style={{ color: 'var(--ink-secondary)' }}
@@ -136,23 +137,20 @@ export const ProcessSection: React.FC = () => {
                         {step.description}
                       </p>
 
-                      <div className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-hairline)' }}>
-                        <div
-                          className="min-w-0 rounded-md p-3"
-                          style={{ backgroundColor: 'var(--bg-base)' }}
-                        >
-                          <p className="zg-label" style={{ color: 'var(--ink)' }}>
+                      <div
+                        className="mt-5 grid gap-x-8 gap-y-5 border-t pt-4 sm:grid-cols-2"
+                        style={{ borderColor: 'var(--border-hairline)' }}
+                      >
+                        <div className="min-w-0">
+                          <p className="zg-caption font-semibold" style={{ color: 'var(--accent)' }}>
                             Jouw bijdrage
                           </p>
                           <p className="zg-body mt-1.5" style={{ color: 'var(--ink-secondary)' }}>
                             {step.customerAction}
                           </p>
                         </div>
-                        <div
-                          className="min-w-0 rounded-md p-3"
-                          style={{ backgroundColor: 'var(--bg-base)' }}
-                        >
-                          <p className="zg-label" style={{ color: 'var(--ink)' }}>
+                        <div className="min-w-0">
+                          <p className="zg-caption font-semibold" style={{ color: 'var(--accent)' }}>
                             Afstemming en feedback
                           </p>
                           <p className="zg-body mt-1.5" style={{ color: 'var(--ink-secondary)' }}>
@@ -160,7 +158,7 @@ export const ProcessSection: React.FC = () => {
                           </p>
                         </div>
                       </div>
-                    </Card>
+                    </div>
                   </Reveal>
                 </li>
               ))}

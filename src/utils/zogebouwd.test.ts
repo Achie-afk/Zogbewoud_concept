@@ -593,7 +593,7 @@ test('ZG-21 process explains all collaboration stages, customer actions, and fee
   assert.ok(processSrc.includes('Jouw bijdrage'));
   assert.ok(processSrc.includes('Afstemming en feedback'));
   assert.ok(processSrc.includes('sm:grid-cols-2'));
-  assert.ok(processSrc.includes('min-w-0 flex-1'));
+  assert.ok(processSrc.includes('min-w-0'));
 });
 
 test('ZG-22 about section introduces both founders with supported roles and their shared approach', () => {
@@ -615,6 +615,37 @@ test('ZG-22 about section introduces both founders with supported roles and thei
   assert.ok(aboutSrc.includes('Medeoprichters van ZoGebouwd'));
   assert.ok(aboutSrc.includes('approachTitle'));
   assert.ok(aboutSrc.includes('md:grid-cols-2'));
+});
+
+test('ZG-57 uses open layouts for process, about, and FAQ without stacked card surfaces', () => {
+  const processSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/ProcessSection.tsx'),
+    'utf8'
+  );
+  const aboutSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/WhySection.tsx'),
+    'utf8'
+  );
+  const faqSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/FaqSection.tsx'),
+    'utf8'
+  );
+
+  assert.ok(processSrc.includes('customerAction'));
+  assert.ok(processSrc.includes('feedbackMoment'));
+  assert.ok(aboutSrc.includes('teamMembers.map'));
+  assert.ok(aboutSrc.includes('why.items.map'));
+  assert.ok(faqSrc.includes('siteContent.faq.items.map'));
+  assert.ok(faqSrc.includes('aria-expanded={isOpen}'));
+  assert.ok(faqSrc.includes('aria-controls={panelId}'));
+
+  for (const [file, source] of [
+    ['ProcessSection.tsx', processSrc],
+    ['WhySection.tsx', aboutSrc],
+    ['FaqSection.tsx', faqSrc],
+  ]) {
+    assert.equal(source.includes('<Card'), false, `${file} should not add card surfaces`);
+  }
 });
 
 test('ZG-23 makes verified contact and project expectations easy to find without presenting placeholders as facts', () => {
