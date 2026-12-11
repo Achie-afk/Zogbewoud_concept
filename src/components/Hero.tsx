@@ -71,7 +71,7 @@ export const Hero: React.FC = () => {
           className="absolute inset-0"
           style={{
             background: shouldPlayVideo
-              ? 'linear-gradient(110deg, color-mix(in srgb, var(--logo-mark-bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg-dark) 76%, transparent) 100%)'
+              ? 'radial-gradient(ellipse at center, color-mix(in srgb, var(--bg-dark) 92%, transparent) 0%, color-mix(in srgb, var(--bg-dark) 68%, transparent) 48%, transparent 82%), linear-gradient(110deg, color-mix(in srgb, var(--logo-mark-bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg-dark) 76%, transparent) 100%)'
               : 'transparent',
           }}
         />

@@ -20,7 +20,15 @@ test('main customer journey works without browser errors', async ({ page, isMobi
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('requestfailed', (request) => {
     if (request.url().startsWith('http://127.0.0.1:4173/')) {
-      firstPartyRequestFailures.push(`${request.method()} ${request.url()}`);
+      if (
+        request.url().endsWith('/videos/hero-logo-blue.mp4') &&
+        request.failure()?.errorText === 'net::ERR_ABORTED'
+      ) {
+        return;
+      }
+      firstPartyRequestFailures.push(
+        `${request.method()} ${request.url()} (${request.failure()?.errorText ?? 'unknown error'})`
+      );
     }
   });
   await page.route('https://fonts.googleapis.com/**', (route) =>
@@ -139,6 +147,11 @@ test('main customer journey works without browser errors', async ({ page, isMobi
   await page.locator('#contact-privacy-btn').click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('#privacy-dialog-title')).toBeVisible();
+  await expect
+    .poll(() =>
+      page.locator('#top video').evaluate((video: HTMLVideoElement) => video.readyState)
+    )
+    .toBeGreaterThanOrEqual(1);
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
