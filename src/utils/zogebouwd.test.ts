@@ -404,6 +404,8 @@ test('ZG-08 hero communicates the offer with one clear contact action', () => {
   assert.ok(heroSource.includes('handleInPageAnchorClick'));
   assert.ok(heroSource.includes('useReducedMotion'));
   assert.ok(heroSource.includes('prefersReduced: Boolean(prefersReduced)'));
+  assert.ok(heroSource.includes('HERO_VIDEO_RESTART_INTERVAL_MS = 30_000'));
+  assert.ok(heroSource.includes('video.currentTime = 0'));
 });
 
 test('ZG-09 scroll tracking, bottom activation, scroll progress, and anchor interception work reliably', () => {

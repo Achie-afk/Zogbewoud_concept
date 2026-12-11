@@ -180,6 +180,55 @@ test('homepage hero presents one clear message and directs visitors to contact',
   await expect(page.locator('#contact')).toBeVisible();
 });
 
+test('hero background video is muted and restarts on a 30-second cycle', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('/');
+
+  const video = page.locator('#top video');
+  await expect(video).toBeVisible();
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveAttribute('playsinline', '');
+  await expect(video).not.toHaveAttribute('loop', '');
+  await expect(video.locator('source')).toHaveAttribute(
+    'src',
+    '/videos/hero-logo-blue.mp4'
+  );
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState))
+    .toBeGreaterThanOrEqual(1);
+
+  const duration = await video.evaluate((element: HTMLVideoElement) => element.duration);
+  expect(duration).toBeGreaterThan(9);
+  expect(duration).toBeLessThan(11);
+
+  await video.evaluate((element: HTMLVideoElement) => {
+    element.currentTime = 5;
+  });
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime))
+    .toBeGreaterThan(4);
+
+  await page.clock.fastForward(30_000);
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime))
+    .toBeLessThan(1);
+});
+
+test('hero respects reduced-motion preference without loading its background video', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const hero = page.locator('#top');
+  await expect(hero.locator('video')).toHaveCount(0);
+  await expect(hero.getByRole('heading', {
+    name: 'Jouw bedrijf verdient een sterke online uitstraling.',
+  })).toBeVisible();
+});
+
 test('portfolio shows three featured concepts and reveals the remaining examples accessibly', async ({
   page,
 }) => {
