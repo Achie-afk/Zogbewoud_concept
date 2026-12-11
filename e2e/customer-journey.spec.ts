@@ -193,23 +193,34 @@ test('homepage hero presents one clear message and directs visitors to contact',
   await expect(page.locator('#contact')).toBeVisible();
 });
 
-test('hero background video is muted and restarts on a 30-second cycle', async ({
+test('hero background video fills the hero behind corner-aligned copy and restarts every 30 seconds', async ({
   page,
-  isMobile,
 }) => {
   await page.clock.install();
   await page.goto('/');
 
+  const hero = page.locator('#top');
   const video = page.locator('#top video');
   await expect(video).toBeVisible();
+  const heroBox = await hero.boundingBox();
   const copyBox = await page.getByTestId('hero-copy').boundingBox();
-  const videoRegionBox = await page.getByTestId('hero-video-region').boundingBox();
-  if (!copyBox || !videoRegionBox) throw new Error('Hero content bounds are unavailable');
-  if (isMobile) {
-    expect(copyBox.y + copyBox.height).toBeLessThan(videoRegionBox.y);
-  } else {
-    expect(copyBox.x + copyBox.width).toBeLessThanOrEqual(videoRegionBox.x);
+  const videoBox = await video.boundingBox();
+  const contactCtaBox = await hero
+    .getByRole('link', { name: 'Bespreek jouw website' })
+    .boundingBox();
+  if (!heroBox || !copyBox || !videoBox || !contactCtaBox) {
+    throw new Error('Hero layout bounds are unavailable');
   }
+  expect(videoBox.x).toBe(heroBox.x);
+  expect(videoBox.y).toBe(heroBox.y + 68);
+  expect(videoBox.width).toBe(heroBox.width);
+  expect(videoBox.y + videoBox.height).toBe(heroBox.y + heroBox.height);
+  expect(copyBox.y).toBeLessThan(heroBox.y + 180);
+  expect(copyBox.y + copyBox.height).toBeLessThan(contactCtaBox.y);
+  expect(contactCtaBox.x).toBeCloseTo(copyBox.x, 0);
+  expect(contactCtaBox.y + contactCtaBox.height).toBeGreaterThan(
+    heroBox.y + heroBox.height - 100
+  );
   await expect(video).toHaveJSProperty('muted', true);
   await expect(video).toHaveAttribute('playsinline', '');
   await expect(video).not.toHaveAttribute('loop', '');
