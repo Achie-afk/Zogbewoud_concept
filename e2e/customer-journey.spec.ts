@@ -195,12 +195,21 @@ test('homepage hero presents one clear message and directs visitors to contact',
 
 test('hero background video is muted and restarts on a 30-second cycle', async ({
   page,
+  isMobile,
 }) => {
   await page.clock.install();
   await page.goto('/');
 
   const video = page.locator('#top video');
   await expect(video).toBeVisible();
+  const copyBox = await page.getByTestId('hero-copy').boundingBox();
+  const videoRegionBox = await page.getByTestId('hero-video-region').boundingBox();
+  if (!copyBox || !videoRegionBox) throw new Error('Hero content bounds are unavailable');
+  if (isMobile) {
+    expect(copyBox.y + copyBox.height).toBeLessThan(videoRegionBox.y);
+  } else {
+    expect(copyBox.x + copyBox.width).toBeLessThanOrEqual(videoRegionBox.x);
+  }
   await expect(video).toHaveJSProperty('muted', true);
   await expect(video).toHaveAttribute('playsinline', '');
   await expect(video).not.toHaveAttribute('loop', '');

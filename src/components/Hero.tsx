@@ -51,34 +51,41 @@ export const Hero: React.FC = () => {
           }}
         />
 
-        {shouldPlayVideo && (
-          <video
-            ref={videoRef}
-            aria-hidden="true"
-            autoPlay
-            muted
-            playsInline
-            preload="auto"
-            tabIndex={-1}
-            onError={() => setVideoUnavailable(true)}
-            className="absolute inset-0 h-full w-full object-cover"
-          >
-            <source src="/videos/hero-logo-blue.mp4" type="video/mp4" />
-          </video>
-        )}
-
         <div
-          className="absolute inset-0"
-          style={{
-            background: shouldPlayVideo
-              ? 'radial-gradient(ellipse at center, color-mix(in srgb, var(--bg-dark) 92%, transparent) 0%, color-mix(in srgb, var(--bg-dark) 68%, transparent) 48%, transparent 82%), linear-gradient(110deg, color-mix(in srgb, var(--logo-mark-bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg-dark) 76%, transparent) 100%)'
-              : 'transparent',
-          }}
-        />
+          data-testid="hero-video-region"
+          className="absolute inset-x-0 bottom-0 h-48 overflow-hidden sm:h-56 lg:inset-y-0 lg:left-1/2 lg:right-0 lg:h-auto"
+        >
+          {shouldPlayVideo && (
+            <video
+              ref={videoRef}
+              aria-hidden="true"
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              tabIndex={-1}
+              onError={() => setVideoUnavailable(true)}
+              className="absolute inset-0 h-full w-full object-cover"
+            >
+              <source src="/videos/hero-logo-blue.mp4" type="video/mp4" />
+            </video>
+          )}
+          {shouldPlayVideo && (
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'color-mix(in srgb, var(--bg-dark) 24%, transparent)',
+              }}
+            />
+          )}
+        </div>
       </div>
 
-      <div className="zg-container zg-on-dark relative flex flex-1 items-center justify-center py-14 sm:py-20">
-        <div className="mx-auto max-w-4xl text-center">
+      <div className="zg-container zg-on-dark relative z-10 flex flex-1 items-center justify-center py-14 pb-64 sm:py-20 sm:pb-72 lg:justify-start lg:pb-20">
+        <div
+          data-testid="hero-copy"
+          className="mx-auto max-w-4xl text-center lg:mx-0 lg:max-w-[46%] lg:text-left"
+        >
           <p
             className="mb-5 text-xs font-semibold tracking-[0.18em] sm:text-sm"
             style={{ color: 'var(--ink-on-dark-muted)' }}
