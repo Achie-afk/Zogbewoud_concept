@@ -367,15 +367,19 @@ test('project build config avoids __dirname and declares test script', () => {
   assert.ok(fs.existsSync(path.resolve(process.cwd(), 'package-lock.json')));
 });
 
-test('ZG-08 Hero section clearly communicates offer, audience, CTAs, and interactive previews', () => {
-  const titleLower = siteContent.hero.title.toLowerCase();
-  assert.ok(titleLower.includes('websites'));
-  assert.ok(titleLower.includes('ondernemers'));
-  assert.ok(siteContent.hero.label.toLowerCase().includes('zeeland'));
+test('ZG-08 hero communicates the offer with one clear contact action', () => {
+  assert.equal(siteContent.hero.label, 'WEBDESIGN · ZEELAND');
+  assert.equal(
+    siteContent.hero.title,
+    'Jouw bedrijf verdient een sterke online uitstraling.'
+  );
+  assert.equal(
+    siteContent.hero.subtitle,
+    'Wij ontwerpen en bouwen professionele websites die passen bij jouw onderneming.'
+  );
   assert.equal(siteContent.hero.primaryCta.href, '#contact');
-  assert.equal(siteContent.hero.primaryCta.label, 'Bekijk contactmogelijkheden');
-  assert.equal(siteContent.hero.secondaryCta.href, '#aanbod');
-  assert.equal(siteContent.hero.highlights.length, 3);
+  assert.equal(siteContent.hero.primaryCta.label, 'Bespreek jouw website');
+  assert.equal('secondaryCta' in siteContent.hero, false);
   assert.ok(siteContent.hero.previews.length >= 3);
 
   const selected = resolveHeroPreview(siteContent.hero.previews, 'bakkerij');
@@ -394,7 +398,12 @@ test('ZG-08 Hero section clearly communicates offer, audience, CTAs, and interac
   const heroSource = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Hero.tsx'), 'utf8');
   assert.equal(heroSource.includes('border-dashed'), false);
   assert.equal(heroSource.includes('[Foto van jouw zaak]'), false);
-  assert.ok(heroSource.includes('resolveHeroPreview'));
+  assert.equal(heroSource.includes('HeroShowcase'), false);
+  assert.equal(heroSource.includes('secondaryCta'), false);
+  assert.ok(heroSource.includes('aria-labelledby="hero-heading"'));
+  assert.ok(heroSource.includes('handleInPageAnchorClick'));
+  assert.ok(heroSource.includes('useReducedMotion'));
+  assert.ok(heroSource.includes('prefersReduced: Boolean(prefersReduced)'));
 });
 
 test('ZG-09 scroll tracking, bottom activation, scroll progress, and anchor interception work reliably', () => {
@@ -722,9 +731,8 @@ test('ZG-25 CTA labels describe their destinations and preserve contact context'
   assert.equal(siteContent.headerCta.href, '#contact');
   assert.equal(siteContent.headerCta.label, 'Bekijk contactmogelijkheden');
   assert.equal(siteContent.hero.primaryCta.href, '#contact');
-  assert.equal(siteContent.hero.primaryCta.label, 'Bekijk contactmogelijkheden');
-  assert.equal(siteContent.hero.secondaryCta.href, '#aanbod');
-  assert.match(siteContent.hero.secondaryCta.label.toLowerCase(), /prijzen/);
+  assert.equal(siteContent.hero.primaryCta.label, 'Bespreek jouw website');
+  assert.equal('secondaryCta' in siteContent.hero, false);
   assert.equal(siteContent.pricing.advisor.ctaLabel, 'Bespreek mijn advies');
 
   const pricingSrc = fs.readFileSync(
@@ -875,7 +883,8 @@ test('ZG-47 responsive checks cover mobile, tablet, desktop, and wide layouts', 
 test('ZG-46 functional smoke coverage verifies navigation, forms, and interactive controls', () => {
   assert.ok(siteContent.navigation.every((item) => item.href.startsWith('#')));
   assert.equal(siteContent.hero.primaryCta.href, '#contact');
-  assert.equal(siteContent.hero.secondaryCta.href, '#aanbod');
+  assert.equal(siteContent.hero.primaryCta.label, 'Bespreek jouw website');
+  assert.equal('secondaryCta' in siteContent.hero, false);
 
   const headerSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/Header.tsx'),

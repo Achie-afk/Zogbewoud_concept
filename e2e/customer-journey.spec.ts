@@ -148,6 +148,38 @@ test('main customer journey works without browser errors', async ({ page, isMobi
   );
 });
 
+test('homepage hero presents one clear message and directs visitors to contact', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const hero = page.locator('#top');
+  await expect(hero.getByText('WEBDESIGN · ZEELAND', { exact: true })).toBeVisible();
+  await expect(
+    hero.getByRole('heading', {
+      level: 1,
+      name: 'Jouw bedrijf verdient een sterke online uitstraling.',
+    })
+  ).toBeVisible();
+  await expect(
+    hero.getByText(
+      'Wij ontwerpen en bouwen professionele websites die passen bij jouw onderneming.',
+      { exact: true }
+    )
+  ).toBeVisible();
+
+  const contactCta = hero.getByRole('link', { name: 'Bespreek jouw website' });
+  await expect(contactCta).toHaveAttribute('href', '#contact');
+  await expect(hero.getByRole('link')).toHaveCount(1);
+  await expect(hero.locator('[id^="hero-preview-tab-"]')).toHaveCount(0);
+  await expect(hero.locator('[id^="hero-demo-page-"]')).toHaveCount(0);
+
+  await contactCta.click();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.locator('#contact')).toBeVisible();
+});
+
 test('portfolio shows three featured concepts and reveals the remaining examples accessibly', async ({
   page,
 }) => {

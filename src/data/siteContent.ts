@@ -6,11 +6,6 @@ export interface NavItem {
 
 export type HeroPreviewImageKey = 'salon' | 'bakery' | 'workshop';
 
-export interface HeroHighlight {
-  label: string;
-  value: string;
-}
-
 export interface HeroPreviewPage {
   label: string;
   headline: string;
@@ -119,33 +114,14 @@ export const siteContent = {
     href: '#contact',
   },
   hero: {
-    label: 'Webdesign uit Middelburg & Goes · Voor heel Zeeland',
-    title: 'Professionele websites voor lokale ondernemers',
+    label: 'WEBDESIGN · ZEELAND',
+    title: 'Jouw bedrijf verdient een sterke online uitstraling.',
     subtitle:
-      'Persoonlijk gebouwd door Ahmad en Abdulkarim. Voor kappers, horeca, garages, bouwbedrijven en winkels die zonder gedoe een snelle, overzichtelijke site nodig hebben.',
+      'Wij ontwerpen en bouwen professionele websites die passen bij jouw onderneming.',
     primaryCta: {
-      label: 'Bekijk contactmogelijkheden',
+      label: 'Bespreek jouw website',
       href: '#contact',
     },
-    secondaryCta: {
-      label: 'Bekijk de prijzen',
-      href: '#aanbod',
-    },
-    reassuranceLine: 'Vrijblijvend gesprek bij jou op locatie · Duidelijke offerte vooraf',
-    highlights: [
-      {
-        label: 'Voor wie',
-        value: 'Lokale zaken & zzp',
-      },
-      {
-        label: 'Aanpak',
-        value: 'Bezoek in Zeeland',
-      },
-      {
-        label: 'Richtprijs',
-        value: 'Vanaf €200',
-      },
-    ] satisfies HeroHighlight[],
     showcaseLabel: 'Kies een branchevoorbeeld',
     showcaseCaption:
       'Interactieve demo · Alle bedrijven en inhoud zijn voorbeelden; acties worden niet verstuurd of opgeslagen.',
