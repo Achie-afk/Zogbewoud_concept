@@ -968,15 +968,11 @@ test('ZG-36 image payload stays optimized and below-the-fold examples load lazil
   assert.ok(heroSrc.includes('fetchPriority="high"'));
 });
 
-test('ZG-43 errors and empty states are understandable, accessible, and actionable', () => {
+test('ZG-43 image fallbacks are understandable and accessible', () => {
   const examplesSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'),
     'utf8'
   );
-  assert.ok(examplesSrc.includes('role="status"'));
-  assert.ok(examplesSrc.includes('aria-live="polite"'));
-  assert.ok(examplesSrc.includes('Geen demo-concepten gevonden'));
-  assert.ok(examplesSrc.includes("onClick={() => setActiveFilter('all')}"));
   assert.ok(examplesSrc.includes('Afbeelding niet beschikbaar'));
   assert.ok(examplesSrc.includes(
     'aria-label={`Afbeelding niet beschikbaar: ${project.industry}`}'
@@ -1359,11 +1355,29 @@ test('ZG-17 Keuzehulp asks understandable questions, derives non-binding advice 
   assert.ok(contactSrc.includes('buildContactInquiryMessage'));
 });
 
-test('ZG-18 portfolio clearly marks demo concepts, includes 6 varied examples, filters by package, and avoids fabricated results or reviews', () => {
+test('ZG-58 portfolio highlights the selected examples and keeps demo content honest', () => {
   const { examples } = siteContent;
   assert.equal(examples.projects.length, 6);
   assert.ok(examples.honestyNotice.toLowerCase().includes('geen verzonnen reviews'));
-  assert.equal(examples.filterOptions.length, 4);
+  assert.equal('filterOptions' in examples, false);
+
+  const featuredProjectIds = [
+    'koffiebar-de-kade',
+    'bloemerij-lies',
+    'rijwielhuis-aan-de-haven',
+  ];
+  assert.deepEqual(
+    examples.projects
+      .filter((project) => featuredProjectIds.includes(project.id))
+      .map((project) => project.name),
+    ['Koffiebar De Kade', 'Bloemerij Lies', 'Rijwielhuis Aan de Haven']
+  );
+  assert.deepEqual(
+    examples.projects
+      .filter((project) => !featuredProjectIds.includes(project.id))
+      .map((project) => project.name),
+    ['Bakkerij Het Ovenhuis', 'Schildersbedrijf De Schelde', 'Kustverblijf Duinzicht']
+  );
 
   for (const tierId of ['start', 'business', 'maatwerk'] as const) {
     assert.equal(
@@ -1389,12 +1403,16 @@ test('ZG-18 portfolio clearly marks demo concepts, includes 6 varied examples, f
   const examplesSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ExamplesSection.tsx'), 'utf8');
   assert.equal(examplesSrc.includes('border-dashed'), false);
   assert.equal(examplesSrc.includes('variant="badge"'), false);
-  assert.ok(examplesSrc.includes('examples-filter-'));
-  assert.ok(examplesSrc.includes('handleFilterKeyDown'));
+  assert.ok(examplesSrc.includes('FEATURED_PROJECT_IDS'));
+  assert.ok(examplesSrc.includes('ariaExpanded={showAllProjects}'));
+  assert.ok(examplesSrc.includes('ariaControls="additional-projects"'));
+  assert.ok(examplesSrc.includes('Meer voorbeelden'));
+  assert.ok(examplesSrc.includes('Minder voorbeelden'));
+  assert.equal(examplesSrc.includes('activeFilter'), false);
+  assert.equal(examplesSrc.includes('filterOptions'), false);
   assert.ok(examplesSrc.includes('referrerPolicy="no-referrer"'));
   assert.ok(examplesSrc.includes('loading="lazy"'));
-  assert.ok(examplesSrc.includes('Concept: {project.domain}'));
-  assert.ok(examplesSrc.includes('handleInPageAnchorClick'));
+  assert.ok(examplesSrc.includes('srcSet={image.srcSet}'));
 });
 
 test('ZG-19 project presentations explain each concept goal, approach, and intended outcome without claiming real results', () => {

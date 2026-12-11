@@ -326,13 +326,6 @@ export const siteContent = {
       'Geen verzonnen reviews of cijfers: alle getoonde voorbeelden zijn zelf ontworpen concepten. Pas wanneer we websites bij echte klanten live zetten, delen we hun werk en eventuele echte ervaringen met toestemming.',
     detailDisclaimer:
       'Dit is een fictief demo-concept. De beoogde uitkomst is een ontwerpdoel, geen gemeten klantresultaat of werkende dienst.',
-    filterLabel: 'Filter voorbeelden op pakket',
-    filterOptions: [
-      { id: 'all', label: 'Alle concepten', shortLabel: 'Alle' },
-      { id: 'start', label: 'Start-website', shortLabel: 'Start' },
-      { id: 'business', label: 'Business-website', shortLabel: 'Business' },
-      { id: 'maatwerk', label: 'Maatwerk', shortLabel: 'Maatwerk' },
-    ] as const,
     projects: [
       {
         id: 'koffiebar-de-kade',
