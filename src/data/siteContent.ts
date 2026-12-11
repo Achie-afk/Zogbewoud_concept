@@ -75,13 +75,6 @@ export interface PricingTier {
   description: string;
   details: string[];
   excluded: string[];
-  featured?: boolean;
-  featuredNote?: string;
-}
-
-export interface PricingComparisonRow {
-  label: string;
-  values: [string, string, string];
 }
 
 export interface PricingTransparencyNote {
@@ -525,8 +518,6 @@ export const siteContent = {
           'Inlogaccounts voor klanten of online iDEAL-betalingen',
           'Domeinnaam, hosting en maandelijks onderhoud (optioneel bij te kiezen)',
         ],
-        featured: true,
-        featuredNote: 'Past bij de meeste ondernemers',
       },
       {
         id: 'maatwerk',
@@ -569,87 +560,6 @@ export const siteContent = {
         ],
       },
     ] satisfies PricingTier[],
-    comparison: {
-      title: 'Pakketten snel vergelijken',
-      subtitle: 'Kies hieronder wat je nodig hebt of vergelijk alle onderdelen naast elkaar. Website Service blijft altijd optioneel.',
-      quickFitLabel: 'Wat past bij mijn situatie?',
-      quickFitOptions: [
-        {
-          tierId: 'start',
-          label: 'Snel vindbaar op 1 pagina',
-          advice: 'Start-website past het best: €200 – €250 eenmalig (1 tot 3 dagen).',
-        },
-        {
-          tierId: 'business',
-          label: 'Pagina’s & offertes ontvangen',
-          advice: 'Business-website past het best: €400 – €450 eenmalig (1 tot 2 weken).',
-        },
-        {
-          tierId: 'maatwerk',
-          label: 'Portaal, inloggen of betalen',
-          advice: 'Maatwerk past het best: vanaf €600 eenmalig (2 tot 4 weken).',
-        },
-      ] as const,
-      columns: [
-        { id: 'start', label: 'Start-website', shortLabel: 'Start' },
-        { id: 'business', label: 'Business-website', shortLabel: 'Business' },
-        { id: 'maatwerk', label: 'Maatwerk', shortLabel: 'Maatwerk' },
-      ] as const,
-      rows: [
-        {
-          label: 'Betaling bouw',
-          values: ['Eenmalig', 'Eenmalig', 'Eenmalig'],
-        },
-        {
-          label: 'Opbouw',
-          values: [
-            '1 overzichtspagina',
-            'Meerdere losse pagina’s',
-            'Meerdere pagina’s + eigen functies',
-          ],
-        },
-        {
-          label: 'Contact & aanvragen',
-          values: [
-            'Bellen, e-mail en WhatsApp-knop',
-            'Offerte-, contact- of reserveringsformulier',
-            'Uitgebreide planning of boekingssysteem',
-          ],
-        },
-        {
-          label: 'Inloggen & betalen',
-          values: [
-            'Niet inbegrepen',
-            'Niet inbegrepen',
-            'Klantportaal en online betalingen mogelijk',
-          ],
-        },
-        {
-          label: 'Onderhoud & hosting daarna',
-          values: [
-            'Zelf regelen of optioneel Website Service (€35 – €40/mnd)',
-            'Zelf regelen of optioneel Website Service (€35 – €40/mnd)',
-            'Zelf regelen of optioneel Website Service (€35 – €40/mnd)',
-          ],
-        },
-        {
-          label: 'Domein & externe kosten',
-          values: [
-            'Eigen domeinnaam & hosting apart',
-            'Eigen domeinnaam & hosting apart',
-            'Domein & betaalprovider (zoals iDEAL) apart',
-          ],
-        },
-        {
-          label: 'Doorlooptijd',
-          values: ['1 tot 3 dagen', '1 tot 2 weken', '2 tot 4 weken'],
-        },
-        {
-          label: 'Richtprijs (bouw)',
-          values: ['€200 – €250 eenmalig', '€400 – €450 eenmalig', 'vanaf €600 eenmalig'],
-        },
-      ] satisfies PricingComparisonRow[],
-    },
     caveatsHeading: 'Voorbehouden en eventuele extra kosten',
     transparencyNotes: [
       {

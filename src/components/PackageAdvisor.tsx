@@ -68,7 +68,7 @@ export const PackageAdvisor: React.FC<PackageAdvisorProps> = ({
   };
 
   return (
-    <div id={advisor.id} data-anchor-target="true" className="mt-10">
+    <div data-anchor-target="true" className="mt-10">
       <Card variant="default" padding="lg">
         {/* Kop van de keuzehulp */}
         <div

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Minus } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import {
-  getArrowNavigationIndex,
   handleInPageAnchorClick,
   type PackageRecommendation,
 } from '../utils/zogebouwd';
@@ -22,7 +22,6 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 }) => {
   const prefersReduced = useReducedMotion();
   const {
-    comparison,
     transparencyNotes,
     includedHeading,
     excludedHeading,
@@ -32,20 +31,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
     vatNote,
   } = siteContent.pricing;
 
-  const [selectedTierIndex, setSelectedTierIndex] = useState(1);
-
-  const handleAdvisorRecommendation = React.useCallback(
-    (recommendation: PackageRecommendation | null) => {
-      if (!recommendation) return;
-      const idx = comparison.columns.findIndex(
-        (col) => col.id === recommendation.tierId
-      );
-      if (idx >= 0) {
-        setSelectedTierIndex(idx);
-      }
-    },
-    [comparison.columns]
-  );
+  const [advisorOpen, setAdvisorOpen] = useState(false);
 
   const oneTimeTiers = siteContent.pricing.tiers.filter(
     (tier) => tier.serviceKind === 'website'
@@ -53,36 +39,6 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   const serviceTier = siteContent.pricing.tiers.find(
     (tier) => tier.serviceKind === 'optional-service'
   );
-
-  const handleCompareKeyDown = (e: React.KeyboardEvent<HTMLElement>, index: number) => {
-    const nextIndex = getArrowNavigationIndex(e.key, index, comparison.columns.length, 'horizontal');
-    if (nextIndex === null) return;
-    e.preventDefault();
-    setSelectedTierIndex(nextIndex);
-    const nextCol = comparison.columns[nextIndex];
-    if (nextCol) {
-      requestAnimationFrame(() => {
-        document.getElementById(`compare-tab-${nextCol.id}`)?.focus();
-      });
-    }
-  };
-
-  const handleQuickFitKeyDown = (e: React.KeyboardEvent<HTMLElement>, index: number) => {
-    const nextIndex = getArrowNavigationIndex(e.key, index, comparison.quickFitOptions.length, 'both');
-    if (nextIndex === null) return;
-    e.preventDefault();
-    setSelectedTierIndex(nextIndex);
-    const nextOpt = comparison.quickFitOptions[nextIndex];
-    if (nextOpt) {
-      requestAnimationFrame(() => {
-        document.getElementById(`quick-fit-${nextOpt.tierId}`)?.focus();
-      });
-    }
-  };
-
-  const activeColumn = comparison.columns[selectedTierIndex] ?? comparison.columns[0];
-  const activeQuickFit =
-    comparison.quickFitOptions[selectedTierIndex] ?? comparison.quickFitOptions[0];
 
   return (
     <section
@@ -116,41 +72,27 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {oneTimeTiers.map((tier, index) => {
-              const isFeatured = Boolean(tier.featured);
-
               return (
                 <Reveal key={tier.id} delay={index * 0.06} className="h-full">
                   <Card
                     interactive
                     tilt
-                    variant={isFeatured ? 'featured' : 'default'}
+                    variant="default"
                     padding="md"
                     className="h-full"
                   >
                     <div className="flex h-full flex-col justify-between gap-6">
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <Label
-                            variant={isFeatured ? 'on-dark' : 'accent'}
-                            size="sm"
-                          >
+                          <Label variant="accent" size="sm">
                             {tier.billingTypeLabel}
                           </Label>
-                          {tier.featuredNote && (
-                            <Label
-                              variant="on-dark"
-                              size="sm"
-                              style={{ color: 'var(--logo-on-dark-accent)' }}
-                            >
-                              {tier.featuredNote}
-                            </Label>
-                          )}
                         </div>
 
                         <h4
                           className="mt-2.5 text-xl font-semibold tracking-tight"
                           style={{
-                            color: isFeatured ? 'var(--ink-on-dark)' : 'var(--ink)',
+                            color: 'var(--ink)',
                             fontFamily: 'var(--font-display)',
                           }}
                         >
@@ -160,7 +102,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                         <p
                           className="mt-1.5 text-sm font-medium leading-snug"
                           style={{
-                            color: isFeatured ? 'var(--ink-on-dark)' : 'var(--ink-secondary)',
+                            color: 'var(--ink-secondary)',
                           }}
                         >
                           {tier.bestFor}
@@ -170,13 +112,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                           <span
                             className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums"
                             style={{
-                              color: isFeatured ? 'var(--ink-on-dark)' : 'var(--ink)',
+                              color: 'var(--ink)',
                               fontFamily: 'var(--font-display)',
                             }}
                           >
                             {tier.price}
                           </span>
-                          <Label variant={isFeatured ? 'on-dark' : 'muted'}>
+                          <Label variant="muted">
                             eenmalig · {tier.duration}
                           </Label>
                         </div>
@@ -184,9 +126,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                         <p
                           className="zg-body mt-4"
                           style={{
-                            color: isFeatured
-                              ? 'var(--ink-on-dark-muted)'
-                              : 'var(--ink-secondary)',
+                            color: 'var(--ink-secondary)',
                           }}
                         >
                           {tier.description}
@@ -197,16 +137,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                         <div
                           className="space-y-4 border-t pt-5"
                           style={{
-                            borderColor: isFeatured
-                              ? 'var(--border-on-dark)'
-                              : 'var(--border-hairline)',
+                            borderColor: 'var(--border-hairline)',
                           }}
                         >
                           <div>
                             <p
                               className="text-xs font-semibold"
                               style={{
-                                color: isFeatured ? 'var(--ink-on-dark)' : 'var(--ink)',
+                                color: 'var(--ink)',
                               }}
                             >
                               {includedHeading}
@@ -217,17 +155,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                                   key={detail}
                                   className="flex items-start gap-2.5 text-sm leading-relaxed"
                                   style={{
-                                    color: isFeatured
-                                      ? 'var(--ink-on-dark)'
-                                      : 'var(--ink-secondary)',
+                                    color: 'var(--ink-secondary)',
                                   }}
                                 >
                                   <Check
                                     className="mt-0.5 h-4 w-4 shrink-0"
                                     style={{
-                                      color: isFeatured
-                                        ? 'var(--logo-on-dark-accent)'
-                                        : 'var(--accent)',
+                                      color: 'var(--accent)',
                                     }}
                                     aria-hidden="true"
                                   />
@@ -240,17 +174,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                           <div
                             className="border-t pt-3.5"
                             style={{
-                              borderColor: isFeatured
-                                ? 'var(--border-on-dark)'
-                                : 'var(--border-hairline)',
+                              borderColor: 'var(--border-hairline)',
                             }}
                           >
                             <p
                               className="text-xs font-semibold"
                               style={{
-                                color: isFeatured
-                                  ? 'var(--ink-on-dark-muted)'
-                                  : 'var(--ink-muted)',
+                                color: 'var(--ink-muted)',
                               }}
                             >
                               {excludedHeading}
@@ -261,9 +191,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                                   key={item}
                                   className="flex items-start gap-2.5 text-sm leading-relaxed"
                                   style={{
-                                    color: isFeatured
-                                      ? 'var(--ink-on-dark-muted)'
-                                      : 'var(--ink-muted)',
+                                    color: 'var(--ink-muted)',
                                   }}
                                 >
                                   <Minus
@@ -277,55 +205,50 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                           </div>
                         </div>
 
-                        {isFeatured ? (
-                          <Button
-                            href="#contact"
-                            onClick={(e) => {
-                              onSelectPackage?.(
-                                `${tier.name} (${tier.price} eenmalig)`
-                              );
-                              handleInPageAnchorClick(e, '#contact', {
-                                prefersReduced: Boolean(prefersReduced),
-                              });
-                            }}
-                            variant="featured"
-                            size="md"
-                            fullWidth
-                            magnetic
-                          >
-                            <span>Bespreek dit pakket</span>
-                            <ArrowRight
-                              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                              aria-hidden="true"
-                            />
-                          </Button>
-                        ) : (
-                          <Button
-                            href="#contact"
-                            onClick={(e) => {
-                              onSelectPackage?.(
-                                `${tier.name} (${tier.price} eenmalig)`
-                              );
-                              handleInPageAnchorClick(e, '#contact', {
-                                prefersReduced: Boolean(prefersReduced),
-                              });
-                            }}
-                            variant="link"
-                            size="sm"
-                          >
-                            <span>Bespreek dit pakket</span>
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
-                              aria-hidden="true"
-                            />
-                          </Button>
-                        )}
+                        <Button
+                          href="#contact"
+                          onClick={(e) => {
+                            onSelectPackage?.(
+                              `${tier.name} (${tier.price} eenmalig)`
+                            );
+                            handleInPageAnchorClick(e, '#contact', {
+                              prefersReduced: Boolean(prefersReduced),
+                            });
+                          }}
+                          variant="link"
+                          size="sm"
+                        >
+                          <span>Bespreek dit pakket</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </Button>
                       </div>
                     </div>
                   </Card>
                 </Reveal>
               );
             })}
+          </div>
+
+          <div className="mt-6 flex justify-start sm:justify-end">
+            <Button
+              href="#contact"
+              onClick={(e) => {
+                handleInPageAnchorClick(e, '#contact', {
+                  prefersReduced: Boolean(prefersReduced),
+                });
+              }}
+              variant="primary"
+              size="md"
+            >
+              <span>Bespreek jouw website</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </div>
 
@@ -462,227 +385,37 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         )}
 
         {/* Keuzehulp voor websitepakket */}
-        <PackageAdvisor
-          onRecommendationChange={handleAdvisorRecommendation}
-          onContactWithAdvice={(recommendation) => {
-            onContactWithAdvice?.(recommendation);
-          }}
-        />
-
-        {/* Pakketten direct vergelijken + snelle keuzehulp */}
-        <Reveal delay={0.08} className="mt-10">
-          <Card variant="default" padding="none" className="overflow-hidden">
-            <div
-              className="border-b px-5 py-5 sm:px-7"
-              style={{ borderColor: 'var(--border-hairline)' }}
+        <div className="mt-10 border-t pt-8" style={{ borderColor: 'var(--border-hairline)' }}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="zg-body" style={{ color: 'var(--ink-secondary)' }}>
+              Twijfel je welk pakket past? Start de keuzehulp.
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={() => setAdvisorOpen(true)}
+              ariaExpanded={advisorOpen}
+              ariaControls="keuzehulp"
             >
-              <h3 style={{ color: 'var(--ink)' }}>{comparison.title}</h3>
-              <p className="zg-body mt-1.5" style={{ color: 'var(--ink-muted)' }}>
-                {comparison.subtitle}
-              </p>
-            </div>
+              <span>{advisorOpen ? 'Keuzehulp geopend' : 'Bekijk mijn pakketadvies'}</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
 
-            {/* Snelle keuzehulp op doel */}
-            <div
-              className="border-b px-5 py-4 sm:px-7"
-              style={{
-                borderColor: 'var(--border-hairline)',
-                backgroundColor: 'var(--bg-surface)',
-              }}
-            >
-              <p
-                className="text-xs font-semibold"
-                style={{ color: 'var(--ink-muted)' }}
-              >
-                {comparison.quickFitLabel}
-              </p>
-              <div
-                role="group"
-                aria-label={comparison.quickFitLabel}
-                className="mt-2.5 flex flex-col sm:flex-row sm:flex-wrap gap-2"
-              >
-                {comparison.quickFitOptions.map((option, idx) => {
-                  const active = idx === selectedTierIndex;
-                  return (
-                    <Button
-                      key={option.tierId}
-                      id={`quick-fit-${option.tierId}`}
-                      variant="segment"
-                      size="sm"
-                      active={active}
-                      ariaPressed={active}
-                      onClick={() => setSelectedTierIndex(idx)}
-                      onKeyDown={(e) => handleQuickFitKeyDown(e, idx)}
-                      className="min-h-[44px] sm:min-h-[38px] justify-start sm:justify-center !px-3.5"
-                    >
-                      {option.label}
-                    </Button>
-                  );
-                })}
-              </div>
-              <p
-                className="mt-3 text-sm font-medium tabular-nums"
-                style={{ color: 'var(--ink)' }}
-                aria-live="polite"
-              >
-                {activeQuickFit.advice}
-              </p>
-            </div>
-
-            {/* Mobiele pakketkiezer voor heldere vergelijking zonder horizontaal scrollen */}
-            <div className="p-5 md:hidden">
-              <div
-                role="group"
-                aria-label="Kies pakket om details te bekijken"
-                className="grid grid-cols-3 gap-1 border p-1"
-                style={{
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-hairline)',
+          <div id="keuzehulp">
+            {advisorOpen && (
+              <PackageAdvisor
+                onContactWithAdvice={(recommendation) => {
+                  onContactWithAdvice?.(recommendation);
                 }}
-              >
-                {comparison.columns.map((col, idx) => {
-                  const active = idx === selectedTierIndex;
-                  return (
-                    <Button
-                      key={col.id}
-                      id={`compare-tab-${col.id}`}
-                      variant="segment"
-                      size="sm"
-                      active={active}
-                      ariaPressed={active}
-                      onClick={() => setSelectedTierIndex(idx)}
-                      onKeyDown={(e) => handleCompareKeyDown(e, idx)}
-                      className="min-h-[44px] w-full justify-center !px-2"
-                    >
-                      {col.shortLabel}
-                    </Button>
-                  );
-                })}
-              </div>
-
-              <div className="mt-4">
-                <p
-                  className="text-sm font-semibold"
-                  style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}
-                >
-                  {activeColumn.label}
-                </p>
-                <dl className="mt-3 divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-                  {comparison.rows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="py-3 first:pt-0 last:pb-0"
-                      style={{ borderColor: 'var(--border-hairline)' }}
-                    >
-                      <dt
-                        className="flex items-center justify-between gap-3 zg-caption font-medium"
-                        style={{ color: 'var(--ink-muted)' }}
-                      >
-                        <span>{row.label}</span>
-                        {new Set(row.values).size > 1 && (
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"
-                            style={{
-                              backgroundColor: 'var(--accent-soft)',
-                              color: 'var(--accent)',
-                            }}
-                          >
-                            Verschilt per pakket
-                          </span>
-                        )}
-                      </dt>
-                      <dd
-                        className="mt-0.5 text-sm font-medium tabular-nums"
-                        style={{ color: 'var(--ink)' }}
-                      >
-                        {row.values[selectedTierIndex]}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-
-            {/* Overzichtelijke vergelijkingstabel op tablet en desktop */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr
-                    className="border-b"
-                    style={{
-                      borderColor: 'var(--border-hairline)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
-                  >
-                    <th
-                      scope="col"
-                      className="py-3.5 px-6 font-semibold w-[22%]"
-                      style={{ color: 'var(--ink-muted)', fontFamily: 'var(--font-display)' }}
-                    >
-                      Kenmerk
-                    </th>
-                    {comparison.columns.map((col, colIdx) => (
-                      <th
-                        key={col.id}
-                        scope="col"
-                        className="py-3.5 px-5 font-semibold w-[26%]"
-                        style={{
-                          color: colIdx === selectedTierIndex ? 'var(--accent)' : 'var(--ink)',
-                          fontFamily: 'var(--font-display)',
-                        }}
-                      >
-                        {col.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-                  {comparison.rows.map((row) => (
-                    <tr
-                      key={row.label}
-                      style={{ borderColor: 'var(--border-hairline)' }}
-                    >
-                      <th
-                        scope="row"
-                        className="py-3.5 px-6 font-medium align-top"
-                        style={{ color: 'var(--ink)' }}
-                      >
-                        <span className="flex items-center gap-2">
-                          <span>{row.label}</span>
-                          {new Set(row.values).size > 1 && (
-                            <span
-                              className="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"
-                              style={{
-                                backgroundColor: 'var(--accent-soft)',
-                                color: 'var(--accent)',
-                              }}
-                            >
-                              Verschilt
-                            </span>
-                          )}
-                        </span>
-                      </th>
-                      {row.values.map((val, valIdx) => (
-                        <td
-                          key={`${row.label}-${comparison.columns[valIdx].id}`}
-                          className="py-3.5 px-5 align-top leading-relaxed tabular-nums"
-                          style={{
-                            color: valIdx === selectedTierIndex ? 'var(--ink)' : 'var(--ink-secondary)',
-                            backgroundColor:
-                              valIdx === selectedTierIndex ? 'var(--accent-soft)' : 'transparent',
-                          }}
-                        >
-                          {val}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </Reveal>
+              />
+            )}
+          </div>
+        </div>
 
         {/* Duidelijke voorbehouden en eventuele extra kosten */}
         <div

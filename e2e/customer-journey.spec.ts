@@ -83,6 +83,10 @@ test('main customer journey works without browser errors', async ({ page, isMobi
     await expect(page).toHaveURL(/#werkwijze$/);
   }
 
+  const advisorButton = page.getByRole('button', { name: 'Bekijk mijn pakketadvies' });
+  await expect(advisorButton).toHaveAttribute('aria-controls', 'keuzehulp');
+  await expect(page.locator('#keuzehulp')).toBeAttached();
+  await advisorButton.click();
   const questionGroups = page.getByRole('radiogroup');
   for (let index = 0; index < (await questionGroups.count()); index += 1) {
     await questionGroups.nth(index).getByRole('radio').first().click();
