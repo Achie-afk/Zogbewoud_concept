@@ -564,7 +564,7 @@ test('ZG-12 page composition enforces unified container alignment, eyebrows, and
   assert.equal(examplesSrc.includes('variant="badge"'), false);
 
   const pricingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PricingSection.tsx'), 'utf8');
-  assert.ok(pricingSrc.includes("'featured'"));
+  assert.ok(pricingSrc.includes('variant="primary"'));
   assert.ok(pricingSrc.includes("'surface'") || pricingSrc.includes('variant="surface"'));
 
   const contactSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/ContactSection.tsx'), 'utf8');
@@ -1172,6 +1172,29 @@ test('ZG-13 interactive states cover hover, dark-surface focus-visible, active f
   assert.ok(footerSrc.includes('Wordt binnenkort toegevoegd.'));
 });
 
+test('ZG-59 pricing and package choice uses one clear action hierarchy', () => {
+  const pricingSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PricingSection.tsx'),
+    'utf8'
+  );
+  const advisorSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/PackageAdvisor.tsx'),
+    'utf8'
+  );
+
+  assert.equal(pricingSrc.includes("tier.id === 'business'"), false);
+  assert.ok(pricingSrc.includes('variant="primary"'));
+  assert.ok(pricingSrc.includes('Bespreek jouw website'));
+  assert.ok(pricingSrc.includes('advisorOpen'));
+  assert.ok(pricingSrc.includes('setAdvisorOpen(true)'));
+  assert.ok(pricingSrc.includes('{advisorOpen &&'));
+  assert.equal(pricingSrc.includes('featuredNote'), false);
+  assert.equal(pricingSrc.includes('<table'), false);
+  assert.equal(pricingSrc.includes('Pakketten direct vergelijken'), false);
+  assert.ok(advisorSrc.includes('role="radiogroup"'));
+  assert.ok(advisorSrc.includes('advisor-contact-btn'));
+});
+
 test('ZG-14 services clearly explain target audience, package differences, and included vs non-included work', () => {
   const { pricing } = siteContent;
   assert.ok(pricing.includedHeading.length > 0);
@@ -1188,38 +1211,26 @@ test('ZG-14 services clearly explain target audience, package differences, and i
     assert.ok(tier.excluded.length >= 2, `Tier ${tier.id} should explicitly list excluded/optional items`);
   }
 
-  assert.equal(pricing.comparison.columns.length, 3);
-  assert.ok(pricing.comparison.rows.length >= 5);
-  for (const row of pricing.comparison.rows) {
-    assert.equal(row.values.length, 3, `Comparison row "${row.label}" must compare all 3 website tiers`);
-  }
   assert.equal(pricing.transparencyNotes.length, 3);
 
   const pricingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PricingSection.tsx'), 'utf8');
   assert.ok(pricingSrc.includes('excludedHeading'));
   assert.ok(pricingSrc.includes('includedHeading'));
   assert.ok(pricingSrc.includes('transparencyNotes'));
-  assert.ok(pricingSrc.includes('compare-tab-'));
-  assert.ok(pricingSrc.includes('handleCompareKeyDown'));
   assert.equal(pricingSrc.includes('uppercase'), false);
 });
 
-test('ZG-16 package comparison highlights differences and remains mobile-safe', () => {
+test('ZG-16 package presentation stays concise and removes duplicate comparison blocks', () => {
   const pricingSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/PricingSection.tsx'),
     'utf8'
   );
-  assert.ok(pricingSrc.includes('Verschilt per pakket'));
-  assert.ok(pricingSrc.includes('Verschilt'));
-  assert.ok(pricingSrc.includes('new Set(row.values).size > 1'));
-  assert.ok(pricingSrc.includes('md:hidden'));
-  assert.ok(pricingSrc.includes('hidden md:block'));
-  assert.ok(pricingSrc.includes('overflow-x-auto'));
-
-  const { comparison } = siteContent.pricing;
-  assert.equal(comparison.columns.length, 3);
-  assert.ok(comparison.rows.length >= 6);
-  assert.ok(comparison.rows.every((row) => row.values.length === 3));
+  assert.equal(pricingSrc.includes('Pakketten direct vergelijken'), false);
+  assert.equal(pricingSrc.includes('Overzichtelijke vergelijkingstabel'), false);
+  assert.equal(pricingSrc.includes('quick-fit-'), false);
+  assert.equal(pricingSrc.includes('compare-tab-'), false);
+  assert.ok(pricingSrc.includes('oneTimeTiers.map'));
+  assert.ok(pricingSrc.includes('serviceTier.name'));
 });
 
 test('ZG-15 pricing cards clearly separate one-time build vs optional monthly service and state caveats', () => {
@@ -1237,18 +1248,10 @@ test('ZG-15 pricing cards clearly separate one-time build vs optional monthly se
     }
   }
 
-  assert.equal(pricing.comparison.quickFitOptions.length, 3);
-  assert.deepEqual(
-    pricing.comparison.quickFitOptions.map((opt) => opt.tierId),
-    ['start', 'business', 'maatwerk']
-  );
-
   const pricingSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/PricingSection.tsx'), 'utf8');
   assert.ok(pricingSrc.includes('oneTimeGroup'));
   assert.ok(pricingSrc.includes('monthlyGroup'));
   assert.ok(pricingSrc.includes('caveatsHeading'));
-  assert.ok(pricingSrc.includes('quick-fit-'));
-  assert.ok(pricingSrc.includes('handleQuickFitKeyDown'));
 });
 
 test('ZG-17 Keuzehulp asks understandable questions, derives non-binding advice from answers, and pre-fills contact handoff', () => {
