@@ -147,3 +147,59 @@ test('main customer journey works without browser errors', async ({ page, isMobi
     true
   );
 });
+
+test('portfolio shows three featured concepts and reveals the remaining examples accessibly', async ({
+  page,
+}) => {
+  await page.goto('/#voorbeelden');
+
+  const portfolio = page.locator('#voorbeelden');
+  await expect(portfolio.getByRole('article')).toHaveCount(3);
+  await expect(
+    portfolio.getByRole('heading', { name: 'Koffiebar De Kade' })
+  ).toBeVisible();
+  await expect(
+    portfolio.getByRole('heading', { name: 'Bloemerij Lies' })
+  ).toBeVisible();
+  await expect(
+    portfolio.getByRole('heading', { name: 'Rijwielhuis Aan de Haven' })
+  ).toBeVisible();
+  await expect(
+    portfolio.getByRole('heading', { name: 'Bakkerij Het Ovenhuis' })
+  ).toBeHidden();
+  await expect(portfolio.getByRole('group', { name: /filter/i })).toHaveCount(0);
+
+  const firstImage = portfolio.locator('img').first();
+  await expect(firstImage).toHaveAttribute('alt', /koffiebar/i);
+  await expect(firstImage).toHaveAttribute('srcset', /480w/);
+
+  const showMore = portfolio.locator('#examples-show-more');
+  await expect(showMore).toHaveAttribute('aria-expanded', 'false');
+  await expect(showMore).toHaveAttribute('aria-controls', 'additional-projects');
+  await expect(portfolio.locator('#additional-projects')).toBeHidden();
+
+  await showMore.focus();
+  await page.keyboard.press('Enter');
+  await expect(showMore).toHaveAttribute('aria-expanded', 'true');
+  await expect(portfolio.getByRole('article')).toHaveCount(6);
+  await expect(
+    portfolio.getByRole('heading', { name: 'Bakkerij Het Ovenhuis' })
+  ).toBeVisible();
+  await expect(
+    portfolio.getByRole('heading', { name: 'Schildersbedrijf De Schelde' })
+  ).toBeVisible();
+  await expect(
+    portfolio.getByRole('heading', { name: 'Kustverblijf Duinzicht' })
+  ).toBeVisible();
+
+  const firstDetails = portfolio.locator('details').first();
+  await firstDetails.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(firstDetails).toHaveAttribute('open', '');
+  await expect(firstDetails.getByText('Projectdoel')).toBeVisible();
+
+  await showMore.focus();
+  await page.keyboard.press('Enter');
+  await expect(showMore).toHaveAttribute('aria-expanded', 'false');
+  await expect(portfolio.getByRole('article')).toHaveCount(3);
+});
