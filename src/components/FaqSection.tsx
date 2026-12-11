@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import { getArrowNavigationIndex, getPanelMotionConfig } from '../utils/zogebouwd';
-import { Card, SectionHeader } from './ui';
+import { SectionHeader } from './ui';
 
 export const FaqSection: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(siteContent.faq.items[0].id);
@@ -48,8 +48,10 @@ export const FaqSection: React.FC = () => {
             />
           </div>
 
-          <div className="lg:col-span-8">
-            <Card padding="none" className="divide-y overflow-hidden">
+          <div
+            className="divide-y border-y lg:col-span-8"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
               {siteContent.faq.items.map((item, index) => {
                 const isOpen = openId === item.id;
                 const buttonId = `faq-btn-${item.id}`;
@@ -58,7 +60,6 @@ export const FaqSection: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    style={{ borderColor: 'var(--border-hairline)' }}
                   >
                     <h3 className="zg-faq-title">
                       <button
@@ -68,7 +69,7 @@ export const FaqSection: React.FC = () => {
                         aria-controls={panelId}
                         onClick={() => toggleItem(item.id)}
                         onKeyDown={(e) => handleAccordionKeyDown(e, index)}
-                        className="zg-faq-trigger flex w-full min-h-[56px] items-center justify-between gap-4 px-5 py-5 sm:px-7 text-left"
+                        className="zg-faq-trigger flex w-full min-h-[64px] items-center justify-between gap-4 py-6 text-left"
                         style={{ color: 'var(--ink)' }}
                       >
                         <span>{item.question}</span>
@@ -98,7 +99,7 @@ export const FaqSection: React.FC = () => {
                       }}
                       className="overflow-hidden"
                     >
-                      <div className="px-5 pb-5 sm:px-7 sm:pb-6">
+                      <div className="pb-6 pr-8 sm:pb-7">
                         <p
                           className="zg-body max-w-[var(--measure-prose)]"
                           style={{ color: 'var(--ink-secondary)' }}
@@ -110,7 +111,6 @@ export const FaqSection: React.FC = () => {
                   </div>
                 );
               })}
-            </Card>
           </div>
         </div>
       </div>

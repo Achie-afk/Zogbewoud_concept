@@ -111,7 +111,7 @@ html[data-theme="modern-blue"] {
   --hero-mesh-2: rgba(23, 26, 33, 0.08);
 
   /* Schaduwen */
-  --shadow-card: 0 10px 30px -14px rgba(23, 26, 33, 0.08);
+  --shadow-card: 0 4px 16px -10px rgba(23, 26, 33, 0.07);
   --shadow-elevated: 0 22px 48px -20px rgba(23, 26, 33, 0.14);
   --shadow-floating: 0 14px 32px -10px rgba(23, 26, 33, 0.16);
 
@@ -164,7 +164,7 @@ html[data-theme="warm-minimalism"] {
   --hero-mesh-2: rgba(221, 215, 204, 0.55);
 
   /* Schaduwen */
-  --shadow-card: 0 10px 30px -14px rgba(37, 37, 37, 0.08);
+  --shadow-card: 0 4px 16px -10px rgba(37, 37, 37, 0.07);
   --shadow-elevated: 0 22px 48px -20px rgba(37, 37, 37, 0.14);
   --shadow-floating: 0 14px 32px -10px rgba(37, 37, 37, 0.18);
 
@@ -426,15 +426,15 @@ html[data-theme="warm-minimalism"] {
 }
 
 .zg-faq-trigger {
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: color 150ms ease;
 }
 
 .zg-faq-trigger:hover {
-  background-color: var(--bg-surface);
+  color: var(--accent) !important;
 }
 
 .zg-faq-trigger:active {
-  background-color: var(--accent-soft);
+  color: var(--accent-hover) !important;
 }
 
 .zg-faq-trigger[aria-expanded="true"] .zg-faq-chevron {
