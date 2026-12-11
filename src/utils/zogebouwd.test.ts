@@ -1187,6 +1187,8 @@ test('ZG-59 pricing and package choice uses one clear action hierarchy', () => {
   assert.ok(pricingSrc.includes('Bespreek jouw website'));
   assert.ok(pricingSrc.includes('advisorOpen'));
   assert.ok(pricingSrc.includes('setAdvisorOpen(true)'));
+  assert.ok(pricingSrc.includes('id="keuzehulp"'));
+  assert.ok(pricingSrc.includes('ariaControls="keuzehulp"'));
   assert.ok(pricingSrc.includes('{advisorOpen &&'));
   assert.equal(pricingSrc.includes('featuredNote'), false);
   assert.equal(pricingSrc.includes('<table'), false);

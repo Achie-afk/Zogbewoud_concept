@@ -406,13 +406,15 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             </Button>
           </div>
 
-          {advisorOpen && (
-            <PackageAdvisor
-              onContactWithAdvice={(recommendation) => {
-                onContactWithAdvice?.(recommendation);
-              }}
-            />
-          )}
+          <div id="keuzehulp">
+            {advisorOpen && (
+              <PackageAdvisor
+                onContactWithAdvice={(recommendation) => {
+                  onContactWithAdvice?.(recommendation);
+                }}
+              />
+            )}
+          </div>
         </div>
 
         {/* Duidelijke voorbehouden en eventuele extra kosten */}
